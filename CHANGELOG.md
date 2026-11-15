@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.6.24] - 2026-11-15
+
+### Fixed
+- **Antigravity 2.32+ Sidebar Alignment & 160px Switch Decoupling:** Resolved a severe layout regression in Antigravity v2.32.1+ where an upstream `<div class="contents">` wrapper broke rigid child CSS selectors (`> div > [role="navigation"]`) and caused the inner absolute container (`right: 0px`) to drift 96px to the right away from the top navigation toolbar.
+- **Robust Ancestor Resolution:** Upgraded JavaScript DOM traversal across `main.mjs`, `popup-engine.js`, and `payload.js` from fragile `parentElement.parentElement` to `sidebar.closest('div.flex')`, ensuring all intermediate wrapper divs automatically inherit 100% width and anchor to `left: 0` without horizontal offset.
+- **Fluid Resizer Synchronization:** Fixed fluid mouse drag and compact toggle to resize the outer flex container directly, guaranteeing pixel-perfect alignment between the top toolbar buttons and sidebar cards across all future Antigravity releases.
+
+---
+
 ## [3.6.23] - 2026-11-09
 
 ### Fixed

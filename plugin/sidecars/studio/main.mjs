@@ -2660,9 +2660,7 @@ function generateScript(c) {
 
       /* Compact Sidebar Resizer Support */
 
-      div:has(> div > [role="navigation"][aria-label="Sidebar"]),
-
-      div:has(> [role="navigation"][aria-label="Sidebar"]) {
+      div:has([role="navigation"][aria-label="Sidebar"]) {
 
         min-width: 0 !important;
 
@@ -3035,7 +3033,7 @@ function generateScript(c) {
 
         }
 
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) {
+        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]) {
 
           width: var(--compact-sidebar-width, 160px) !important;
 
@@ -3045,7 +3043,21 @@ function generateScript(c) {
 
         }
 
-        div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) > div {
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
+
+          width: 100% !important;
+
+          min-width: 0 !important;
+
+          max-width: none !important;
+
+          left: 0 !important;
+
+          right: auto !important;
+
+        }
+
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) .contents {
 
           width: 100% !important;
 
@@ -3966,15 +3978,15 @@ function generateScript(c) {
 
 
 
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]),
+        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]),
 
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) > div {
+        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
 
           overflow: visible !important;
 
         }
 
-        div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) {
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) {
 
           position: relative !important;
 
@@ -3986,7 +3998,7 @@ function generateScript(c) {
 
         }
 
-        div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) > div {
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
 
           position: relative !important;
 
@@ -4000,7 +4012,7 @@ function generateScript(c) {
 
         div.bg-border:has([data-testid="sidebar-sash"]),
 
-        div.relative.flex:has(> div > div > [role="navigation"][aria-label="Sidebar"]) > div.bg-border,
+        div.relative.flex:has([role="navigation"][aria-label="Sidebar"]) > div.bg-border,
 
         [data-testid="sidebar-sash"],
 
@@ -5009,9 +5021,9 @@ function generateScript(c) {
 
       const sidebarNav = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
 
-      const p = sidebarNav?.parentElement;
+      const gp = sidebarNav ? (sidebarNav.closest('div.flex') || sidebarNav.parentElement?.parentElement) : null;
 
-      const gp = p?.parentElement;
+      const p = sidebarNav?.parentElement;
 
 
 
@@ -5030,6 +5042,18 @@ function generateScript(c) {
             gp.style.removeProperty('max-width');
 
             gp.style.setProperty('width', 'clamp(256px, 256px, min(456px, 100%))');
+
+            Array.from(gp.children).forEach(ch => {
+
+              ch.style.removeProperty('min-width');
+
+              ch.style.removeProperty('max-width');
+
+              ch.style.removeProperty('left');
+
+              ch.style.removeProperty('right');
+
+            });
 
           }
 
@@ -5068,6 +5092,16 @@ function generateScript(c) {
           gp.style.setProperty('min-width', '160px', 'important');
 
           gp.style.setProperty('max-width', '450px', 'important');
+
+          Array.from(gp.children).forEach(ch => {
+
+            ch.style.setProperty('width', '100%', 'important');
+
+            ch.style.setProperty('left', '0', 'important');
+
+            ch.style.setProperty('right', 'auto', 'important');
+
+          });
 
         }
 
@@ -5163,6 +5197,16 @@ function generateScript(c) {
 
           targetGp.style.setProperty('max-width', '450px', 'important');
 
+          Array.from(targetGp.children).forEach(ch => {
+
+            ch.style.setProperty('width', '100%', 'important');
+
+            ch.style.setProperty('left', '0', 'important');
+
+            ch.style.setProperty('right', 'auto', 'important');
+
+          });
+
         }
 
         if (targetP) {
@@ -5227,9 +5271,9 @@ function generateScript(c) {
 
         const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
 
-        targetP = sb?.parentElement;
+        targetGp = sb ? (sb.closest('div.flex') || sb.parentElement?.parentElement) : null;
 
-        targetGp = targetP?.parentElement;
+        targetP = sb?.parentElement;
 
         startW = targetGp ? targetGp.offsetWidth : (parseInt(document.documentElement.style.getPropertyValue('--compact-sidebar-width'), 10) || 160);
 
@@ -5603,7 +5647,7 @@ function getStudioVersion() {
 
   } catch (_) {}
 
-  return '3.6.23';
+  return '3.6.24';
 
 }
 

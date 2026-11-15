@@ -889,8 +889,7 @@ win.webContents.on('dom-ready', () => {
                 // 1. Independent UI & Styling CSS (Always active, never disabled by RTL Engine)
                 uiStyle.textContent = \`
                     /* Compact Sidebar Support — enables fluid mouse resizing down to 160px */
-                    div:has(> div > [role="navigation"][aria-label="Sidebar"]),
-                    div:has(> [role="navigation"][aria-label="Sidebar"]) {
+                    div:has([role="navigation"][aria-label="Sidebar"]) {
                         min-width: 0 !important;
                     }
 
@@ -1722,10 +1721,16 @@ win.webContents.on('dom-ready', () => {
 
                         // Snap back to default 256px if currently smaller
                         const sidebar = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+                        const grandParent = sidebar ? (sidebar.closest('div.flex') || sidebar.parentElement?.parentElement) : null;
                         const parent = sidebar ? sidebar.parentElement : null;
-                        const grandParent = parent ? parent.parentElement : null;
                         if (grandParent && grandParent.offsetWidth < 256) {
                             grandParent.style.setProperty('width', '256px', 'important');
+                            Array.from(grandParent.children).forEach(ch => {
+                                ch.style.removeProperty('min-width');
+                                ch.style.removeProperty('max-width');
+                                ch.style.removeProperty('left');
+                                ch.style.removeProperty('right');
+                            });
                             if (parent) parent.style.setProperty('width', '256px', 'important');
                             localStorage.setItem('sidebarWidth', '256');
                         }
@@ -1741,8 +1746,8 @@ win.webContents.on('dom-ready', () => {
                 resizer.dataset.rtlResizerInit = 'true';
 
                 const sidebar = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+                const grandParent = sidebar ? (sidebar.closest('div.flex') || sidebar.parentElement?.parentElement) : null;
                 const parent = sidebar ? sidebar.parentElement : null;
-                const grandParent = parent ? parent.parentElement : null;
                 const root = document.querySelector('[style*="--sidebar-width"]') || document.body;
 
                 if (window.__RTL_SIDEBAR_OBSERVER__) {
@@ -1763,6 +1768,11 @@ win.webContents.on('dom-ready', () => {
                             const targetStr = targetW + 'px';
                             if (grandParent.style.width !== targetStr) {
                                 grandParent.style.width = targetStr;
+                                Array.from(grandParent.children).forEach(ch => {
+                                    ch.style.setProperty('width', '100%', 'important');
+                                    ch.style.setProperty('left', '0', 'important');
+                                    ch.style.setProperty('right', 'auto', 'important');
+                                });
                                 if (parent) parent.style.width = targetStr;
                                 root.style.setProperty('--sidebar-width', targetStr);
                             }
@@ -1790,6 +1800,11 @@ win.webContents.on('dom-ready', () => {
                     if (newW > maxLimit) newW = maxLimit;
 
                     grandParent.style.width = newW + 'px';
+                    Array.from(grandParent.children).forEach(ch => {
+                        ch.style.setProperty('width', '100%', 'important');
+                        ch.style.setProperty('left', '0', 'important');
+                        ch.style.setProperty('right', 'auto', 'important');
+                    });
                     if (parent) parent.style.width = newW + 'px';
                     if (root) root.style.setProperty('--sidebar-width', newW + 'px');
                 }

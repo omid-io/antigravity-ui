@@ -7444,7 +7444,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
         }
 
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) {
+        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]) {
 
           width: var(--compact-sidebar-width, 160px) !important;
 
@@ -7454,7 +7454,21 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
         }
 
-        div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) > div {
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
+
+          width: 100% !important;
+
+          min-width: 0 !important;
+
+          max-width: none !important;
+
+          left: 0 !important;
+
+          right: auto !important;
+
+        }
+
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) .contents {
 
           width: 100% !important;
 
@@ -9209,11 +9223,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]),
+        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]),
 
 
 
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) > div {
+        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
 
 
 
@@ -9225,7 +9239,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) {
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) {
 
 
 
@@ -9249,7 +9263,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        div.flex:has(> div > [role="navigation"][aria-label="Sidebar"]) > div {
+        div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
 
 
 
@@ -9277,7 +9291,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        div.relative.flex:has(> div > div > [role="navigation"][aria-label="Sidebar"]) > div.bg-border,
+        div.relative.flex:has([role="navigation"][aria-label="Sidebar"]) > div.bg-border,
 
 
 
@@ -11850,11 +11864,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+    const gp = sb ? (sb.closest('div.flex') || sb.parentElement?.parentElement) : null;
+
+
+
     const p = sb?.parentElement;
-
-
-
-    const gp = p?.parentElement;
 
 
 
@@ -11899,6 +11913,20 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
         gp.style.setProperty('width', 'clamp(256px, 256px, min(456px, 100%))');
+
+
+
+        Array.from(gp.children).forEach(ch => {
+
+          ch.style.removeProperty('min-width');
+
+          ch.style.removeProperty('max-width');
+
+          ch.style.removeProperty('left');
+
+          ch.style.removeProperty('right');
+
+        });
 
 
 
@@ -12346,6 +12374,26 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+        Array.from(targetGp.children).forEach(ch => {
+
+
+
+          ch.style.setProperty('width', '100%', 'important');
+
+
+
+          ch.style.setProperty('left', '0', 'important');
+
+
+
+          ch.style.setProperty('right', 'auto', 'important');
+
+
+
+        });
+
+
+
       }
 
 
@@ -12502,11 +12550,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+      targetGp = sb ? (sb.closest('div.flex') || sb.parentElement?.parentElement) : null;
+
+
+
       targetP = sb?.parentElement;
-
-
-
-      targetGp = targetP?.parentElement;
 
 
 
