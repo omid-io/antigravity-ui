@@ -1,0 +1,12 @@
+assets/videos/
+screenshots/
+scratch/
+scripts/
+specs/
+.specify/
+tests/
+*.json
+!package.json
+!plugin/plugin.json
+!plugin/sidecars/studio/package.json
+!plugin/sidecars/studio/sidecar.json

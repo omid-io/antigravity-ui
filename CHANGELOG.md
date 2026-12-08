@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [3.8.0] - 2026-12-08
+## [3.8.1] - 2026-12-08
 
 ### Fixed
 - **Popup Hot-Reload Listener Deduplication & Modal CSS Cleanup:** Removed stray legacy template fragments after `.rtl-modal-*` CSS in `popup-engine.js` and deduplicated `document` `click`/`keydown` listeners (`__AGY_POPUP_CLICK_HANDLER__`, `__AGY_POPUP_KEY_HANDLER__`) so the sidebar button and update modal work reliably across hot-reloads.
