@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-mxbytjb1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-mxeutpmq";
 
 
 
@@ -8757,7 +8757,829 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-    \`;
+    
+      /* In-App Update Modal Styles */
+
+
+
+      .rtl-modal-overlay {
+
+
+
+        position: fixed !important;
+
+
+
+        inset: 0 !important;
+
+
+
+        background: rgba(0, 0, 0, 0.6) !important;
+
+
+
+        backdrop-filter: blur(8px) !important;
+
+
+
+        -webkit-backdrop-filter: blur(8px) !important;
+
+
+
+        z-index: 100000 !important;
+
+
+
+        display: flex !important;
+
+
+
+        align-items: center !important;
+
+
+
+        justify-content: center !important;
+
+
+
+        padding: 16px !important;
+
+
+
+        animation: rtlModalFadeIn 0.15s ease-out !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-card {
+
+
+
+        background: #182234 !important;
+
+
+
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+
+
+
+        border-radius: 16px !important;
+
+
+
+        width: 100% !important;
+
+
+
+        max-width: 430px !important;
+
+
+
+        box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+
+
+
+        padding: 22px !important;
+
+
+
+        color: #f1f5f9 !important;
+
+
+
+        font-family: inherit !important;
+
+
+
+        direction: rtl !important;
+
+
+
+        text-align: right !important;
+
+
+
+        animation: rtlModalZoomIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+
+
+
+        box-sizing: border-box !important;
+
+
+
+      }
+
+
+
+      .theme-light .rtl-modal-card {
+
+
+
+        background: #ffffff !important;
+
+
+
+        border-color: rgba(0, 0, 0, 0.12) !important;
+
+
+
+        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+
+
+
+        color: #0f172a !important;
+
+
+
+      }
+
+
+
+      @keyframes rtlModalFadeIn {
+
+
+
+        from { opacity: 0; }
+
+
+
+        to { opacity: 1; }
+
+
+
+      }
+
+
+
+      @keyframes rtlModalZoomIn {
+
+
+
+        from { opacity: 0; transform: scale(0.94); }
+
+
+
+        to { opacity: 1; transform: scale(1); }
+
+
+
+      }
+
+
+
+      .rtl-modal-header {
+
+
+
+        display: flex !important;
+
+
+
+        align-items: center !important;
+
+
+
+        justify-content: space-between !important;
+
+
+
+        margin-bottom: 14px !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-title {
+
+
+
+        font-size: 15px !important;
+
+
+
+        font-weight: 700 !important;
+
+
+
+        display: flex !important;
+
+
+
+        align-items: center !important;
+
+
+
+        gap: 8px !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-close {
+
+
+
+        background: transparent !important;
+
+
+
+        border: none !important;
+
+
+
+        color: #94a3b8 !important;
+
+
+
+        font-size: 16px !important;
+
+
+
+        cursor: pointer !important;
+
+
+
+        padding: 4px 8px !important;
+
+
+
+        border-radius: 6px !important;
+
+
+
+        transition: all 0.15s ease !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-close:hover {
+
+
+
+        background: rgba(255, 255, 255, 0.1) !important;
+
+
+
+        color: #ffffff !important;
+
+
+
+      }
+
+
+
+      .theme-light .rtl-modal-close:hover {
+
+
+
+        background: rgba(0, 0, 0, 0.06) !important;
+
+
+
+        color: #0f172a !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-badge {
+
+
+
+        display: inline-flex !important;
+
+
+
+        align-items: center !important;
+
+
+
+        gap: 8px !important;
+
+
+
+        padding: 4px 12px !important;
+
+
+
+        border-radius: 20px !important;
+
+
+
+        font-size: 12px !important;
+
+
+
+        font-weight: 600 !important;
+
+
+
+        background: rgba(37, 99, 235, 0.18) !important;
+
+
+
+        border: 1px solid rgba(59, 130, 246, 0.4) !important;
+
+
+
+        color: #60a5fa !important;
+
+
+
+        margin-bottom: 12px !important;
+
+
+
+        direction: ltr !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-desc {
+
+
+
+        font-size: 13px !important;
+
+
+
+        line-height: 1.6 !important;
+
+
+
+        color: #cbd5e1 !important;
+
+
+
+        margin-bottom: 14px !important;
+
+
+
+      }
+
+
+
+      .theme-light .rtl-modal-desc {
+
+
+
+        color: #475569 !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-codebox {
+
+
+
+        background: rgba(0, 0, 0, 0.35) !important;
+
+
+
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+
+
+        border-radius: 10px !important;
+
+
+
+        padding: 10px 14px !important;
+
+
+
+        display: flex !important;
+
+
+
+        align-items: center !important;
+
+
+
+        justify-content: space-between !important;
+
+
+
+        cursor: pointer !important;
+
+
+
+        direction: ltr !important;
+
+
+
+        transition: border-color 0.15s ease, background 0.15s ease !important;
+
+
+
+        margin-bottom: 16px !important;
+
+
+
+      }
+
+
+
+      .theme-light .rtl-modal-codebox {
+
+
+
+        background: #f8fafc !important;
+
+
+
+        border-color: #cbd5e1 !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-codebox:hover {
+
+
+
+        border-color: rgba(59, 130, 246, 0.7) !important;
+
+
+
+        background: rgba(0, 0, 0, 0.5) !important;
+
+
+
+      }
+
+
+
+      .theme-light .rtl-modal-codebox:hover {
+
+
+
+        background: #f1f5f9 !important;
+
+
+
+        border-color: #3b82f6 !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-code {
+
+
+
+        font-family: monospace !important;
+
+
+
+        font-size: 13px !important;
+
+
+
+        color: #38bdf8 !important;
+
+
+
+        font-weight: 600 !important;
+
+
+
+        user-select: all !important;
+
+
+
+      }
+
+
+
+      .theme-light .rtl-modal-code {
+
+
+
+        color: #0284c7 !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-copy-btn {
+
+
+
+        font-size: 11px !important;
+
+
+
+        font-family: inherit !important;
+
+
+
+        direction: rtl !important;
+
+
+
+        padding: 4px 10px !important;
+
+
+
+        border-radius: 6px !important;
+
+
+
+        background: rgba(255, 255, 255, 0.08) !important;
+
+
+
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+
+
+
+        color: #cbd5e1 !important;
+
+
+
+        transition: all 0.15s ease !important;
+
+
+
+      }
+
+
+
+      .theme-light .rtl-modal-copy-btn {
+
+
+
+        background: #ffffff !important;
+
+
+
+        border-color: #cbd5e1 !important;
+
+
+
+        color: #334155 !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-codebox:hover .rtl-modal-copy-btn {
+
+
+
+        background: #2563eb !important;
+
+
+
+        border-color: #3b82f6 !important;
+
+
+
+        color: #ffffff !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-actions {
+
+
+
+        display: flex !important;
+
+
+
+        align-items: center !important;
+
+
+
+        justify-content: space-between !important;
+
+
+
+        gap: 10px !important;
+
+
+
+        margin-top: 14px !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-btn-reload {
+
+
+
+        display: inline-flex !important;
+
+
+
+        align-items: center !important;
+
+
+
+        gap: 6px !important;
+
+
+
+        background: #2563eb !important;
+
+
+
+        color: #ffffff !important;
+
+
+
+        border: none !important;
+
+
+
+        font-size: 11.5px !important;
+
+
+
+        font-weight: 500 !important;
+
+
+
+        padding: 6px 12px !important;
+
+
+
+        border-radius: 8px !important;
+
+
+
+        cursor: pointer !important;
+
+
+
+        transition: all 0.2s ease !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-btn-reload:hover {
+
+
+
+        background: #1d4ed8 !important;
+
+
+
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-btn-link {
+
+
+
+        font-size: 12px !important;
+
+
+
+        color: #94a3b8 !important;
+
+
+
+        text-decoration: none !important;
+
+
+
+        cursor: pointer !important;
+
+
+
+        padding: 6px 10px !important;
+
+
+
+        border-radius: 8px !important;
+
+
+
+        background: transparent !important;
+
+
+
+        border: none !important;
+
+
+
+        transition: color 0.15s ease !important;
+
+
+
+      }
+
+
+
+      .rtl-modal-btn-link:hover {
+
+
+
+        color: #38bdf8 !important;
+
+
+
+        text-decoration: underline !important;
+
+
+
+      }
+
+
+
+      /* Input Box Right-Aligned RTL Caret & Default Typing Start */
+
+
+
+      \${(c.isRTL !== false || c.forceRTL) ? \`
+
+
+
+        div.cursor-text[contenteditable="true"],
+
+
+
+        [data-lexical-editor="true"],
+
+
+
+        [id*="agentSidePanelInputBox"] textarea,
+
+
+
+        [id*="agentSidePanelInputBox"] [contenteditable="true"],
+
+
+
+        [id*="agentSidePanelInputBox"] div.cursor-text {
+
+
+
+          direction: rtl !important;
+
+
+
+          text-align: right !important;
+
+
+
+          unicode-bidi: plaintext !important;
+
+
+
+        }
+
+
+
+      \` : ''}
+
+
+
+    
+\`;
 
 
 

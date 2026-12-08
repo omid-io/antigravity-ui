@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.7.2] - 2026-12-08
+
+### Fixed
+- **Restored In-App Update Modal Styles:** Restored `.rtl-modal-overlay` and `.rtl-modal-card` styles in `popup-engine.js` so clicking the update capsule renders the full interactive update modal (`npx antigravity-ui` copy box + reload button) on screen.
+
+---
+
 ## [3.7.1] - 2026-12-08
 
 ### Added
