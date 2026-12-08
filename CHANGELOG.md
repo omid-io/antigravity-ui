@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [3.7.0] - 2026-12-08
+## [3.7.1] - 2026-12-08
 
 ### Added
 - **Zero-CDP Self-Healing Electron Bootloader (`2.38.0+`):** Added `agy-boot.js` (hooks `app.on('web-contents-created')` for Hub windows) and zero-dependency `asar-healer.mjs` (`process.noAsar = true`), restoring full live UI customization without requiring `--remote-debugging-port` flags or OS shortcut edits.

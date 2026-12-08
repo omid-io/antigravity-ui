@@ -18,7 +18,7 @@
 
 <p>
   <a href="#-quick-start"><b>🚀 Quick Start</b></a> •
-  <a href="https://github.com/omid-io/antigravity-ui/releases/latest"><b>📦 Latest Release (v3.7.0)</b></a> •
+  <a href="https://github.com/omid-io/antigravity-ui/releases/latest"><b>📦 Latest Release (v3.7.1)</b></a> •
   <a href="https://www.npmjs.com/package/antigravity-ui"><b>🌐 npm Package</b></a> •
   <a href="https://open-vsx.org/extension/omid-io/antigravity-rtl"><b>🌌 Open VSX (IDE Extension)</b></a> •
   <a href="#-why-antigravity-ui-the-problems-we-solve">Why Antigravity UI?</a> •
@@ -48,7 +48,7 @@ npx antigravity-ui --restore
 
 ## 💡 Why Antigravity UI? (The Problems We Solve)
 
-| Default Google Antigravity | With Antigravity UI Studio (v3.7.0 Native) |
+| Default Google Antigravity | With Antigravity UI Studio (v3.7.1 Native) |
 | :--- | :--- |
 | **Invasive Binary Patches / Disabled CDP (`2.33+`):** Upstream disabled `--remote-debugging-port` and updates wipe patches. | **Zero-CDP Self-Healing Bootloader (`2.38.0+`):** Pure-Node ASAR healer + `web-contents-created` bootloader + atomic live CSS sync that survives updates. |
 | **Fixed 256px Docked Sidebar:** Clunky vertical borders and wasted screen real estate. | **Aligned Floating Island + Narrow Sidebar (`160px–235px`):** Detached 4-sided floating card aligned below top icons, `Compact Density`, & native `Ctrl+B` compatibility. |
