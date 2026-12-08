@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-mxeutpmq";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-mxev6vve";
 
 
 
@@ -9530,55 +9530,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-      /* Input Box Right-Aligned RTL Caret & Default Typing Start */
 
-
-
-      \${(c.isRTL !== false || c.forceRTL) ? \`
-
-
-
-        div.cursor-text[contenteditable="true"],
-
-
-
-        [data-lexical-editor="true"],
-
-
-
-        [id*="agentSidePanelInputBox"] textarea,
-
-
-
-        [id*="agentSidePanelInputBox"] [contenteditable="true"],
-
-
-
-        [id*="agentSidePanelInputBox"] div.cursor-text {
-
-
-
-          direction: rtl !important;
-
-
-
-          text-align: right !important;
-
-
-
-          unicode-bidi: plaintext !important;
-
-
-
-        }
-
-
-
-      \` : ''}
-
-
-
-    
 \`;
 
 
@@ -10909,75 +10861,30 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  document.addEventListener('click', (e) => {
-
-
-
+  if (window.__AGY_POPUP_CLICK_HANDLER__) {
+    document.removeEventListener('click', window.__AGY_POPUP_CLICK_HANDLER__, { capture: true });
+  }
+  window.__AGY_POPUP_CLICK_HANDLER__ = (e) => {
     const sBtn = e.target.closest('#antigravity-ui-sidebar-btn');
-
-
-
     if (sBtn) {
-
-
-
       e.preventDefault();
-
-
-
       e.stopPropagation();
-
-
-
       togglePopup();
-
-
-
       return;
-
-
-
     }
-
-
-
-    if (isPopupOpen) {
-
-
-
-      if (!popup.contains(e.target)) {
-
-
-
-        togglePopup(false);
-
-
-
-      }
-
-
-
+    if (isPopupOpen && !popup.contains(e.target) && !e.target.closest('#antigravity-update-modal')) {
+      togglePopup(false);
     }
+  };
+  document.addEventListener('click', window.__AGY_POPUP_CLICK_HANDLER__, { capture: true });
 
-
-
-  }, { capture: true });
-
-
-
-
-
-
-
-  document.addEventListener('keydown', (e) => {
-
-
-
+  if (window.__AGY_POPUP_KEY_HANDLER__) {
+    document.removeEventListener('keydown', window.__AGY_POPUP_KEY_HANDLER__);
+  }
+  window.__AGY_POPUP_KEY_HANDLER__ = (e) => {
     if (e.key === 'Escape' && isPopupOpen) togglePopup(false);
-
-
-
-  });
+  };
+  document.addEventListener('keydown', window.__AGY_POPUP_KEY_HANDLER__);
 
 
 

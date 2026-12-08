@@ -2397,9 +2397,9 @@ function generateScriptParts(c) {
 
 
 
-  const lightInputBorder = isLightClay ? 'rgba(255, 255, 255, 0.95)' :
+  const lightInputBorder = isLightClay ? 'rgba(147, 197, 253, 0.55)' :
 
-                           (isLightSoft ? 'rgba(255, 255, 255, 0.96)' :
+                           (isLightSoft ? 'rgba(148, 163, 184, 0.36)' :
 
                            (isLight3D ? '#94a3b8' :
 
@@ -2419,7 +2419,7 @@ function generateScriptParts(c) {
 
   const lightInputShadow = isLightClay ? lightShadow :
 
-                           (isLightSoft ? '0 10px 28px rgba(67, 105, 169, 0.10), 0 2px 6px rgba(64, 101, 163, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95)' :
+                           (isLightSoft ? '0 10px 30px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(59, 130, 246, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)' :
 
                            (isLight3D ? '0 5px 0 #cbd5e1, 0 12px 24px rgba(15, 23, 42, 0.12), inset 0 1.5px 0 #ffffff' :
 
@@ -2431,7 +2431,7 @@ function generateScriptParts(c) {
 
   const darkInputShadow = isDarkClay ? darkShadow :
 
-                          (isDarkSoft ? '0 10px 28px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12)' :
+                          (isDarkSoft ? '0 12px 32px -4px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10)' :
 
                           (isDark3D ? '0 5px 0 #020617, 0 14px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.15)' :
 
@@ -2490,6 +2490,12 @@ function generateScriptParts(c) {
       background: var(--input-box-bg) !important;
       border-radius: var(--input-box-radius, 18px) !important;
       transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+    }
+
+    [id="antigravity.agentSidePanelInputBox"] .surface-composer-card:focus-within,
+    [data-testid="agent-input-box"] .surface-composer-card:focus-within {
+      border-color: color-mix(in srgb, var(--primary) 42%, var(--input-box-border-color)) !important;
+      box-shadow: var(--input-box-shadow), 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent) !important;
     }
 
     [id*="agentSidePanelInputBox"] [data-testid="holiday-snow-overlay"],
