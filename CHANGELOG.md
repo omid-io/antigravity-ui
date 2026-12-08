@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.8.2] - 2026-12-08
+
+### Fixed
+- **RTL Markdown Table Positioning & Single-Frame Styling:** Reset `.md-table-host` horizontal offset/inset/transform (`width: 100%`, `min-width: 0`) so RTL Markdown tables no longer shift off-screen to the left, restricted table card borders/shadows to the outer `.md-table-scroll` container (eliminating double-nested frames on `.md-table-frame`), and enabled `white-space: normal` on table headers.
+- **Preset-Independent Chat Content Styling:** Added `generateStableChatContentVars(isDark)` so tables, code blocks, and inline code pills keep a clean, consistent Light/Dark appearance across all UI presets (`3D`, `Clay`, `Glow`, `Soft`, `None`) with subtle layered shadows, gradient headers, and pill-shaped language badges.
+- **English Blockquote LTR Enforcement:** Excluded `blockquote` from `forceRtlCSS`, added explicit `blockquote[dir="ltr"]` isolation in `smartRtlCSS`, and evaluated `blockquote` direction solely via `hasPersian(...)` so English blockquotes remain left-aligned even when Force RTL is enabled.
+- **Sidebar Project Chat Indentation:** Reduced excessive `20px` left padding (`div.pl-5`) on project-nested conversation rows in the sidebar to `4px`, freeing horizontal space for chat titles.
+- **Soft Input Hairline Border:** Added a subtle normal-state hairline border (`rgba(148, 163, 184, 0.28)`) to the `Soft` input composer style without altering focus state.
+
+---
+
 ## [3.8.1] - 2026-12-08
 
 ### Fixed

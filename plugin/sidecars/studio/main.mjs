@@ -1,3 +1,62 @@
+function generateStableChatContentVars(isDark) {
+  if (!isDark) {
+    return `
+      --code-card-bg: #fcfdff;
+      --code-card-border: rgba(203, 213, 225, 0.85);
+      --code-card-border-hover: rgba(59, 130, 246, 0.45);
+      --code-card-radius: 14px;
+      --code-card-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --code-header-bg: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      --code-header-border: #e2e8f0;
+      --code-header-color: #475569;
+      --code-lang-color: #2563eb;
+      --code-lang-bg: rgba(37, 99, 235, 0.09);
+      --code-lang-border: rgba(37, 99, 235, 0.22);
+      --code-btn-color: #64748b;
+      --code-btn-hover-color: #0f172a;
+      --code-btn-hover-bg: rgba(15, 23, 42, 0.06);
+      --table-bg: #ffffff;
+      --table-border: rgba(203, 213, 225, 0.85);
+      --table-radius: 14px;
+      --table-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --table-th-bg: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      --table-th-color: #1e293b;
+      --table-th-border: #cbd5e1;
+      --table-tr-even-bg: rgba(248, 250, 252, 0.78);
+      --table-tr-hover-bg: rgba(239, 246, 255, 0.85);
+      --table-td-color: #1e293b;
+      --table-td-border: #e2e8f0;
+    `;
+  }
+  return `
+    --code-card-bg: #0d131f;
+    --code-card-border: rgba(148, 163, 184, 0.16);
+    --code-card-border-hover: rgba(96, 165, 250, 0.35);
+    --code-card-radius: 14px;
+    --code-card-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --code-header-bg: linear-gradient(180deg, #182234 0%, #121a28 100%);
+    --code-header-border: rgba(148, 163, 184, 0.12);
+    --code-header-color: #94a3b8;
+    --code-lang-color: #60a5fa;
+    --code-lang-bg: rgba(59, 130, 246, 0.15);
+    --code-lang-border: rgba(59, 130, 246, 0.28);
+    --code-btn-color: #94a3b8;
+    --code-btn-hover-color: #f8fafc;
+    --code-btn-hover-bg: rgba(255, 255, 255, 0.08);
+    --table-bg: #0f1623;
+    --table-border: rgba(148, 163, 184, 0.16);
+    --table-radius: 14px;
+    --table-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --table-th-bg: linear-gradient(180deg, #1a2436 0%, #141c2b 100%);
+    --table-th-color: #f1f5f9;
+    --table-th-border: rgba(148, 163, 184, 0.16);
+    --table-tr-even-bg: rgba(255, 255, 255, 0.025);
+    --table-tr-hover-bg: rgba(59, 130, 246, 0.12);
+    --table-td-color: #cbd5e1;
+    --table-td-border: rgba(148, 163, 184, 0.08);
+  `;
+}
+
 function generatePresetComponentVars(preset, isDark) {
 
   const p = (preset || 'none').toLowerCase();
@@ -1656,9 +1715,9 @@ function generateScriptParts(c) {
 
   const darkPresetName = (userMsgDark.preset || userMsgDark.shadow || 'none').toLowerCase();
 
-  const lightComponentVars = generatePresetComponentVars(lightPresetName, false);
+  const lightComponentVars = generatePresetComponentVars(lightPresetName, false) + generateStableChatContentVars(false);
 
-  const darkComponentVars = generatePresetComponentVars(darkPresetName, true);
+  const darkComponentVars = generatePresetComponentVars(darkPresetName, true) + generateStableChatContentVars(true);
 
 
 
@@ -1868,7 +1927,7 @@ function generateScriptParts(c) {
 
     /* Explicit LTR for Non-Persian Text Blocks & Code (Zero Leakage) */
 
-    p[dir="ltr"], li[dir="ltr"], h1[dir="ltr"], h2[dir="ltr"], h3[dir="ltr"], h4[dir="ltr"],
+    p[dir="ltr"], li[dir="ltr"], h1[dir="ltr"], h2[dir="ltr"], h3[dir="ltr"], h4[dir="ltr"], blockquote[dir="ltr"], blockquote[dir="ltr"] *,
 
     pre, code, pre *, code *,
 
@@ -1894,15 +1953,15 @@ function generateScriptParts(c) {
 
   const forceRtlCSS = forceRTL ? `
 
-    .prose > *:not(pre):not(code), 
+    .prose > *:not(pre):not(code):not(blockquote), 
 
-    [data-testid="chat-message"] > *:not(pre):not(code), 
+    [data-testid="chat-message"] > *:not(pre):not(code):not(blockquote), 
 
-    .markdown-body > *:not(pre):not(code), 
+    .markdown-body > *:not(pre):not(code):not(blockquote), 
 
-    .leading-relaxed > *:not(pre):not(code),
+    .leading-relaxed > *:not(pre):not(code):not(blockquote),
 
-    [data-testid="planner-response-text"] > *:not(pre):not(code),
+    [data-testid="planner-response-text"] > *:not(pre):not(code):not(blockquote),
 
     [data-testid="user-input-step"] .agy-user-bubble,
 
@@ -2397,9 +2456,9 @@ function generateScriptParts(c) {
 
 
 
-  const lightInputBorder = isLightClay ? 'rgba(147, 197, 253, 0.55)' :
+  const lightInputBorder = isLightClay ? 'rgba(255, 255, 255, 0.95)' :
 
-                           (isLightSoft ? 'rgba(148, 163, 184, 0.36)' :
+                           (isLightSoft ? 'rgba(148, 163, 184, 0.28)' :
 
                            (isLight3D ? '#94a3b8' :
 
@@ -2419,7 +2478,7 @@ function generateScriptParts(c) {
 
   const lightInputShadow = isLightClay ? lightShadow :
 
-                           (isLightSoft ? '0 10px 30px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(59, 130, 246, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)' :
+                           (isLightSoft ? '0 10px 28px rgba(67, 105, 169, 0.10), 0 2px 6px rgba(64, 101, 163, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95)' :
 
                            (isLight3D ? '0 5px 0 #cbd5e1, 0 12px 24px rgba(15, 23, 42, 0.12), inset 0 1.5px 0 #ffffff' :
 
@@ -2431,7 +2490,7 @@ function generateScriptParts(c) {
 
   const darkInputShadow = isDarkClay ? darkShadow :
 
-                          (isDarkSoft ? '0 12px 32px -4px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10)' :
+                          (isDarkSoft ? '0 10px 28px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12)' :
 
                           (isDark3D ? '0 5px 0 #020617, 0 14px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.15)' :
 
@@ -2490,12 +2549,6 @@ function generateScriptParts(c) {
       background: var(--input-box-bg) !important;
       border-radius: var(--input-box-radius, 18px) !important;
       transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
-    }
-
-    [id="antigravity.agentSidePanelInputBox"] .surface-composer-card:focus-within,
-    [data-testid="agent-input-box"] .surface-composer-card:focus-within {
-      border-color: color-mix(in srgb, var(--primary) 42%, var(--input-box-border-color)) !important;
-      box-shadow: var(--input-box-shadow), 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent) !important;
     }
 
     [id*="agentSidePanelInputBox"] [data-testid="holiday-snow-overlay"],
@@ -2990,10 +3043,6 @@ function generateScriptParts(c) {
 
         margin: 12px 0 !important;
 
-        backdrop-filter: var(--backdrop-blur, none) !important;
-
-        -webkit-backdrop-filter: var(--backdrop-blur, none) !important;
-
       }
 
       pre > div.rounded-xl.bg-muted.border:hover,
@@ -3006,13 +3055,13 @@ function generateScriptParts(c) {
 
       pre > div.rounded-xl > div:first-child {
 
-        min-height: 34px !important;
+        min-height: 36px !important;
 
         background: var(--code-header-bg) !important;
 
         border-bottom: 1px solid var(--code-header-border) !important;
 
-        padding: 4px 12px !important;
+        padding: 6px 14px !important;
 
         border-top-left-radius: calc(var(--code-card-radius, 14px) - 2px) !important;
 
@@ -3036,9 +3085,9 @@ function generateScriptParts(c) {
 
         border: 1px solid var(--code-lang-border) !important;
 
-        padding: 2px 8px !important;
+        padding: 2px 10px !important;
 
-        border-radius: 6px !important;
+        border-radius: 999px !important;
 
         display: inline-flex !important;
 
@@ -3295,33 +3344,58 @@ function generateScriptParts(c) {
 
       /* --- 4. MARKDOWN TABLES --- */
 
+      .md-table-host,
+      div[class*="md-table-host"] {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        inset-inline-start: auto !important;
+        inset-inline-end: auto !important;
+        transform: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        align-self: stretch !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+
       div.md-table-scroll,
-
-      div:has(> table),
-
-      div[data-md-table] {
-
+      div:has(> table):not(.md-table-scroll *),
+      div[data-md-table]:not(.md-table-scroll *) {
         border-radius: var(--table-radius, 12px) !important;
-
         border: 1px solid var(--table-border) !important;
-
         box-shadow: var(--table-shadow) !important;
-
-        overflow: hidden !important;
-
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
         margin: 14px 0 !important;
-
         background: var(--table-bg) !important;
+      }
 
-        backdrop-filter: var(--backdrop-blur, none) !important;
-
-        -webkit-backdrop-filter: var(--backdrop-blur, none) !important;
-
+      .md-table-scroll > div.md-table-frame,
+      .md-table-scroll > div:has(> table),
+      .md-table-scroll > div[data-md-table] {
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
       }
 
       table, table.min-w-full {
 
         width: 100% !important;
+
+        max-width: 100% !important;
 
         border-collapse: separate !important;
 
@@ -3345,13 +3419,13 @@ function generateScriptParts(c) {
 
         letter-spacing: 0.02em !important;
 
-        padding: 10px 14px !important;
+        padding: 11px 14px !important;
 
         border-bottom: 1px solid var(--table-th-border) !important;
 
-        border-left: 1px solid rgba(226, 232, 240, 0.4) !important;
+        border-left: 1px solid var(--table-th-border) !important;
 
-        white-space: nowrap !important;
+        white-space: normal !important;
 
       }
 
@@ -3387,7 +3461,7 @@ function generateScriptParts(c) {
 
         border-bottom: 1px solid var(--table-td-border) !important;
 
-        border-left: 1px solid rgba(226, 232, 240, 0.3) !important;
+        border-left: 1px solid var(--table-td-border) !important;
 
         line-height: 1.5 !important;
 
@@ -4218,6 +4292,12 @@ function generateScriptParts(c) {
 
       /* Chat Rows Styling, Left-Aligned LTR, Hover & Compact Clickable Area */
 
+        [role="navigation"][aria-label="Sidebar"] div[class*="pl-5"]:has([data-testid="conversation-row-sidebar"]) {
+
+          padding-left: 4px !important;
+
+        }
+
         [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] {
 
           border-radius: 8px !important;
@@ -4680,9 +4760,9 @@ function generateScriptParts(c) {
 
       // 5. Chat Messages & Assistant Responses: ONLY scan actual leaf text elements!
 
-      // Scan blockquotes specifically
+      // Scan blockquotes specifically (always respect actual content language)
       document.querySelectorAll('blockquote, .markdown-body blockquote, [data-testid="chat-message"] blockquote').forEach(bq => {
-        if (isForceRTL || hasPersian(bq.textContent)) {
+        if (hasPersian(bq.textContent)) {
           if (bq.getAttribute('dir') !== 'rtl') bq.setAttribute('dir', 'rtl');
         } else {
           if (bq.getAttribute('dir') !== 'ltr') bq.setAttribute('dir', 'ltr');
@@ -4706,7 +4786,8 @@ function generateScriptParts(c) {
 
         if (!isForceRTL && block.closest('[data-testid="markdown-tab"][dir], [data-rtl-toggle-active="true"]')) return;
 
-        if (isForceRTL || hasPersian(block.textContent)) {
+        const effectiveRTL = block.closest('blockquote') ? hasPersian(block.textContent) : (isForceRTL || hasPersian(block.textContent));
+        if (effectiveRTL) {
 
           if (block.getAttribute('dir') !== 'rtl') block.setAttribute('dir', 'rtl');
 
