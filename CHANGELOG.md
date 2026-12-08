@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.7.0] - 2026-12-08
+
+### Added
+- **Zero-CDP Self-Healing Electron Bootloader (`2.38.0+`):** Added `agy-boot.js` (hooks `app.on('web-contents-created')` for Hub windows) and zero-dependency `asar-healer.mjs` (`process.noAsar = true`), restoring full live UI customization without requiring `--remote-debugging-port` flags or OS shortcut edits.
+- **Antigravity Update Change Tree (`npm run diff:antigravity`):** Automated baseline tracker (`scripts/antigravity-diff-tree.mjs`) scanning `dist/*.js` modules, IPC channels, Preload APIs, and Electron fuses across Antigravity updates.
+- **Separate `Narrow Sidebar (< 240px)` & `Compact Sidebar Density` Switches:** Pure CSS `max-width` sidebar narrowing (`160px–235px`) and compact row density controls that never interfere with native `Ctrl+B` or `Ctrl+Shift+N`.
+
+### Changed
+- **Clean `2.38.0` DOM Rewrite:** Rebuilt sidebar, user bubble (`.agy-user-bubble`), and composer (`.surface-composer-card` + seasonal snow overlay) selectors for Antigravity `2.38.0` (`sidebar-split`, `aux-pane-split`), eliminating split-pane overlap and double borders.
+- **Aligned 4-Sided Floating Sidebar Island:** Positioned the floating sidebar card cleanly below the top navigation icons (`margin: 40px 8px 10px 10px`), flush with the chat sheet edge and with an independent 8px right floating gap.
+- **Atomic Live Toggle Sync & Slimmer Bundle:** Replaced `insertCSS` key tracking with atomic `<style id="antigravity-ui-style">` updates + `/api/runtime-css` + `window.__ANTIGRAVITY_SCAN_RTL__()`, removed obsolete CDP polling and `applyConfigDirectly` duplication (cutting `popup-engine.js` from 282 KB to 164 KB), and switched sidebar button attachment to `MutationObserver`.
+
+---
+
 ## [3.6.24] - 2026-11-15
 
 ### Fixed

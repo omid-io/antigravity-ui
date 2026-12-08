@@ -24,6 +24,15 @@
       </div>
     </header>
 
+    <!-- Bootloader / Self-Healing Status Banner -->
+    <div id="bootloader-banner" class="boot-banner" hidden>
+      <div class="boot-banner-text">
+        <span id="boot-banner-title">Bootloader Status</span>
+        <span id="boot-banner-sub" class="muted small"></span>
+      </div>
+      <button type="button" id="btn-relaunch-app" class="btn primary-sm" hidden>Re-activate UI (Restart)</button>
+    </div>
+
     <!-- Tab Navigation -->
     <nav class="tabs-nav">
       <button type="button" class="tab-btn active" data-tab="tab-typo">Typography & RTL</button>

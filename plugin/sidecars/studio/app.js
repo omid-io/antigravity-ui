@@ -302,4 +302,48 @@ $('btn-reset-sidebar-w').addEventListener('click', () => {
   liveSync();
 });
 
+async function refreshBootloaderStatus() {
+  try {
+    const st = await callApi('/api/bootloader-status');
+    const banner = $('bootloader-banner');
+    const title = $('boot-banner-title');
+    const sub = $('boot-banner-sub');
+    const relaunchBtn = $('btn-relaunch-app');
+    if (!banner || !st) return;
+
+    banner.hidden = false;
+    if (st.restartRequired) {
+      banner.classList.add('needs-restart');
+      title.textContent = 'Antigravity updated — UI bootloader healed';
+      sub.textContent = `Antigravity v${st.appVersion || 'latest'} detected. Restart once to activate.`;
+      if (relaunchBtn) relaunchBtn.hidden = false;
+    } else if (st.active) {
+      banner.classList.remove('needs-restart');
+      title.textContent = `UI Engine Active (v${st.appVersion || '2.38+'})`;
+      sub.textContent = 'Zero-CDP native bootloader running';
+      if (relaunchBtn) relaunchBtn.hidden = true;
+    } else {
+      banner.classList.add('needs-restart');
+      title.textContent = 'UI Bootloader Pending';
+      sub.textContent = st.status || 'Run antigravity-ui or restart to activate.';
+      if (relaunchBtn) relaunchBtn.hidden = false;
+    }
+  } catch (_) {}
+}
+
+const relaunchBtnEl = $('btn-relaunch-app');
+if (relaunchBtnEl) {
+  relaunchBtnEl.addEventListener('click', async () => {
+    relaunchBtnEl.disabled = true;
+    relaunchBtnEl.textContent = 'Restarting...';
+    try {
+      await callApi('/api/relaunch', { method: 'POST', body: {} });
+    } catch (_) {
+      relaunchBtnEl.disabled = false;
+      relaunchBtnEl.textContent = 'Re-activate UI (Restart)';
+    }
+  });
+}
+
 loadConfig();
+refreshBootloaderStatus();

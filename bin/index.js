@@ -16,7 +16,10 @@ import {
     createPristineBackup,
     verifyBackupIntegrity,
     restoreBackup,
-    applyPayloadToCode
+    applyPayloadToCode,
+    installBootloaderToAsar,
+    restoreOriginalAsar,
+    resolveDefaultAsarPath
 } from '../lib/patcher.js';
 import {
     checkForUpdate,
@@ -100,13 +103,7 @@ function printBanner() {
 printBanner();
 
 function getDefaultPath() {
-    if (os.platform() === 'darwin') {
-        return '/Applications/Antigravity.app/Contents/Resources/app.asar';
-    } else if (os.platform() === 'win32') {
-        return path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Antigravity', 'resources', 'app.asar');
-    } else {
-        return '/opt/Antigravity/resources/app.asar';
-    }
+    return resolveDefaultAsarPath();
 }
 
 async function getAsarPath() {
@@ -186,13 +183,30 @@ async function sendSidecarReloadSignal() {
 }
 
 function removePluginDirectory() {
+    const pidFile = path.join(os.tmpdir(), 'antigravity-ui-sidecar.pid');
+    if (fs.existsSync(pidFile)) {
+        try {
+            const sidecarPid = parseInt(fs.readFileSync(pidFile, 'utf8').trim(), 10);
+            if (sidecarPid && !isNaN(sidecarPid)) {
+                try { process.kill(sidecarPid, 'SIGKILL'); } catch (_) {}
+            }
+            try { fs.unlinkSync(pidFile); } catch (_) {}
+        } catch (_) {}
+    }
     const targetDir = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'antigravity-ui');
     if (fs.existsSync(targetDir)) {
-        try {
-            fs.rmSync(targetDir, { recursive: true, force: true });
-            return true;
-        } catch (e) {
-            console.error(yellow(`  ⚠ Could not remove ${targetDir}: ${e.message}`));
+        for (let attempt = 0; attempt < 5; attempt++) {
+            try {
+                fs.rmSync(targetDir, { recursive: true, force: true });
+                return true;
+            } catch (e) {
+                if (attempt < 4) {
+                    const waitUntil = Date.now() + 250;
+                    while (Date.now() < waitUntil) {}
+                } else {
+                    console.error(yellow(`  ⚠ Could not remove ${targetDir}: ${e.message}`));
+                }
+            }
         }
     }
     return false;
@@ -480,7 +494,7 @@ async function main() {
             spinner.text = 'Removing Antigravity UI Studio plugin files...';
             const removedPlugin = removePluginDirectory();
 
-            // 4. Restore legacy asar backup if present
+            // 4. Restore bootloader / legacy asar backup if present
             spinner.text = 'Restoring pristine binary backups...';
             const asarPath = getDefaultPath();
             const backupPath = asarPath + '.bak';
@@ -492,8 +506,12 @@ async function main() {
                     try { fs.unlinkSync(backupPath); } catch (_) {}
                     asarRestored = true;
                 } catch (e) {
-                    // backup might not exist or failed
+                    const fallback = restoreOriginalAsar(asarPath);
+                    asarRestored = Boolean(fallback.restored);
                 }
+            } else {
+                const unwrapped = restoreOriginalAsar(asarPath);
+                asarRestored = Boolean(unwrapped.restored);
             }
 
             // 5. Remove IDE extension
@@ -525,15 +543,31 @@ async function main() {
         process.exit(0);
     }
 
-    // Default High-Velocity Native Architecture: Official Gemini Plugin Installation & Auto-Sync
+    // Default High-Velocity Native Architecture: Official Gemini Plugin + Thin Self-Healing Bootloader
     const pluginSpinner = ora(`Installing & synchronizing Antigravity UI Studio plugin (v${pkg.version})...`).start();
     try {
         const installedDir = installOrUpdatePlugin();
         const cleanedLegacy = cleanupLegacyAsarPatch();
+        let bootResult = { status: 'missing_asar', healed: false, restartRequired: false };
+        const defaultAsar = getDefaultPath();
+        if (fs.existsSync(defaultAsar)) {
+            const bootCode = fs.readFileSync(path.join(installedDir, 'sidecars', 'studio', 'agy-boot.js'), 'utf8');
+            bootResult = installBootloaderToAsar({
+                asarPath: defaultAsar,
+                bootCode,
+                pluginVersion: pkg.version,
+                enableDevTools
+            });
+        }
         pluginSpinner.succeed(bold(green(`Successfully installed & synchronized Antigravity UI Studio plugin (v${pkg.version})!`)));
         
         if (cleanedLegacy) {
-            console.log(blue('  ℹ Restored original unpatched app.asar (migrated to zero-patch native plugin architecture)'));
+            console.log(blue('  ℹ Migrated from legacy binary patch to thin web-contents-created bootloader'));
+        }
+        if (bootResult.healed) {
+            console.log(cyan(`  ✔ Self-healing Electron bootloader installed (${bootResult.status}). Restart Antigravity once to activate.`));
+        } else if (bootResult.status === 'active') {
+            console.log(cyan('  ✔ Electron bootloader verified active'));
         }
 
         handleIdeExtension(false);

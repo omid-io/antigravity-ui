@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
 import * as asar from '@electron/asar';
 import {
@@ -21,6 +22,15 @@ import {
     fetchLatestVersion,
     reExecUpdatedCli
 } from '../lib/updater.js';
+import {
+    installBootloaderToAsar,
+    inspectBootloaderState,
+    restoreOriginalAsar,
+    getDefaultBootloaderCode
+} from '../plugin/sidecars/studio/asar-healer.mjs';
+import { diffSnapshots, formatDiffTreeMarkdown } from '../scripts/antigravity-diff-tree.mjs';
+import { generateCss, generateRuntimeJs, generateScript } from '../plugin/sidecars/studio/main.mjs';
+import { generatePopupBundle } from '../plugin/sidecars/studio/popup-engine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -238,9 +248,102 @@ module.exports = { setupWindow };
 
     console.log('  ✔ Updater SemVer 2.0 (authoritative semver lib), AbortSignal cancellation, child process re-exec integration, and cache verified.');
 
-    // 11. Cleanup
+    // 11. Zero-Dependency ASAR Healer & Bootloader Pipeline Test
+    const bootDir = path.join(testDir, 'boot-raw');
+    fs.mkdirSync(path.join(bootDir, 'dist'), { recursive: true });
+    fs.writeFileSync(path.join(bootDir, 'package.json'), JSON.stringify({
+        name: 'antigravity',
+        version: '2.38.0',
+        main: 'dist/main.js'
+    }, null, 2), 'utf8');
+    fs.writeFileSync(path.join(bootDir, 'dist', 'main.js'), 'console.log("main");\n', 'utf8');
+    fs.writeFileSync(path.join(bootDir, 'dist', 'debugConsole.js'), 'function isDebugConsoleEnabled() { return !electron_1.app.isPackaged; }\n', 'utf8');
+
+    const bootAsarPath = path.join(testDir, 'boot-test.asar');
+    await asar.createPackage(bootDir, bootAsarPath);
+    const bootOriginalSha = computeSha256(bootAsarPath);
+    const bootCode = getDefaultBootloaderCode();
+
+    const preState = inspectBootloaderState(bootAsarPath, bootCode);
+    if (preState.active || preState.mainEntry !== 'dist/main.js') {
+        throw new Error('Virgin ASAR should not report active bootloader');
+    }
+
+    const heal1 = installBootloaderToAsar({ asarPath: bootAsarPath, bootCode, pluginVersion: '3.6.24' });
+    if (!heal1.healed || heal1.status !== 'healed_pending_restart') {
+        throw new Error(`Expected healed_pending_restart, got ${JSON.stringify(heal1)}`);
+    }
+
+    // Verify @electron/asar can read the archive rebuilt by zero-dep asar-healer.mjs
+    const patchedPkg = JSON.parse(asar.extractFile(bootAsarPath, 'package.json').toString('utf8'));
+    if (patchedPkg.main !== 'agy-boot.js') {
+        throw new Error(`Expected main=agy-boot.js, got ${patchedPkg.main}`);
+    }
+    const extractedBoot = asar.extractFile(bootAsarPath, 'agy-boot.js').toString('utf8');
+    if (!extractedBoot.includes("app.on('web-contents-created'")) {
+        throw new Error('agy-boot.js missing web-contents-created hook');
+    }
+
+    // Idempotency check
+    const heal2 = installBootloaderToAsar({ asarPath: bootAsarPath, bootCode, pluginVersion: '3.6.24' });
+    if (heal2.healed || heal2.status !== 'active') {
+        throw new Error(`Expected idempotent active status, got ${JSON.stringify(heal2)}`);
+    }
+
+    // Restore check
+    const bootRestore = restoreOriginalAsar(bootAsarPath);
+    if (!bootRestore.restored || computeSha256(bootAsarPath) !== bootOriginalSha) {
+        throw new Error('restoreOriginalAsar failed to restore bit-for-bit original ASAR');
+    }
+    console.log('  ✔ Zero-dependency ASAR Healer, Bootloader injection, @electron/asar cross-compatibility, and restore verified.');
+
+    // 12. Modern 2.38.0 Patcher Anchor + Update Change Tree Diff Test
+    const modernUtilsMock = `const debugConsole_1 = require("./debugConsole");\nconst prefs = { devTools: (0, debugConsole_1.isDebugConsoleEnabled)() };\nasync function invokeWindowLoadUrl(win, url) {\n  await win.loadURL(url);\n}`;
+    const modernPatched = applyPayloadToCode(modernUtilsMock, payloadCode, true);
+    if (!modernPatched.includes('devTools: true') || !modernPatched.includes('getHubWebContents(win)')) {
+        throw new Error('Modern 2.38.0 applyPayloadToCode failed');
+    }
+
+    const cssOut = generateCss({ isRTL: true, userMsgEnabled: true, inputBoxEnabled: true });
+    const jsOut = generateRuntimeJs({ isRTL: true });
+    const fullScriptOut = generateScript({ isRTL: true, userMsgEnabled: true, inputBoxEnabled: true });
+    const popupOut = generatePopupBundle({ isRTL: true }, '', 58888, '', '3.6.24', {});
+    if (!cssOut.includes('agentSidePanelInputBox') || !jsOut.includes('__AGY_BOOTLOADER_ACTIVE__')) {
+        throw new Error('generateCss / generateRuntimeJs output invalid');
+    }
+    new vm.Script(jsOut);
+    new vm.Script(fullScriptOut);
+    new vm.Script(`${jsOut}\n;\n${popupOut}`);
+
+    const snapA = {
+        app: { version: '2.38.0', mainEntry: 'dist/main.js', asarSha256: 'a'.repeat(64), asarSize: 100 },
+        fuses: { flags: { EnableEmbeddedAsarIntegrityValidation: false } },
+        runtime: { windowOrigin: 'https://127.0.0.1', cdpDisabledByDefault: true },
+        ipcChannels: ['window:minimize'],
+        preloadApis: ['electronNative'],
+        distModules: { 'dist/utils.js': '111111', 'dist/customWindowControls.js': '222222' },
+    };
+    const snapB = {
+        app: { version: '2.39.0', mainEntry: 'dist/main.js', asarSha256: 'b'.repeat(64), asarSize: 120 },
+        fuses: { flags: { EnableEmbeddedAsarIntegrityValidation: false } },
+        runtime: { windowOrigin: 'https://127.0.0.1', cdpDisabledByDefault: true },
+        ipcChannels: ['window:minimize', 'window:newChannel'],
+        preloadApis: ['electronNative'],
+        distModules: { 'dist/utils.js': '999999', 'dist/customWindowControls.js': '222222' },
+    };
+    const diffOut = diffSnapshots(snapA, snapB);
+    if (diffOut.moduleChanges.modified.length !== 1 || !diffOut.impactedAreas.some(a => a.id === 'bootloader-entrypoint')) {
+        throw new Error('diffSnapshots failed to detect modified dist/utils.js impact');
+    }
+    const mdOut = formatDiffTreeMarkdown({ ...snapB, capturedAt: '2026-12-06T00:00:00Z', uiBlastRadiusMap: diffOut.impactedAreas }, diffOut);
+    if (!mdOut.includes('2.38.0') || !mdOut.includes('2.39.0') || !mdOut.includes('Bootloader & Window Injection')) {
+        throw new Error('formatDiffTreeMarkdown output invalid');
+    }
+    console.log('  ✔ Modern 2.38+ patcher fallback, CSS/JS split, and Update Change Tree diff engine verified.');
+
+    // 13. Cleanup
     fs.rmSync(testDir, { recursive: true, force: true });
-    console.log('✨ All 10 real pipeline stages PASSED successfully!\n');
+    console.log('✨ All 12 real pipeline stages PASSED successfully!\n');
 
 } catch (err) {
     if (fs.existsSync(testDir)) {

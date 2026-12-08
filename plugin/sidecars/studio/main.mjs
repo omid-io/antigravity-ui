@@ -1332,19 +1332,44 @@ function generatePresetComponentVars(preset, isDark) {
 
 
 
-import { readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, unlinkSync, mkdirSync } from 'node:fs';
 
 import { dirname, join } from 'node:path';
 
 import { homedir, tmpdir } from 'node:os';
 
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { spawn } from 'node:child_process';
 
 import http from 'node:http';
 
-import { SidecarApp, Response } from 'sidecar_sdk';
-
 import { generatePopupBundle } from './popup-engine.js';
+
+import { installBootloaderToAsar, inspectBootloaderState, resolveDefaultAsarPath } from './asar-healer.mjs';
+
+let SidecarApp;
+let Response;
+try {
+  ({ SidecarApp, Response } = await import('sidecar_sdk'));
+} catch {
+  try {
+    const sdkFallback = join(homedir(), '.gemini', 'antigravity', 'lib', 'node_modules', 'sidecar_sdk', 'index.mjs');
+    if (existsSync(sdkFallback)) {
+      ({ SidecarApp, Response } = await import(pathToFileURL(sdkFallback).href));
+    }
+  } catch (_) {}
+}
+if (!Response) {
+  Response = class {
+    constructor(body, opts = {}) {
+      this.body = body;
+      this.contentType = opts.contentType || 'text/plain';
+      this.status = opts.status || 200;
+      this.headers = opts.headers;
+    }
+  };
+}
 
 
 
@@ -1366,51 +1391,34 @@ process.on('unhandledRejection', (reason) => {
 
 // Singleton Sidecar Process Guard (Eliminates Zombie Duplicates Permanently)
 
+const isDirectRun = Boolean(process.argv.some(arg => arg && (arg.endsWith('main.mjs') || arg.endsWith('main.js'))));
+
 const SIDECAR_PID_FILE = join(tmpdir(), 'antigravity-ui-sidecar.pid');
 
-try {
-
-  if (existsSync(SIDECAR_PID_FILE)) {
-
-    const oldPid = parseInt(readFileSync(SIDECAR_PID_FILE, 'utf8').trim(), 10);
-
-    if (oldPid && oldPid !== process.pid) {
-
-      try {
-
-        process.kill(oldPid, 0);
-
-        console.log(`[antigravity-ui] Terminating older zombie sidecar instance PID ${oldPid}`);
-
-        process.kill(oldPid, 'SIGKILL');
-
-      } catch (_) {}
-
-    }
-
-  }
-
-  writeFileSync(SIDECAR_PID_FILE, String(process.pid), 'utf8');
-
-} catch (_) {}
-
-
-
-process.on('exit', () => {
-
+if (isDirectRun) {
   try {
-
     if (existsSync(SIDECAR_PID_FILE)) {
-
-      const p = parseInt(readFileSync(SIDECAR_PID_FILE, 'utf8').trim(), 10);
-
-      if (p === process.pid) unlinkSync(SIDECAR_PID_FILE);
-
+      const oldPid = parseInt(readFileSync(SIDECAR_PID_FILE, 'utf8').trim(), 10);
+      if (oldPid && oldPid !== process.pid) {
+        try {
+          process.kill(oldPid, 0);
+          console.log(`[antigravity-ui] Terminating older zombie sidecar instance PID ${oldPid}`);
+          process.kill(oldPid, 'SIGKILL');
+        } catch (_) {}
+      }
     }
-
+    writeFileSync(SIDECAR_PID_FILE, String(process.pid), 'utf8');
   } catch (_) {}
 
-});
+  process.on('exit', () => {
+    try {
+      if (existsSync(SIDECAR_PID_FILE)) {
+        const p = parseInt(readFileSync(SIDECAR_PID_FILE, 'utf8').trim(), 10);
+        if (p === process.pid) unlinkSync(SIDECAR_PID_FILE);
+      }
+    } catch (_) {}
+  });
+}
 
 
 
@@ -1422,7 +1430,7 @@ const LEGACY_CONFIG_PATH = join(homedir(), '.antigravity-rtl.json');
 
 const DEVTOOLS_PORT_PATH = join(homedir(), 'AppData', 'Roaming', 'Antigravity', 'DevToolsActivePort');
 
-const ASAR_PATH = join(homedir(), 'AppData', 'Local', 'Programs', 'antigravity', 'resources', 'app.asar');
+const ASAR_PATH = resolveDefaultAsarPath();
 
 const FONT_PATH = join(HERE, 'Vazirmatn-Variable.woff2');
 
@@ -1564,7 +1572,7 @@ function getShadowCSS(type, borderCol, mode) {
 
 
 
-function generateScript(c) {
+function generateScriptParts(c) {
 
   const isRTL = c.isRTL !== false;
 
@@ -2295,159 +2303,74 @@ function generateScript(c) {
     }
 
     [data-testid="user-input-step"] {
-
       position: relative !important;
-
       z-index: 10 !important;
-
-      padding-bottom: 8px !important;
-
-      margin-bottom: 4px !important;
-
+      padding-bottom: 6px !important;
+      margin-bottom: 2px !important;
     }
 
-    div.sticky:has([data-testid="user-input-step"]) {
-
-      overflow: visible !important;
-
-    }
-
-    [data-testid="user-input-step"] [data-testid="lifted-context-menu-trigger"],
-
+    /* Outer frame transparent so only user-message-bubble renders the styled card */
+    [data-testid="user-input-step"] .agy-user-bubble-frame,
     [data-testid="user-input-step"] .bg-card-border {
-
       background: transparent !important;
-
       padding: 0 !important;
-
       border: none !important;
-
       box-shadow: none !important;
-
       border-radius: var(--user-msg-border-radius, 14px) !important;
-
       overflow: visible !important;
-
-      transition: all 0.2s ease !important;
-
     }
-
-
 
     ${softGlassRules}
 
-
-
-    [data-testid="user-input-step"] [data-testid="lifted-context-menu-trigger"] > div,
-
-    [data-testid="user-input-step"] .bg-card:not(.user-input-buttons-container),
-
-    [data-testid="user-input-step"] > .w-full > div > .bg-card {
-
+    [data-testid="user-input-step"] [data-testid="user-message-bubble"],
+    [data-testid="user-input-step"] .agy-user-bubble {
       background: var(--user-msg-bg) !important;
-
       border: var(--user-msg-border-width) solid var(--user-msg-border-color) !important;
-
       box-shadow: var(--user-msg-shadow) !important;
-
       color: var(--user-msg-text) !important;
-
       border-radius: var(--user-msg-border-radius, 14px) !important;
-
       position: relative !important;
-
       z-index: 2 !important;
-
       transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.2s ease !important;
-
     }
 
-    [data-testid="user-input-step"] [data-testid="lifted-context-menu-trigger"]:hover > div,
-
-    [data-testid="user-input-step"] .bg-card:not(.user-input-buttons-container):hover,
-
-    [data-testid="user-input-step"] > .w-full > div > .bg-card:hover {
-
-      transform: translateY(-2.5px) !important;
-
-      filter: brightness(1.025);
-
+    [data-testid="user-input-step"] [data-testid="user-message-bubble"]:hover,
+    [data-testid="user-input-step"] .agy-user-bubble:hover {
+      transform: translateY(-2px) !important;
+      filter: brightness(1.02);
     }
 
-    [data-testid="user-input-step"] [data-testid="lifted-context-menu-trigger"]:active > div,
-
-    [data-testid="user-input-step"] .bg-card:not(.user-input-buttons-container):active,
-
-    [data-testid="user-input-step"] > .w-full > div > .bg-card:active {
-
+    [data-testid="user-input-step"] [data-testid="user-message-bubble"]:active,
+    [data-testid="user-input-step"] .agy-user-bubble:active {
       transform: scale(0.985) !important;
-
     }
 
-    [data-testid="user-input-step"] [data-testid="lifted-context-menu-trigger"] .whitespace-pre-wrap,
-
+    [data-testid="user-input-step"] [data-testid="user-message-content"],
     [data-testid="user-input-step"] .whitespace-pre-wrap,
-
     [data-testid="user-input-step"] [data-quotable="true"],
-
     [data-testid="user-input-step"] p,
-
     [data-testid="user-input-step"] span:not(.text-muted-foreground) {
-
       color: var(--user-msg-text) !important;
-
     }
 
-
-
-    /* Hover Action Toolbar Padding & Collision Prevention */
-
+    /* Smart BiDi Alignment for User Message Text (Zero artificial right-padding gap) */
+    [data-testid="user-input-step"] [data-testid="user-message-content"],
     [data-testid="user-input-step"] [data-quotable="true"],
-
     [data-testid="user-input-step"] .whitespace-pre-wrap {
-
-      padding-right: 74px !important;
-
+      unicode-bidi: plaintext !important;
+      padding-right: 0 !important;
     }
 
-
-
-    /* Harmonized Action Toolbar */
-
-    [data-testid="user-input-step"] .user-input-buttons-container {
-
-      background: var(--user-msg-bg) !important;
-
-      border: 1px solid var(--user-msg-border-color) !important;
-
-      box-shadow: 0 0 16px 6px rgba(0, 0, 0, 0.15) !important;
-
-      backdrop-filter: blur(12px) !important;
-
-      -webkit-backdrop-filter: blur(12px) !important;
-
-      z-index: 10 !important;
-
-    }
-
-    [data-testid="user-input-step"] .user-input-buttons-container button {
-
-      color: var(--user-msg-text) !important;
-
-      opacity: 0.75 !important;
-
+    /* Harmonized Action Toolbar (positioned outside bubble in 2.38.0) */
+    [data-testid="user-input-step"] [data-testid="user-message-actions"] button {
+      color: var(--foreground) !important;
+      opacity: 0.72 !important;
       transition: all 0.15s ease !important;
-
       border-radius: 9999px !important;
-
     }
-
-    [data-testid="user-input-step"] .user-input-buttons-container button:hover {
-
+    [data-testid="user-input-step"] [data-testid="user-message-actions"] button:hover {
       opacity: 1 !important;
-
-      background-color: rgba(255, 255, 255, 0.15) !important;
-
+      background-color: color-mix(in srgb, var(--primary) 10%, transparent) !important;
     }
 
   ` : '';
@@ -2548,113 +2471,49 @@ function generateScript(c) {
 
     }
 
-    [id="antigravity.agentSidePanelInputBox"], [id*="agentSidePanelInputBox"] {
-
-      border: var(--input-box-border-width) solid var(--input-box-border-color) !important;
-
-      box-shadow: var(--input-box-shadow) !important;
-
-      background: var(--input-box-bg) !important;
-
-      border-radius: var(--input-box-radius, 18px) !important;
-
-      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
-
-      transform: none !important;
-
+    /* Outer surface-composer frame transparent; single clean card on .surface-composer-card */
+    [id="antigravity.agentSidePanelInputBox"].surface-composer,
+    [data-testid="agent-input-box"].surface-composer,
+    [id*="agentSidePanelInputBox"]:not([data-testid*="floating-composer"]).surface-composer {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
     }
 
-    [id="antigravity.agentSidePanelInputBox"] > div.bg-card:not([role="listbox"]):not(.bottom-full),
-
     [id="antigravity.agentSidePanelInputBox"] .surface-composer-card,
+    [data-testid="agent-input-box"] .surface-composer-card,
+    [id*="agentSidePanelInputBox"]:not([data-testid*="floating-composer"]) .surface-composer-card {
+      border: var(--input-box-border-width) solid var(--input-box-border-color) !important;
+      box-shadow: var(--input-box-shadow) !important;
+      background: var(--input-box-bg) !important;
+      border-radius: var(--input-box-radius, 18px) !important;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+    }
 
-    [id*="agentSidePanelInputBox"] > div.bg-card:not([role="listbox"]):not(.bottom-full),
-
-    [id*="agentSidePanelInputBox"] .surface-composer-card {
-
-      background: transparent !important;
-
+    [id*="agentSidePanelInputBox"] [data-testid="holiday-snow-overlay"],
+    [id*="agentSidePanelInputBox"] [data-testid="holiday-frost-dismiss-button"],
+    [id*="agentSidePanelInputBox"] [data-testid*="quota"] {
+      z-index: 20 !important;
     }
 
     [id*="agentSidePanelInputBox"] [role="listbox"],
-
     [id*="agentSidePanelInputBox"] div.bottom-full,
-
     [id*="agentSidePanelInputBox"] div[role="listbox"] {
-
       background-color: var(--card) !important;
-
       backdrop-filter: blur(20px) !important;
-
       -webkit-backdrop-filter: blur(20px) !important;
-
       opacity: 1 !important;
-
-    }
-
-    [id="antigravity.agentSidePanelInputBox"]:hover, 
-
-    [id*="agentSidePanelInputBox"]:hover {
-
-      transform: none !important;
-
     }
 
   ` : '';
 
 
 
-  return `
-
-(() => {
-
-  try {
-
-    const legacyGFonts = document.getElementById('antigravity-gfonts-link');
-
-    if (legacyGFonts) legacyGFonts.remove();
-
-
-
-    let uiStyle = document.getElementById('antigravity-ui-style');
-
-    if (!uiStyle) {
-
-      uiStyle = document.createElement('style');
-
-      uiStyle.id = 'antigravity-ui-style';
-
-      document.head.appendChild(uiStyle);
-
-    }
-
-
-
-    uiStyle.textContent = \`
+  const cssText = `
 
       ${extraFontRules}
-
-
-
-      /* Antigravity Logo & Sidebar Top Actions Harmonious Spacing */
-
-      div.flex.items-center:has(> button[data-testid="app-icon-new-conversation-button"]) {
-
-        padding-left: 4px !important;
-
-        gap: 8px !important;
-
-      }
-
-      button[data-testid="app-icon-new-conversation-button"] {
-
-        padding: 0 2px !important;
-
-        margin-right: 4px !important;
-
-        flex-shrink: 0 !important;
-
-      }
 
 
 
@@ -3017,241 +2876,65 @@ function generateScript(c) {
 
 
 
-      /* Pure CSS Compact Sidebar Architecture (Down to 160px when switch is active) */
+      /* Compact Sidebar Density (Pure visual spacing inside sidebar; zero width/SplitPane interference) */
+      ${c.compactDensity ? `
+        [role="navigation"][aria-label="Sidebar"] [data-testid="sidebar-navigation-items"] {
+          gap: 1px !important;
+        }
+        [role="navigation"][aria-label="Sidebar"] [data-testid="new-conversation-button"],
+        [role="navigation"][aria-label="Sidebar"] [data-testid="automations-button"],
+        [role="navigation"][aria-label="Sidebar"] [data-testid="plugins-button"] {
+          min-height: 24px !important;
+          height: 24px !important;
+          padding-top: 2px !important;
+          padding-bottom: 2px !important;
+          font-size: 11.5px !important;
+        }
+        [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"] {
+          padding-top: 1px !important;
+          padding-bottom: 1px !important;
+          min-height: 24px !important;
+          font-size: 11.5px !important;
+        }
+        [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] {
+          min-height: 23px !important;
+          height: 24px !important;
+          padding-top: 1px !important;
+          padding-bottom: 1px !important;
+          font-size: 11.5px !important;
+        }
+        [role="navigation"][aria-label="Sidebar"] [data-testid="settings-button"],
+        #antigravity-ui-sidebar-btn {
+          min-height: 24px !important;
+          height: 24px !important;
+          padding-top: 2px !important;
+          padding-bottom: 2px !important;
+          font-size: 11.5px !important;
+        }
+      ` : ''}
 
-      ${c.compactSidebar !== false ? `
-
+      /* Narrow Sidebar (< 240px) — Pure max-width cap; never blocks Ctrl+B width: 0px collapse */
+      ${c.narrowSidebar ? `
         :root {
-
-          --compact-sidebar-width: ${(parseInt(c.sidebarWidth, 10) >= 160 && parseInt(c.sidebarWidth, 10) <= 450) ? parseInt(c.sidebarWidth, 10) : 160}px;
-
+          --narrow-sidebar-width: ${(parseInt(c.narrowSidebarWidth, 10) >= 160 && parseInt(c.narrowSidebarWidth, 10) <= 235) ? parseInt(c.narrowSidebarWidth, 10) : 185}px;
         }
-
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) [style*="--sidebar-width"] {
-
-          --sidebar-width: var(--compact-sidebar-width, 160px) !important;
-
-        }
-
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]) {
-
-          width: var(--compact-sidebar-width, 160px) !important;
-
-          min-width: 160px !important;
-
-          max-width: 450px !important;
-
-        }
-
-        div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
-
-          width: 100% !important;
-
+        [data-testid="sidebar-split"] > div:first-child:has([role="navigation"][aria-label="Sidebar"]) {
+          max-width: var(--narrow-sidebar-width, 185px) !important;
           min-width: 0 !important;
-
-          max-width: none !important;
-
-          left: 0 !important;
-
-          right: auto !important;
-
         }
-
-        div.flex:has([role="navigation"][aria-label="Sidebar"]) .contents {
-
-          width: 100% !important;
-
+        [data-testid="sidebar-split"] > div:first-child:has([role="navigation"][aria-label="Sidebar"]) > div {
+          min-width: 0 !important;
+          max-width: 100% !important;
         }
-
-      ` : `
-
-        :root, body, .agy-shell {
-
-          --compact-sidebar-width: ${(parseInt(c.sidebarWidth, 10) >= 160 && parseInt(c.sidebarWidth, 10) <= 450) ? parseInt(c.sidebarWidth, 10) : 256}px;
-
+        [role="navigation"][aria-label="Sidebar"] {
+          min-width: 0 !important;
+          max-width: 100% !important;
         }
-
-      `}
-
-
-
-      /* Responsive Fluid Top Toolbar & Icons - Tied to Sidebar Architecture (Only when expanded) */
-
-      body:has([role="navigation"][aria-label="Sidebar"]) div.absolute.left-0.top-0:has(button[aria-label*="Sidebar"][aria-expanded="true"]),
-
-      body:has([role="navigation"][aria-label="Sidebar"]) div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) {
-
-        top: ${c.floatingSidebar !== false ? '10px' : '0px'} !important;
-
-        left: ${c.floatingSidebar !== false ? '10px' : '0px'} !important;
-
-        padding-left: 6px !important;
-
-        padding-top: 4px !important;
-
-        padding-right: 6px !important;
-
-        box-sizing: border-box !important;
-
-        z-index: 35 !important;
-
-        transition: width 500ms var(--ease-expo-out), max-width 500ms var(--ease-expo-out) !important;
-
-      }
-
-
-
-      /* Toolbar direct container */
-
-      div.absolute.left-0.top-0:has(button[aria-label*="Sidebar"][aria-expanded="true"]) > div,
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) > div,
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) .flex.items-center.pl-2 {
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        width: 100% !important;
-
-        flex: 1 !important;
-
-        min-width: 0 !important;
-
-        padding: 0 !important;
-
-        gap: 6px !important;
-
-      }
-
-
-
-      /* Antigravity Logo - Standard native size, zero shrinking */
-
-      button[data-testid="app-icon-new-conversation-button"] {
-
-        padding: 0 !important;
-
-        margin: 0 !important;
-
-        width: 24px !important;
-
-        height: 28px !important;
-
-        flex-shrink: 0 !important;
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        justify-content: center !important;
-
-      }
-
-      button[data-testid="app-icon-new-conversation-button"] svg {
-
-        width: 24px !important;
-
-        height: 24px !important;
-
-        fill: currentColor !important;
-
-      }
-
-      .theme-dark button[data-testid="app-icon-new-conversation-button"] svg,
-
-      .dark button[data-testid="app-icon-new-conversation-button"] svg {
-
-        fill: #f8fafc !important;
-
-      }
-
-
-
-      /* Action Buttons Container (Toggle, Back/Forward, Search) */
-
-      div.absolute.left-0.top-0:has(button[aria-label*="Sidebar"][aria-expanded="true"]) > div > div.flex.items-center,
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) > div > div.flex.items-center,
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) .flex.items-center.gap-1:has(button[data-testid="sidebar-search-button"]) {
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        flex: 1 !important;
-
-        width: 100% !important;
-
-        min-width: 0 !important;
-
-        gap: clamp(1px, calc((var(--sidebar-width, 256px) - 160px) / 12), 6px) !important;
-
-        justify-content: flex-start !important;
-
-      }
-
-
-
-      /* Back / Forward inner pair */
-
-      div.absolute.left-0.top-0:has(button[aria-label*="Sidebar"][aria-expanded="true"]) div.flex.items-center.gap-1,
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) div.flex.items-center.gap-1 {
-
-        display: flex !important;
-
-        align-items: center !important;
-
-        gap: clamp(1px, calc((var(--sidebar-width, 256px) - 160px) / 20), 4px) !important;
-
-      }
-
-
-
-      /* Search icon - Always pinned to the right edge and responsive */
-
-      div.absolute.left-0.top-0:has(button[aria-label*="Sidebar"][aria-expanded="true"]) button[data-testid="sidebar-search-button"],
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) button[data-testid="sidebar-search-button"],
-
-      div.absolute.left-0.top-0 button[data-testid="sidebar-search-button"] {
-
-        flex-shrink: 0 !important;
-
-        margin-left: auto !important;
-
-      }
-
-
-
-      /* Action Buttons - Standard native size, zero shrinking */
-
-      div.absolute.left-0.top-0:has(button[aria-label*="Sidebar"][aria-expanded="true"]) button:not([data-testid="app-icon-new-conversation-button"]),
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) button:not([data-testid="app-icon-new-conversation-button"]) {
-
-        width: 26px !important;
-
-        height: 26px !important;
-
-        flex-shrink: 0 !important;
-
-        padding: 0 !important;
-
-      }
-
-      div.absolute.left-0.top-0:has(button[aria-label*="Sidebar"][aria-expanded="true"]) button:not([data-testid="app-icon-new-conversation-button"]) svg,
-
-      div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"][aria-expanded="true"]) button:not([data-testid="app-icon-new-conversation-button"]) svg {
-
-        width: 18px !important;
-
-        height: 18px !important;
-
-      }
+        div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"]) > div,
+        div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"]) .flex.items-center {
+          gap: 2px !important;
+        }
+      ` : ''}
 
 
 
@@ -3816,7 +3499,7 @@ function generateScript(c) {
 
 
 
-      /* --- 6. TOP WINDOW TITLEBAR --- */
+      /* --- 6. TOP WINDOW TITLEBAR (2.38+ Shell-Canvas Harmonized) --- */
 
       div.shrink-0:has(> [data-testid="title-menu-bar"]),
 
@@ -3826,17 +3509,17 @@ function generateScript(c) {
 
         z-index: 100 !important;
 
-        background: var(--titlebar-bg) !important;
+        background: var(--shell-canvas, var(--titlebar-bg)) !important;
 
-        border-bottom: 1px solid var(--titlebar-border) !important;
+        border-bottom: none !important;
 
-        box-shadow: var(--titlebar-shadow) !important;
+        box-shadow: none !important;
 
-        transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+        transition: background-color 0.2s ease !important;
 
       }
 
-      [data-testid="title-menu-bar"] button {
+      [data-testid="title-menu-bar"] button:not([aria-label*="Minimize" i]):not([aria-label*="Maximize" i]):not([aria-label*="Close" i]):not([aria-label*="Restore" i]):not([data-testid*="window-control"]) {
 
         border-radius: 6px !important;
 
@@ -3848,7 +3531,7 @@ function generateScript(c) {
 
       }
 
-      [data-testid="title-menu-bar"] button:hover {
+      [data-testid="title-menu-bar"] button:not([aria-label*="Minimize" i]):not([aria-label*="Maximize" i]):not([aria-label*="Close" i]):not([aria-label*="Restore" i]):not([data-testid*="window-control"]):hover {
 
         background: rgba(0, 0, 0, 0.05) !important;
 
@@ -3856,7 +3539,7 @@ function generateScript(c) {
 
       }
 
-      .theme-dark [data-testid="title-menu-bar"] button:hover {
+      .theme-dark [data-testid="title-menu-bar"] button:not([aria-label*="Minimize" i]):not([aria-label*="Maximize" i]):not([aria-label*="Close" i]):not([aria-label*="Restore" i]):not([data-testid*="window-control"]):hover {
 
         background: rgba(255, 255, 255, 0.08) !important;
 
@@ -3978,63 +3661,34 @@ function generateScript(c) {
 
 
 
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]),
-
-        body:has([aria-label*="Sidebar"][aria-expanded="true"]) div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
-
-          overflow: visible !important;
-
-        }
-
-        div.flex:has([role="navigation"][aria-label="Sidebar"]) {
-
-          position: relative !important;
-
-          z-index: 30 !important;
-
+        /* Isolated Sidebar Pane (never override overflow/z-index on [data-testid="sidebar-split"] itself) */
+        [data-testid="sidebar-split"] > div:first-child:has([role="navigation"][aria-label="Sidebar"]) {
           border-right: none !important;
-
           border: none !important;
-
-        }
-
-        div.flex:has([role="navigation"][aria-label="Sidebar"]) > div {
-
-          position: relative !important;
-
         }
 
         /* Invisible Resizer Sash & Vertical Border Line flush with Floating Island edge */
 
+        [data-testid="sidebar-split"] > div:nth-child(2),
         div.flex-shrink-0:has([data-testid="sidebar-sash"]),
-
         div[class*="bg-border"]:has([data-testid="sidebar-sash"]),
-
         div.bg-border:has([data-testid="sidebar-sash"]),
-
-        div.relative.flex:has([role="navigation"][aria-label="Sidebar"]) > div.bg-border,
-
         [data-testid="sidebar-sash"],
-
         [data-testid="sidebar-sash"] * {
-
           background-color: transparent !important;
-
           background: transparent !important;
-
           border-color: transparent !important;
-
           border: none !important;
-
           box-shadow: none !important;
-
         }
 
         [role="navigation"][aria-label="Sidebar"] {
 
-          margin: 10px 0 10px 10px !important;
+          margin: 40px 8px 10px 10px !important;
 
-          height: calc(100% - 20px) !important;
+          width: calc(100% - 18px) !important;
+
+          height: calc(100% - 50px) !important;
 
           border-radius: var(--sb-radius, 16px) !important;
 
@@ -4054,6 +3708,12 @@ function generateScript(c) {
 
           transition: box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease !important;
 
+        }
+
+        /* Collapse the 40px top spacer inside Sidebar since floating card now starts below top icons */
+        [role="navigation"][aria-label="Sidebar"] > div:first-child {
+          height: 10px !important;
+          min-height: 10px !important;
         }
 
         [role="navigation"][aria-label="Sidebar"] .bg-sidebar {
@@ -4286,68 +3946,28 @@ function generateScript(c) {
 
 
 
-        /* Active / Current Conversation Item: Natural Default Foreground Text with Medium 550 Weight */
-
+        /* Active / Current Conversation Row Only (never match .bg-sidebar-secondary globally) */
         [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"][data-selected="true"],
-
         [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"].bg-sidebar-secondary,
-
-        [role="navigation"][aria-label="Sidebar"] .bg-sidebar-secondary,
-
-        [role="navigation"][aria-label="Sidebar"] a[aria-current="page"],
-
-        [role="navigation"][aria-label="Sidebar"] [data-active="true"],
-
-        [role="navigation"][aria-label="Sidebar"] div[data-selected="true"] {
-
-          background: color-mix(in srgb, var(--primary) 7%, transparent) !important;
-
-          border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent) !important;
-
-          border-radius: 8px !important;
-
-          box-shadow: 0 1px 2px color-mix(in srgb, var(--primary) 8%, transparent) !important;
-
+        [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"][aria-current="page"] {
+          background: var(--sb-item-active-bg, color-mix(in srgb, var(--primary) 7%, transparent)) !important;
+          color: var(--sb-item-active-color, var(--foreground)) !important;
+          border: 1px solid var(--sb-item-active-border, color-mix(in srgb, var(--primary) 16%, transparent)) !important;
+          border-radius: 10px !important;
+          font-weight: 500 !important;
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+          transition: all 0.15s ease !important;
         }
 
         [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"][data-selected="true"] span,
-
         [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"].bg-sidebar-secondary span,
-
-        [role="navigation"][aria-label="Sidebar"] .bg-sidebar-secondary span,
-
-        [role="navigation"][aria-label="Sidebar"] a[aria-current="page"] span,
-
-        [role="navigation"][aria-label="Sidebar"] [data-active="true"] span {
-
-          color: var(--foreground) !important;
-
+        [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"][aria-current="page"] span {
+          color: var(--sb-item-active-color, var(--foreground)) !important;
           font-weight: 550 !important;
-
         }
 
-        [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"].bg-sidebar-secondary div.absolute.-right-1,
-
-        [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"].bg-sidebar-secondary div[class*="absolute"][class*="-right-"] {
-
-          background: color-mix(in srgb, var(--primary) 12%, #ffffff) !important;
-
-        }
-
-        .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"].bg-sidebar-secondary div.absolute.-right-1,
-
-        .dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"].bg-sidebar-secondary div.absolute.-right-1 {
-
-          background: color-mix(in srgb, var(--primary) 15%, #1e293b) !important;
-
-        }
-
-        /* Solid Harmonious Folder Action Box (Guaranteed visible pill background on hover) */
-        [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div.absolute.right-1,
-        [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div[class*="absolute"][class*="right-"],
-        [role="navigation"][aria-label="Sidebar"] div:has(> button[aria-label*="Project options"]),
-        [role="navigation"][aria-label="Sidebar"] div:has(> a[aria-label*="New Conversation in Project"]) {
-          position: absolute !important;
+        /* Solid Harmonious Folder Action Box (2.38.0 [data-testid="project-header-actions"]) */
+        [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-actions"] {
           top: 50% !important;
           bottom: auto !important;
           transform: translateY(-50%) !important;
@@ -4358,52 +3978,16 @@ function generateScript(c) {
           border-radius: 6px !important;
           border: none !important;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
           display: flex !important;
           align-items: center !important;
           gap: 2px !important;
           z-index: 10 !important;
         }
 
-        .theme-dark [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div.absolute.right-1,
-        .theme-dark [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div[class*="absolute"][class*="right-"],
-        .theme-dark [role="navigation"][aria-label="Sidebar"] div:has(> button[aria-label*="Project options"]),
-        .theme-dark [role="navigation"][aria-label="Sidebar"] div:has(> a[aria-label*="New Conversation in Project"]),
-        .dark [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div.absolute.right-1,
-        .dark [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div[class*="absolute"][class*="right-"],
-        .dark [role="navigation"][aria-label="Sidebar"] div:has(> button[aria-label*="Project options"]),
-        .dark [role="navigation"][aria-label="Sidebar"] div:has(> a[aria-label*="New Conversation in Project"]) {
+        .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-actions"],
+        .dark [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-actions"] {
           background: #1e3a5f !important;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
-        }
-
-
-
-        /* Active & Hover Chat Rows */
-
-        [role="navigation"][aria-label="Sidebar"] .bg-sidebar-secondary {
-
-          background: var(--sb-item-active-bg) !important;
-
-          color: var(--sb-item-active-color) !important;
-
-          border: 1px solid var(--sb-item-active-border) !important;
-
-          border-radius: 10px !important;
-
-          font-weight: 500 !important;
-
-          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
-
-          transition: all 0.15s ease !important;
-
-        }
-
-        [role="navigation"][aria-label="Sidebar"] .bg-sidebar-secondary span {
-
-          color: var(--sb-item-active-color) !important;
-
         }
 
         [role="navigation"][aria-label="Sidebar"] div[style*="--row-bg"] {
@@ -4955,7 +4539,7 @@ function generateScript(c) {
 
 
 
-      /* Input Box Right-Aligned RTL Caret & Default Typing Start */
+      /* Input Box Smart BiDi Caret & Typing Support (Safe for Lexical & English/Persian Mix) */
 
       ${(isRTL || forceRTL) ? `
 
@@ -4969,11 +4553,9 @@ function generateScript(c) {
 
         [id*="agentSidePanelInputBox"] div.cursor-text {
 
-          direction: rtl !important;
-
-          text-align: right !important;
-
           unicode-bidi: plaintext !important;
+
+          text-align: start !important;
 
         }
 
@@ -4981,343 +4563,10 @@ function generateScript(c) {
 
 
 
-    \`;
+    `;
 
-
-
-    /* Continuous Sidebar Synchronization & Search Icon Auto-Follow */
-
-    function syncSidebarWidthNow() {
-
-      const toggleBtn = document.querySelector('button[data-testid="sidebar-toggle"]') || document.querySelector('button[aria-label*="Sidebar"]');
-
-      const isExpanded = toggleBtn ? toggleBtn.getAttribute('aria-expanded') === 'true' : !!document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-
-      const tb = document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"])') || document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"])');
-
-
-
-      if (!isExpanded) {
-
-        // SIDEBAR COLLAPSED: Allow native titlebar header styles to position cleanly at top
-
-        if (tb) {
-
-          tb.style.removeProperty('width');
-
-          tb.style.removeProperty('max-width');
-
-        }
-
-        return;
-
-      }
-
-
-
-      // SIDEBAR EXPANDED:
-
-      const cfg = window.__ANTIGRAVITY_CONFIG__ || {};
-
-      const sidebarNav = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-
-      const gp = sidebarNav ? (sidebarNav.closest('div.flex') || sidebarNav.parentElement?.parentElement) : null;
-
-      const p = sidebarNav?.parentElement;
-
-
-
-      if (cfg.compactSidebar === false) {
-
-        let w = gp ? gp.offsetWidth : 256;
-
-        if (w < 256) {
-
-          w = 256;
-
-          if (gp) {
-
-            gp.style.removeProperty('min-width');
-
-            gp.style.removeProperty('max-width');
-
-            gp.style.setProperty('width', 'clamp(256px, 256px, min(456px, 100%))');
-
-            Array.from(gp.children).forEach(ch => {
-
-              ch.style.removeProperty('min-width');
-
-              ch.style.removeProperty('max-width');
-
-              ch.style.removeProperty('left');
-
-              ch.style.removeProperty('right');
-
-            });
-
-          }
-
-          if (p) {
-
-            p.style.setProperty('width', 'clamp(256px, 256px, min(456px, 100cqw))');
-
-          }
-
-        }
-
-        document.documentElement.style.setProperty('--sidebar-width', w + 'px');
-
-        if (tb) {
-
-          tb.style.setProperty('width', 'calc(' + w + 'px - 20px)', 'important');
-
-          tb.style.setProperty('max-width', 'calc(' + w + 'px - 20px)', 'important');
-
-        }
-
-      } else {
-
-        const storedW = parseInt(localStorage.getItem('sidebarWidth'), 10);
-
-        const w = (storedW && storedW >= 160 && storedW <= 450) ? storedW : 160;
-
-        document.documentElement.style.setProperty('--sidebar-width', w + 'px');
-
-        document.documentElement.style.setProperty('--compact-sidebar-width', w + 'px');
-
-        if (gp) {
-
-          gp.style.setProperty('width', w + 'px', 'important');
-
-          gp.style.setProperty('min-width', '160px', 'important');
-
-          gp.style.setProperty('max-width', '450px', 'important');
-
-          Array.from(gp.children).forEach(ch => {
-
-            ch.style.setProperty('width', '100%', 'important');
-
-            ch.style.setProperty('left', '0', 'important');
-
-            ch.style.setProperty('right', 'auto', 'important');
-
-          });
-
-        }
-
-        if (p) {
-
-          p.style.setProperty('width', '100%', 'important');
-
-        }
-
-        if (tb) {
-
-          tb.style.setProperty('width', 'calc(' + w + 'px - 20px)', 'important');
-
-          tb.style.setProperty('max-width', 'calc(' + w + 'px - 20px)', 'important');
-
-        }
-
-      }
-
-    }
-
-
-
-    syncSidebarWidthNow();
-
-
-
-    if (window.__ANTIGRAVITY_SIDEBAR_MUTATION_OBSERVER__) {
-
-      try { window.__ANTIGRAVITY_SIDEBAR_MUTATION_OBSERVER__.disconnect(); } catch (_) {}
-
-    }
-
-    window.__ANTIGRAVITY_SIDEBAR_MUTATION_OBSERVER__ = new MutationObserver(() => syncSidebarWidthNow());
-
-    window.__ANTIGRAVITY_SIDEBAR_MUTATION_OBSERVER__.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'style', 'class'] });
-
-
-
-    /* Compact Sidebar Resizer Drag Support (Allows shrinking down to 160px when switch is active) */
-
-    function initCompactResizer() {
-
-      const sash = document.querySelector('[data-testid="sidebar-sash"]') || document.querySelector('.cursor-col-resize');
-
-      if (!sash) return;
-
-      if (sash.__compact_resizer_cleanup__) {
-
-        try { sash.__compact_resizer_cleanup__(); } catch (_) {}
-
-      }
-
-
-
-      let isDragging = false;
-
-      let startX = 0;
-
-      let startW = 0;
-
-      let targetGp = null;
-
-      let targetP = null;
-
-
-
-      const onMove = (e) => {
-
-        if (!isDragging) return;
-
-        e.preventDefault();
-
-        const dx = e.clientX - startX;
-
-        let newW = startW + dx;
-
-        if (newW < 160) newW = 160;
-
-        if (newW > 450) newW = 450;
-
-        document.documentElement.style.setProperty('--compact-sidebar-width', newW + 'px');
-
-        document.documentElement.style.setProperty('--sidebar-width', newW + 'px');
-
-        localStorage.setItem('sidebarWidth', String(newW));
-
-        if (targetGp) {
-
-          targetGp.style.setProperty('width', newW + 'px', 'important');
-
-          targetGp.style.setProperty('min-width', '160px', 'important');
-
-          targetGp.style.setProperty('max-width', '450px', 'important');
-
-          Array.from(targetGp.children).forEach(ch => {
-
-            ch.style.setProperty('width', '100%', 'important');
-
-            ch.style.setProperty('left', '0', 'important');
-
-            ch.style.setProperty('right', 'auto', 'important');
-
-          });
-
-        }
-
-        if (targetP) {
-
-          targetP.style.setProperty('width', '100%', 'important');
-
-        }
-
-        const tb = document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"])') || document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"])');
-
-        if (tb) {
-
-          tb.style.setProperty('width', 'calc(' + newW + 'px - 20px)', 'important');
-
-          tb.style.setProperty('max-width', 'calc(' + newW + 'px - 20px)', 'important');
-
-        }
-
-      };
-
-
-
-      const onEnd = () => {
-
-        if (!isDragging) return;
-
-        isDragging = false;
-
-        document.body.style.removeProperty('user-select');
-
-        document.body.style.removeProperty('cursor');
-
-        if (targetGp) targetGp.style.removeProperty('transition');
-
-        const tb = document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"])') || document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"])');
-
-        if (tb) tb.style.removeProperty('transition');
-
-        window.removeEventListener('pointermove', onMove, true);
-
-        window.removeEventListener('pointerup', onEnd, true);
-
-        window.removeEventListener('mousemove', onMove);
-
-        window.removeEventListener('mouseup', onEnd);
-
-      };
-
-
-
-      const onStart = (e) => {
-
-        const cfg = window.__ANTIGRAVITY_CONFIG__ || {};
-
-        if (cfg.compactSidebar === false) return; // In non-compact mode, native React handles it!
-
-        if (e.button !== 0) return;
-
-        isDragging = true;
-
-        startX = e.clientX;
-
-        const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-
-        targetGp = sb ? (sb.closest('div.flex') || sb.parentElement?.parentElement) : null;
-
-        targetP = sb?.parentElement;
-
-        startW = targetGp ? targetGp.offsetWidth : (parseInt(document.documentElement.style.getPropertyValue('--compact-sidebar-width'), 10) || 160);
-
-        if (targetGp) {
-
-          targetGp.style.setProperty('transition', 'none', 'important');
-
-        }
-
-        const tb = document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"])') || document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"])');
-
-        if (tb) {
-
-          tb.style.setProperty('transition', 'none', 'important');
-
-        }
-
-        document.body.style.setProperty('user-select', 'none', 'important');
-
-        document.body.style.setProperty('cursor', 'col-resize', 'important');
-
-        window.addEventListener('pointermove', onMove, true);
-
-        window.addEventListener('pointerup', onEnd, true);
-
-        window.addEventListener('mousemove', onMove);
-
-        window.addEventListener('mouseup', onEnd);
-
-      };
-
-
-
-      sash.addEventListener('pointerdown', onStart, true);
-
-      sash.addEventListener('mousedown', onStart);
-
-    }
-
-
-
-    initCompactResizer();
-
-
+  const runtimeJs = `
+    if (window.__ANTIGRAVITY_SIDEBAR_MUTATION_OBSERVER__) { try { window.__ANTIGRAVITY_SIDEBAR_MUTATION_OBSERVER__.disconnect(); } catch (_) {} }
 
     /* Precision Leaf-Level Auto-Detect Persian & English BiDi Isolation (Smart RTL) */
 
@@ -5447,7 +4696,9 @@ function generateScript(c) {
 
       leafElements.forEach(block => {
 
-        if (block.matches('pre, code, pre *, style, hr, svg, script')) return;
+        if (block.matches('pre, code, pre *, style, hr, svg, script') || block.closest('.monaco-editor')) return;
+
+        if (!isForceRTL && block.closest('[data-testid="markdown-tab"][dir], [data-rtl-toggle-active="true"]')) return;
 
         if (isForceRTL || hasPersian(block.textContent)) {
 
@@ -5513,11 +4764,29 @@ function generateScript(c) {
 
 
 
+    window.__ANTIGRAVITY_SCAN_RTL__ = scanSmartRTL;
+
     scanSmartRTL();
 
     if (!window.__ANTIGRAVITY_QUESTIONS_OBSERVER__) {
 
-      window.__ANTIGRAVITY_QUESTIONS_OBSERVER__ = new MutationObserver(() => scanSmartRTL());
+      window.__ANTIGRAVITY_RTL_RAF__ = 0;
+
+      window.__ANTIGRAVITY_QUESTIONS_OBSERVER__ = new MutationObserver(() => {
+
+        if (window.__ANTIGRAVITY_RTL_RAF__) return;
+
+        window.__ANTIGRAVITY_RTL_RAF__ = requestAnimationFrame(() => {
+
+          window.__ANTIGRAVITY_RTL_RAF__ = 0;
+
+          window.__ANTIGRAVITY_SCAN_RTL__ = scanSmartRTL;
+
+    scanSmartRTL();
+
+        });
+
+      });
 
       window.__ANTIGRAVITY_QUESTIONS_OBSERVER__.observe(document.body, { childList: true, subtree: true });
 
@@ -5525,7 +4794,7 @@ function generateScript(c) {
 
 
 
-    /* Shift+2 Fix (Unconditionally active) */
+    /* Shift+2 Fix (Only intercepts non-US layouts where Shift+2 does not produce '@') */
 
     if (!window.__ANTIGRAVITY_AT_FIX__) {
 
@@ -5533,7 +4802,7 @@ function generateScript(c) {
 
       window.addEventListener('keydown', (e) => {
 
-        if (e.key === '2' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (e.code === 'Digit2' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && e.key !== '@') {
 
           const active = document.activeElement;
 
@@ -5561,7 +4830,9 @@ function generateScript(c) {
 
       try {
 
-        if (window.electronNative && window.electronNative.setTitleBarOverlay) {
+        const hasCustomBtns = Boolean(document.querySelector('[data-testid*="window-control"], button[aria-label="Minimize"][aria-label*="window" i]'));
+
+        if (!hasCustomBtns && window.electronNative && window.electronNative.setTitleBarOverlay) {
 
           const isDark = document.body.classList.contains('theme-dark') || document.body.classList.contains('dark');
 
@@ -5603,20 +4874,54 @@ function generateScript(c) {
 
     }
 
-
-
-    return true;
-
-  } catch (err) {
-
-    return err.message;
-
-  }
-
-})()
-
   `;
 
+  return { css: cssText, runtimeJs };
+
+}
+
+function generateCss(c) {
+  return generateScriptParts(c).css;
+}
+
+function generateRuntimeJs(c) {
+  const { runtimeJs } = generateScriptParts(c);
+  return `
+(() => {
+  window.__AGY_BOOTLOADER_ACTIVE__ = true;
+  try {
+    const legacyGFonts = document.getElementById('antigravity-gfonts-link');
+    if (legacyGFonts) legacyGFonts.remove();
+    ${runtimeJs}
+  } catch (err) {
+    return err.message;
+  }
+})()
+  `;
+}
+
+function generateScript(c) {
+  const { css, runtimeJs } = generateScriptParts(c);
+  return `
+(() => {
+  try {
+    const legacyGFonts = document.getElementById('antigravity-gfonts-link');
+    if (legacyGFonts) legacyGFonts.remove();
+
+    let uiStyle = document.getElementById('antigravity-ui-style');
+    if (!uiStyle) {
+      uiStyle = document.createElement('style');
+      uiStyle.id = 'antigravity-ui-style';
+      document.head.appendChild(uiStyle);
+    }
+
+    uiStyle.textContent = ${JSON.stringify(css)};
+    ${runtimeJs}
+  } catch (err) {
+    return err.message;
+  }
+})()
+  `;
 }
 
 
@@ -5703,6 +5008,114 @@ let updateState = {
 
 let currentActiveConfig = loadConfig();
 
+let lastHealResult = { status: 'unknown', healed: false, restartRequired: false };
+
+const sseClients = new Set();
+
+let lastTelemetry = null;
+
+function notifyBootloaderApply(cssOnly = false) {
+  const evtName = cssOnly ? 'apply-css' : 'apply';
+  for (const res of Array.from(sseClients)) {
+    try {
+      res.write(`event: ${evtName}\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`);
+    } catch {
+      sseClients.delete(res);
+    }
+  }
+}
+
+function runSelfHealingCheck() {
+  try {
+    lastHealResult = installBootloaderToAsar({
+      asarPath: ASAR_PATH,
+      pluginVersion: CURRENT_VERSION,
+    });
+    if (lastHealResult.healed) {
+      console.log(`[antigravity-ui] Bootloader self-healed (${lastHealResult.status}) for Antigravity v${lastHealResult.appVersion || 'unknown'}`);
+    }
+  } catch (err) {
+    lastHealResult = { status: 'error', healed: false, restartRequired: false, error: err?.message || String(err) };
+    console.warn('[antigravity-ui] Self-healing check skipped:', err?.message || err);
+  }
+  return lastHealResult;
+}
+
+function buildRuntimeBundle() {
+  const myPort = process.env.ANTIGRAVITY_SIDECAR_WEB_PORT || 0;
+  const myToken = process.env.ANTIGRAVITY_SIDECAR_UI_TOKEN || '';
+  const css = generateCss(currentActiveConfig);
+  const runtimeJs = generateRuntimeJs(currentActiveConfig);
+  const popupScript = generatePopupBundle(
+    currentActiveConfig,
+    fontBase64,
+    myPort,
+    myToken,
+    updateState.currentVersion,
+    bundledFonts
+  );
+  return {
+    version: updateState.currentVersion,
+    css,
+    js: `${runtimeJs}\n;\ntry {\n${popupScript}\n} catch (e) { console.error('[antigravity-ui] popup error:', e); }`,
+  };
+}
+
+function getAntigravityExecutablePath() {
+  if (process.platform === 'win32') {
+    const p1 = join(homedir(), 'AppData', 'Local', 'Programs', 'Antigravity', 'Antigravity.exe');
+    if (existsSync(p1)) return p1;
+    const p2 = join(homedir(), 'AppData', 'Local', 'Programs', 'antigravity', 'Antigravity.exe');
+    if (existsSync(p2)) return p2;
+  } else if (process.platform === 'darwin') {
+    return '/Applications/Antigravity.app/Contents/MacOS/Antigravity';
+  } else {
+    return '/opt/Antigravity/antigravity';
+  }
+  return process.execPath;
+}
+
+function triggerAppRelaunch() {
+  const exePath = getAntigravityExecutablePath();
+  const sidecarPid = process.pid;
+  let helper;
+  if (process.platform === 'win32') {
+    helper = [
+      "const { execSync, spawn } = require('child_process');",
+      `const exe = ${JSON.stringify(exePath)};`,
+      `const selfPid = ${Number(sidecarPid)};`,
+      'setTimeout(() => {',
+      '  try { execSync("taskkill /IM Antigravity.exe /T /F", { stdio: "ignore" }); } catch {}',
+      '  setTimeout(() => {',
+      '    try { spawn(exe, [], { detached: true, stdio: "ignore" }).unref(); } catch {}',
+      '    try { process.exit(0); } catch {}',
+      '  }, 600);',
+      '}, 200);',
+    ].join(' ');
+  } else {
+    const procName = process.platform === 'darwin' ? 'Antigravity' : 'antigravity';
+    helper = [
+      "const { execSync, spawn } = require('child_process');",
+      `const exe = ${JSON.stringify(exePath)};`,
+      `const proc = ${JSON.stringify(procName)};`,
+      'setTimeout(() => {',
+      '  try { execSync(`pkill -x "${proc}"`, { stdio: "ignore" }); } catch {}',
+      '  setTimeout(() => {',
+      '    try { spawn(exe, [], { detached: true, stdio: "ignore" }).unref(); } catch {}',
+      '    try { process.exit(0); } catch {}',
+      '  }, 600);',
+      '}, 200);',
+    ].join(' ');
+  }
+  const child = spawn(process.execPath, ['-e', helper], {
+    detached: true,
+    stdio: 'ignore',
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+  });
+  child.unref();
+  return { relaunching: true };
+}
+
 
 
 function injectToLiveWindows(config, force = false) {
@@ -5712,8 +5125,6 @@ function injectToLiveWindows(config, force = false) {
   const port = getDevToolsPort();
 
   if (!port) {
-
-    console.error('[antigravity-ui] No DevTools port found');
 
     return;
 
@@ -5989,39 +5400,21 @@ function teardownLiveWindows(reload = true) {
 
 
 
-const isDirectRun = Boolean(process.argv.some(arg => arg && (arg.endsWith('main.mjs') || arg.endsWith('main.js'))));
-
 let healthCheckInterval = null;
 
 
 
 if (isDirectRun) {
 
-  // Continuous background health check (every 3s, zero reflow, zero DOM touch unless missing)
+  runSelfHealingCheck();
 
+  // Continuous background health check (every 3s, self-teardown if plugin folder was removed)
   healthCheckInterval = setInterval(() => {
-
-    // Graceful self-teardown if plugin folder was removed from disk
-
     if (!existsSync(HERE) || !existsSync(join(HERE, 'main.mjs'))) {
-
       if (healthCheckInterval) clearInterval(healthCheckInterval);
-
       try { process.exit(0); } catch (_) {}
-
-      return;
-
     }
-
-    injectToLiveWindows(currentActiveConfig, false);
-
   }, 3000);
-
-
-
-  // Initial forced injection
-
-  injectToLiveWindows(currentActiveConfig, true);
 
 }
 
@@ -6053,19 +5446,12 @@ try {
 
 const readLocal = (filename) => readFileSync(join(HERE, filename), 'utf8');
 
-
-
-app.page('/', () => readLocal('index.html'));
-
-app.page('/app.js', () => readLocal('app.js'));
-
-app.api('/styles.css', () => new Response(readLocal('styles.css'), { contentType: 'text/css' }), 'GET');
-
 app.api('/font.woff2', () => new Response(readFileSync(join(HERE, 'Vazirmatn-Variable.woff2')), { contentType: 'font/woff2' }), 'GET');
 
 app.api('/logo.svg', () => new Response(readFileSync(join(HERE, 'logo.svg')), { contentType: 'image/svg+xml' }), 'GET');
 
 app.api('/icon.png', () => new Response(readFileSync(join(HERE, 'icon.png')), { contentType: 'image/png' }), 'GET');
+app.api('/favicon.ico', () => new Response(readFileSync(join(HERE, 'icon.png')), { contentType: 'image/png' }), 'GET');
 
 
 
@@ -6147,11 +5533,13 @@ async function checkGitHubUpdate() {
 
 // Check once on sidecar boot in background (zero blocking)
 
-setTimeout(() => {
+if (isDirectRun) {
+  setTimeout(() => {
 
-  checkGitHubUpdate().catch(() => {});
+    checkGitHubUpdate().catch(() => {});
 
-}, 3000);
+  }, 3000);
+}
 
 
 
@@ -6162,6 +5550,10 @@ async function downloadAndApplyUpdate() {
     const filesToUpdate = [
 
       { name: 'package.json', rel: 'plugin/sidecars/studio/package.json', dest: join(HERE, 'package.json') },
+
+      { name: 'asar-healer.mjs', rel: 'plugin/sidecars/studio/asar-healer.mjs', dest: join(HERE, 'asar-healer.mjs') },
+
+      { name: 'agy-boot.js', rel: 'plugin/sidecars/studio/agy-boot.js', dest: join(HERE, 'agy-boot.js') },
 
       { name: 'popup-engine.js', rel: 'plugin/sidecars/studio/popup-engine.js', dest: join(HERE, 'popup-engine.js') },
 
@@ -6249,7 +5641,8 @@ async function downloadAndApplyUpdate() {
 
     updateState.hasUpdate = false;
 
-
+    runSelfHealingCheck();
+    notifyBootloaderApply();
 
     // Force re-inject new engine to open Electron windows in 0ms!
 
@@ -6285,6 +5678,8 @@ async function downloadAndApplyUpdate() {
 
 app.api('/api/status', () => {
 
+  const boot = inspectBootloaderState(ASAR_PATH);
+
   return {
 
     version: updateState.currentVersion,
@@ -6295,6 +5690,8 @@ app.api('/api/status', () => {
 
     asarPatched: existsSync(ASAR_PATH + '.meta.json'),
 
+    bootloader: { ...boot, ...lastHealResult },
+
     configExists: existsSync(CONFIG_PATH),
 
     updateState
@@ -6302,6 +5699,20 @@ app.api('/api/status', () => {
   };
 
 }, 'GET');
+
+app.api('/api/bootloader-status', () => {
+
+  const boot = inspectBootloaderState(ASAR_PATH);
+
+  return { ...boot, ...lastHealResult };
+
+}, 'GET');
+
+app.api('/api/relaunch', () => {
+
+  return triggerAppRelaunch();
+
+}, 'POST');
 
 
 
@@ -6335,6 +5746,8 @@ function startLocalUpdateServer(port = 58888) {
 
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
+      res.setHeader('Access-Control-Allow-Private-Network', 'true');
+
 
 
       if (req.method === 'OPTIONS') {
@@ -6350,6 +5763,185 @@ function startLocalUpdateServer(port = 58888) {
 
 
       const url = new URL(req.url, `http://127.0.0.1:${port}`);
+
+      if (url.pathname === '/api/events' && req.method === 'GET') {
+
+        res.writeHead(200, {
+
+          'Content-Type': 'text/event-stream',
+
+          'Cache-Control': 'no-cache',
+
+          'Connection': 'keep-alive',
+
+        });
+
+        res.write(': connected\n\n');
+
+        sseClients.add(res);
+
+        const ping = setInterval(() => {
+
+          try { res.write(': ping\n\n'); } catch {}
+
+        }, 25000);
+
+        req.on('close', () => {
+
+          clearInterval(ping);
+
+          sseClients.delete(res);
+
+        });
+
+        return;
+
+      }
+
+      if (url.pathname === '/api/runtime-css' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          version: updateState.currentVersion,
+          css: generateCss(currentActiveConfig),
+          config: currentActiveConfig,
+        }));
+        return;
+      }
+
+      if (url.pathname === '/api/runtime-bundle' && req.method === 'GET') {
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+
+        res.end(JSON.stringify(buildRuntimeBundle()));
+
+        return;
+
+      }
+
+      if (url.pathname === '/api/debug-telemetry' && req.method === 'POST') {
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          try {
+            lastTelemetry = JSON.parse(body || '{}');
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true }));
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          }
+        });
+        return;
+      }
+
+      if (url.pathname === '/api/debug-telemetry' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ...(lastTelemetry || { empty: true }), sseClients: sseClients.size }));
+        return;
+      }
+
+      if (url.pathname === '/api/debug-capture' && req.method === 'POST') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          try {
+            const nameParam = (url.searchParams.get('name') || 'hub_capture.png').replace(/[^a-zA-Z0-9._-]/g, '_');
+            const outDir = join(tmpdir(), 'antigravity-ui-captures');
+            mkdirSync(outDir, { recursive: true });
+            const outPath = join(outDir, nameParam.endsWith('.png') ? nameParam : `${nameParam}.png`);
+            writeFileSync(outPath, Buffer.concat(chunks));
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true, path: outPath }));
+          } catch (err) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          }
+        });
+        return;
+      }
+
+      if (url.pathname === '/api/trigger-capture' && req.method === 'POST') {
+        for (const sseRes of Array.from(sseClients)) {
+          try { sseRes.write(`event: capture\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`); } catch { sseClients.delete(sseRes); }
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, clients: sseClients.size }));
+        return;
+      }
+
+      if (url.pathname === '/api/bootloader-status' && req.method === 'GET') {
+
+        const boot = inspectBootloaderState(ASAR_PATH);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+
+        res.end(JSON.stringify({ ...boot, ...lastHealResult }));
+
+        return;
+
+      }
+
+      if (url.pathname === '/api/relaunch' && req.method === 'POST') {
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+
+        res.end(JSON.stringify(triggerAppRelaunch()));
+
+        return;
+
+      }
+
+      if (url.pathname === '/api/config' && req.method === 'GET') {
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+
+        res.end(JSON.stringify(loadConfig()));
+
+        return;
+
+      }
+
+      if (url.pathname === '/api/config' && req.method === 'POST') {
+
+        let body = '';
+
+        req.on('data', (chunk) => { body += chunk; });
+
+        req.on('end', () => {
+
+          try {
+
+            const data = JSON.parse(body || '{}');
+
+            const jsonStr = JSON.stringify(data, null, 2);
+
+            writeFileSync(CONFIG_PATH, jsonStr, 'utf8');
+
+            try { writeFileSync(LEGACY_CONFIG_PATH, jsonStr, 'utf8'); } catch (_) {}
+
+            currentActiveConfig = data;
+
+            notifyBootloaderApply(true);
+
+            injectToLiveWindows(data);
+
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+
+            res.end(JSON.stringify({ success: true, config: data }));
+
+          } catch (err) {
+
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+
+            res.end(JSON.stringify({ success: false, error: err.message }));
+
+          }
+
+        });
+
+        return;
+
+      }
 
       if (url.pathname === '/api/check-update') {
 
@@ -6440,6 +6032,8 @@ function startLocalUpdateServer(port = 58888) {
 
 
           // Force re-inject new engine to live Electron windows immediately
+
+          notifyBootloaderApply();
 
           try {
 
@@ -6535,7 +6129,9 @@ function startLocalUpdateServer(port = 58888) {
 
 
 
-startLocalUpdateServer(58888);
+if (isDirectRun) {
+  startLocalUpdateServer(58888);
+}
 
 
 
@@ -6560,6 +6156,10 @@ app.api('/api/config', (data) => {
     
 
     // Live update all open pages immediately!
+
+    currentActiveConfig = data;
+
+    notifyBootloaderApply();
 
     injectToLiveWindows(data);
 
@@ -6599,9 +6199,9 @@ function loadConfig() {
 
       fixAtSign: true,
 
-      sidebarWidth: 256,
-
-      compactSidebar: true,
+      compactDensity: false,
+      narrowSidebar: false,
+      narrowSidebarWidth: 185,
 
       floatingSidebar: true,
 
@@ -6639,5 +6239,5 @@ if (isDirectRun) {
 
 
 
-export { generateScript, injectToLiveWindows };
+export { generateCss, generateRuntimeJs, generateScript, injectToLiveWindows };
 
