@@ -2962,8 +2962,7 @@ function generateScriptParts(c) {
           padding-bottom: 1px !important;
           font-size: 11.5px !important;
         }
-        [role="navigation"][aria-label="Sidebar"] [data-testid="settings-button"],
-        #antigravity-ui-sidebar-btn {
+        #antigravity-ui-sidebar-btn[data-agy-footer-mode="vertical"] {
           min-height: 24px !important;
           height: 24px !important;
           padding-top: 2px !important;
@@ -2988,6 +2987,12 @@ function generateScriptParts(c) {
         [role="navigation"][aria-label="Sidebar"] {
           min-width: 0 !important;
           max-width: 100% !important;
+        }
+        [role="navigation"][aria-label="Sidebar"] [data-testid="new-conversation-button"] {
+          padding-left: 8px !important;
+          padding-right: 8px !important;
+          gap: 6px !important;
+          font-size: 12px !important;
         }
         div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"]) > div,
         div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"]) .flex.items-center {
@@ -3832,70 +3837,6 @@ function generateScriptParts(c) {
 
         }
 
-        [role="navigation"][aria-label="Sidebar"] a[href="/"] {
-
-          background: var(--sb-btn-new-bg) !important;
-
-          color: var(--sb-btn-new-color) !important;
-
-          border: 1px solid var(--sb-btn-new-border) !important;
-
-          border-radius: 10px !important;
-
-          box-shadow: var(--sb-btn-new-shadow) !important;
-
-          transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
-
-          font-weight: 500 !important;
-
-        }
-
-        [role="navigation"][aria-label="Sidebar"] a[href="/"]:hover {
-
-          transform: translateY(-1px) !important;
-
-          filter: brightness(1.06) !important;
-
-        }
-
-        [role="navigation"][aria-label="Sidebar"] a[href="/"]:active {
-
-          transform: translateY(1px) !important;
-
-          filter: brightness(0.96) !important;
-
-        }
-
-        [role="navigation"][aria-label="Sidebar"] a[href="/"] svg {
-
-          color: var(--sb-btn-new-color) !important;
-
-        }
-
-        [role="navigation"][aria-label="Sidebar"] [aria-label="Create New Project"] {
-
-          background: var(--sb-btn-new-bg) !important;
-
-          color: var(--sb-btn-new-color) !important;
-
-          border: 1px solid var(--sb-btn-new-border) !important;
-
-          border-radius: 8px !important;
-
-          box-shadow: var(--sb-btn-new-shadow) !important;
-
-          transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
-
-        }
-
-        [role="navigation"][aria-label="Sidebar"] [aria-label="Create New Project"]:hover {
-
-          transform: translateY(-1px) !important;
-
-          filter: brightness(1.06) !important;
-
-        }
-
         /* Dynamic Accent Harmonization (Follows var(--primary) from Antigravity Settings) */
 
         [role="navigation"][aria-label="Sidebar"] a[href="/"],
@@ -3907,6 +3848,10 @@ function generateScriptParts(c) {
           color: var(--primary-foreground, #ffffff) !important;
 
           border: 1px solid color-mix(in srgb, var(--primary) 85%, #000000) !important;
+
+          border-radius: 10px !important;
+
+          font-weight: 500 !important;
 
           box-shadow: 0 1px 3px color-mix(in srgb, var(--primary) 20%, transparent) !important;
 
@@ -4403,31 +4348,34 @@ function generateScriptParts(c) {
         }
 
         #antigravity-ui-sidebar-btn {
-
-          border-radius: 10px !important;
-
+          border-radius: 8px !important;
           background: var(--sb-footer-bg, rgba(255, 255, 255, 0.65)) !important;
-
           border: none !important;
-
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
-
           backdrop-filter: blur(8px) !important;
-
           -webkit-backdrop-filter: blur(8px) !important;
-
           transition: all 0.15s ease !important;
+        }
 
+        #antigravity-ui-sidebar-btn[data-agy-footer-mode="horizontal"] {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 5px !important;
+          width: max-content !important;
+          min-width: max-content !important;
+          flex: 0 0 auto !important;
+          flex-shrink: 0 !important;
+          overflow: visible !important;
+          height: 28px !important;
+          padding: 0 8px !important;
+          white-space: nowrap !important;
         }
 
         #antigravity-ui-sidebar-btn:hover {
-
           transform: translateY(-0.5px) !important;
-
           border: none !important;
-
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
-
         }
 
       ` : `
@@ -4596,13 +4544,25 @@ function generateScriptParts(c) {
         }
 
         #antigravity-ui-sidebar-btn {
-
           background: transparent !important;
-
           border: none !important;
-
           box-shadow: none !important;
+        }
 
+        #antigravity-ui-sidebar-btn[data-agy-footer-mode="horizontal"] {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 5px !important;
+          width: max-content !important;
+          min-width: max-content !important;
+          flex: 0 0 auto !important;
+          flex-shrink: 0 !important;
+          overflow: visible !important;
+          height: 28px !important;
+          padding: 0 8px !important;
+          white-space: nowrap !important;
+          border-radius: 8px !important;
         }
 
       `}
@@ -4917,7 +4877,10 @@ function generateScriptParts(c) {
 
       try {
 
-        const hasCustomBtns = Boolean(document.querySelector('[data-testid*="window-control"], button[aria-label="Minimize"][aria-label*="window" i]'));
+        const hasCustomBtns = Boolean(
+          (window.electronNative && window.electronNative.hasCustomWindowControls) ||
+          document.querySelector('[data-testid*="window-control"], button[aria-label="Minimize"][aria-label*="window" i]')
+        );
 
         if (!hasCustomBtns && window.electronNative && window.electronNative.setTitleBarOverlay) {
 

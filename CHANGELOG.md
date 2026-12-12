@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.8.3] - 2026-12-13
+
+### Fixed & Changed
+- **Antigravity 2.40.0 Redesigned Sidebar Compatibility:** Adapted `#antigravity-ui-sidebar-btn` in `popup-engine.js` to detect the new `2.40.0` horizontal sidebar footer (`flex-direction: row`) and mount cleanly on its own full-width row directly above the `Settings` footer bar, preventing overlap with the redesigned Settings gear and account avatar buttons.
+- **Sidebar CSS Cleanup & Narrow Mode Tuning (`main.mjs`):** Removed redundant `a[href="/"]` / `[aria-label="Create New Project"]` overrides and legacy `settings-button` compact height rules; tuned `[data-testid="new-conversation-button"]` padding and font size under `narrowSidebar` (`160px–235px`) so `+ New Conversation` fits cleanly without truncation.
+- **Custom Window Controls Guard (`main.mjs`):** Added `window.electronNative?.hasCustomWindowControls` check inside `syncTitleBarOverlay()` alongside DOM selectors for `2.40.0` page-drawn window controls.
+- **Update Baseline (`2.40.0`):** Updated `.specify/memory/update-tree.{json,md}`, `progress.md`, and `system-map.md` to Antigravity `2.40.0` (202 `dist/*.js` modules, 23 IPC channels, `http://127.0.0.1` origin).
+
+---
+
 ## [3.8.2] - 2026-12-08
 
 ### Fixed

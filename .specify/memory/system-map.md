@@ -8,7 +8,7 @@
 ## 🏛️ System Overview
 - **Name:** Antigravity UI & Multilingual Studio
 - **Domain:** UI Customization, Workspace Ergonomics, RTL/BiDi typography, Zero-CDP Electron Bootloader.
-- **Target Host:** Google Antigravity (`2.38.0+`, `WebContentsView` Hub UI on `https://127.0.0.1:<port>/`) & Antigravity IDE (VS Code-based).
+- **Target Host:** Google Antigravity (`2.40.0+`, `WebContentsView` Hub UI on `http://127.0.0.1:<port>/`) & Antigravity IDE (VS Code-based).
 - **Core Runtime:** Node.js ESM/CJS + Electron `ELECTRON_RUN_AS_NODE` sidecar (`sidecar_sdk`).
 
 ---
@@ -53,7 +53,7 @@
 | **Live Config & SSE Sync** | `GET /api/events` (SSE) & `POST /api/config` on `127.0.0.1:58888/58889` | Instant CSS/JS re-apply without window reload | `~/.antigravity-ui.json` |
 | **Self-Healing Watchdog** | Sidecar startup (`runSelfHealingCheck()` in `main.mjs`) | Re-installs `agy-boot.js` if Antigravity update overwrote `app.asar` | `app.asar.bak` + `app.asar.meta.json` |
 | **Native Aux Pane UI** | `sidecar.json` (`has_web_ui: true`, `SIDECAR_UI_ENTRYPOINT_AUX_PANE`) | `SidecarApp` + `window.sidecar` + Bootloader status banner | `~/.antigravity-ui.json` |
-| **Sidebar Button & Popup** | `popup-engine.js` DOM mount | `[role="navigation"][aria-label="Sidebar"]`, `Settings` fallbacks -> `#antigravity-ui-sidebar-btn` + `#antigravity-ui-popup` | `localStorage` + `/api/config` |
+| **Sidebar Button & Popup** | `popup-engine.js` DOM mount | `[role="navigation"][aria-label="Sidebar"]`, `button[data-testid="settings-button"]` -> `#antigravity-ui-sidebar-btn` (compact `UI` pill after `⚙️` in horizontal footer) + `#antigravity-ui-popup` | `localStorage` + `/api/config` |
 | **2.38.0 Conflict Guards** | Scoped CSS + rAF coalesced `MutationObserver` | Excludes `customWindowControls` min/max/close, `floating-composer`, quota indicator, seasonal snow/`Hide snow`, `.monaco-editor`, `agy-mcp-app://` | Dynamic CSS via `insertCSS` |
 
 ---

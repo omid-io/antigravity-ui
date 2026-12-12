@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-mxev6vve";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui5";
 
 
 
@@ -10942,76 +10942,51 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-    let settingsBtn = null;
+    let settingsBtn = sidebar.querySelector('button[data-testid="settings-button"]');
 
+    if (!settingsBtn) {
+      sidebar.querySelectorAll('button').forEach(b => {
+        const txt = (b.textContent || '').trim();
+        const aria = (b.getAttribute('aria-label') || '').trim();
+        const tid = (b.getAttribute('data-testid') || '').trim();
+        if (txt.includes('Settings') || /settings/i.test(aria) || /settings/i.test(tid)) {
+          settingsBtn = b;
+        }
+      });
+    }
 
+    if (!settingsBtn || !settingsBtn.parentElement) return;
 
-    sidebar.querySelectorAll('button').forEach(b => {
-      const txt = (b.textContent || '').trim();
-      const aria = (b.getAttribute('aria-label') || '').trim();
-      const tid = (b.getAttribute('data-testid') || '').trim();
-      if (txt.includes('Settings') || /settings/i.test(aria) || /settings/i.test(tid)) {
-        settingsBtn = b;
-      }
-    });
-
-
-
-    if (!settingsBtn) return;
-
-
-
-
-
-
+    const footerParent = settingsBtn.parentElement;
+    const footerStyle = window.getComputedStyle ? window.getComputedStyle(footerParent) : null;
+    const isHorizontalFooter = Boolean(
+      footerStyle &&
+      footerStyle.display.includes('flex') &&
+      footerStyle.flexDirection === 'row'
+    );
 
     const btn = document.createElement('button');
-
-
-
     btn.id = 'antigravity-ui-sidebar-btn';
-
-
-
     btn.className = settingsBtn.className;
-
-
-
     btn.setAttribute('type', 'button');
-
-
+    btn.setAttribute('aria-label', 'Antigravity UI');
+    btn.setAttribute('title', 'Antigravity UI');
+    btn.dataset.agyFooterMode = 'vertical';
 
     btn.innerHTML = \`
-
-
-
       <div class="flex items-center justify-center shrink-0 w-4 h-4 text-muted-foreground">
-
-
-
         <span style="font-size: 14px; line-height: 1;">🌌</span>
-
-
-
       </div>
-
-
-
       <span class="truncate text-xs font-medium">Antigravity UI</span>
-
-
-
     \`;
 
-
-
-    settingsBtn.parentElement.insertBefore(btn, settingsBtn);
-
-
+    if (isHorizontalFooter && footerParent.parentElement) {
+      footerParent.parentElement.insertBefore(btn, footerParent);
+    } else {
+      footerParent.insertBefore(btn, settingsBtn);
+    }
 
   }
-
-
 
   if (window.__ANTIGRAVITY_BTN_INTERVAL__) { clearInterval(window.__ANTIGRAVITY_BTN_INTERVAL__); window.__ANTIGRAVITY_BTN_INTERVAL__ = null; }
   if (window.__ANTIGRAVITY_BTN_OBSERVER__) { try { window.__ANTIGRAVITY_BTN_OBSERVER__.disconnect(); } catch (_) {} }
