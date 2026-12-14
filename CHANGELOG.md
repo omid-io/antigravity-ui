@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.8.4] - 2026-12-14
+
+### Fixed
+- **Smart RTL for Chat Code & Text Boxes (`plugin/sidecars/studio/main.mjs`):** Added `isCodeContentRTL()` detection in `scanSmartRTL()` and `[data-agy-code-rtl="true"]` CSS overrides for `<pre>`, `div.p-3` / `div:nth-child(2)`, and `<code>` blocks containing predominantly Persian/Arabic text (including Persian sentences starting with Latin terms like `Grok 4.7 ...`), while keeping code card header bars, `.monaco-editor`, and real programming code blocks (`JAVASCRIPT`, etc. even with `forceRTL: true`) strictly `LTR`, with `'AppPersianFont'` fallback.
+
+---
+
 ## [3.8.3] - 2026-12-13
 
 ### Fixed & Changed

@@ -1925,15 +1925,9 @@ function generateScriptParts(c) {
 
 
 
-    /* Explicit LTR for Non-Persian Text Blocks & Code (Zero Leakage) */
+    /* Explicit LTR for Non-Persian Text Blocks (Zero Leakage) */
 
     p[dir="ltr"], li[dir="ltr"], h1[dir="ltr"], h2[dir="ltr"], h3[dir="ltr"], h4[dir="ltr"], blockquote[dir="ltr"], blockquote[dir="ltr"] *,
-
-    pre, code, pre *, code *,
-
-    [data-testid="chat-message"] pre, [data-testid="chat-message"] code,
-
-    .markdown-body pre, .markdown-body code,
 
     [data-testid="user-input-step"] [dir="ltr"],
 
@@ -2909,17 +2903,25 @@ function generateScriptParts(c) {
 
       /* Monospace Code Isolation - Dedicated Font & Direction Guard */
 
-      pre, code, pre *, code *,
+      pre:not([data-agy-code-rtl="true"]),
+      code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      pre:not([data-agy-code-rtl="true"]) *:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *) *,
 
-      .prose pre, .prose code, .prose pre *, .prose code *,
+      .prose pre:not([data-agy-code-rtl="true"]),
+      .prose code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      .prose pre:not([data-agy-code-rtl="true"]) *:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      .prose code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *) *,
 
-      [data-testid="chat-message"] pre, [data-testid="chat-message"] code,
+      [data-testid="chat-message"] pre:not([data-agy-code-rtl="true"]),
+      [data-testid="chat-message"] code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      [data-testid="chat-message"] pre:not([data-agy-code-rtl="true"]) *:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      [data-testid="chat-message"] code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *) *,
 
-      [data-testid="chat-message"] pre *, [data-testid="chat-message"] code *,
-
-      .markdown-body pre, .markdown-body code,
-
-      .markdown-body pre *, .markdown-body code *,
+      .markdown-body pre:not([data-agy-code-rtl="true"]),
+      .markdown-body code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      .markdown-body pre:not([data-agy-code-rtl="true"]) *:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
+      .markdown-body code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *) *,
 
       .monaco-editor, .monaco-editor * {
 
@@ -2929,9 +2931,66 @@ function generateScriptParts(c) {
 
         text-align: left !important;
 
-        font-family: ${appCodeStack} !important;
+        font-family: ${appCodeStack}, 'AppPersianFont' !important;
 
       }
+
+      ${(isRTL || forceRTL) ? `
+      /* Keep Code Card Header Bar strictly LTR (Language badge on left, buttons on right) */
+      pre[data-agy-code-rtl="true"] > div.rounded-xl > div:first-child,
+      pre[data-agy-code-rtl="true"] > div.rounded-xl > div:first-child * {
+
+        direction: ltr !important;
+
+        text-align: left !important;
+
+        unicode-bidi: isolate !important;
+
+      }
+
+      /* Smart RTL for Persian/Arabic Code & Text Boxes (Block container + Code) */
+      pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child),
+      pre[data-agy-code-rtl="true"] > code,
+      pre[data-agy-code-rtl="true"]:not(:has(> div.rounded-xl)),
+      [data-testid="chat-message"] pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child),
+      [data-testid="chat-message"] pre[data-agy-code-rtl="true"] > code,
+      .prose pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child),
+      .prose pre[data-agy-code-rtl="true"] > code,
+      .markdown-body pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child),
+      .markdown-body pre[data-agy-code-rtl="true"] > code,
+      [data-agy-code-rtl="true"] {
+
+        direction: rtl !important;
+
+        text-align: right !important;
+
+        unicode-bidi: isolate !important;
+
+        font-family: ${appCodeStack}, ${appFontStack} !important;
+
+      }
+
+      pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child) *,
+      pre[data-agy-code-rtl="true"] > code *,
+      pre[data-agy-code-rtl="true"]:not(:has(> div.rounded-xl)) *,
+      [data-testid="chat-message"] pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child) *,
+      [data-testid="chat-message"] pre[data-agy-code-rtl="true"] > code *,
+      .prose pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child) *,
+      .prose pre[data-agy-code-rtl="true"] > code *,
+      .markdown-body pre[data-agy-code-rtl="true"] > div.rounded-xl > div:not(:first-child) *,
+      .markdown-body pre[data-agy-code-rtl="true"] > code *,
+      [data-agy-code-rtl="true"] * {
+
+        direction: inherit !important;
+
+        text-align: inherit !important;
+
+        unicode-bidi: normal !important;
+
+        font-family: inherit !important;
+
+      }
+      ` : ''}
 
 
 
@@ -4626,6 +4685,32 @@ function generateScriptParts(c) {
 
       const hasPersian = (txt) => /[\u0600-\u06FF]/.test(txt || '');
 
+      const isCodeContentRTL = (txt) => {
+
+        if (!txt || !hasPersian(txt)) return false;
+
+        const persianMatches = txt.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g);
+
+        const latinMatches = txt.match(/[A-Za-z]/g);
+
+        const pCount = persianMatches ? persianMatches.length : 0;
+
+        const lCount = latinMatches ? latinMatches.length : 0;
+
+        if (pCount === 0) return false;
+
+        if (lCount === 0) return true;
+
+        const firstStrong = txt.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z]/);
+
+        const startsWithPersian = firstStrong ? /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(firstStrong[0]) : false;
+
+        const ratio = pCount / (pCount + lCount);
+
+        return startsWithPersian ? ratio >= 0.30 : ratio >= 0.45;
+
+      };
+
 
 
       // 1. If BOTH Smart RTL and Force RTL are disabled: CLEAN UP ALL dir="rtl" attributes!
@@ -4635,6 +4720,14 @@ function generateScriptParts(c) {
         document.querySelectorAll('[dir="rtl"]').forEach(el => {
 
           if (!el.matches('pre, code, pre *')) el.removeAttribute('dir');
+
+        });
+
+        document.querySelectorAll('[data-agy-code-rtl]').forEach(el => {
+
+          el.removeAttribute('data-agy-code-rtl');
+
+          if (el.getAttribute('dir') === 'rtl') el.removeAttribute('dir');
 
         });
 
@@ -4756,6 +4849,70 @@ function generateScriptParts(c) {
           // Explicitly LTR for English to prevent any RTL inheritance from parents!
 
           if (block.getAttribute('dir') !== 'ltr') block.setAttribute('dir', 'ltr');
+
+        }
+
+      });
+
+
+
+      // 5b. Code & Text Boxes Smart RTL (Preserves header bar & Monaco editor)
+
+      document.querySelectorAll('pre').forEach(pre => {
+
+        if (pre.closest('.monaco-editor')) return;
+
+        const body = pre.querySelector(':scope > div.rounded-xl > div.p-3') || pre.querySelector(':scope > div.rounded-xl > div:nth-child(2)') || pre.querySelector('code') || pre;
+
+        const text = (body.textContent || '').trim();
+
+        const shouldRTL = isCodeContentRTL(text);
+
+        const innerCode = body.tagName === 'CODE' ? body : body.querySelector('code');
+
+        if (shouldRTL) {
+
+          if (pre.getAttribute('data-agy-code-rtl') !== 'true') pre.setAttribute('data-agy-code-rtl', 'true');
+
+          if (body !== pre && body.getAttribute('data-agy-code-rtl') !== 'true') body.setAttribute('data-agy-code-rtl', 'true');
+
+          if (body.getAttribute('dir') !== 'rtl') body.setAttribute('dir', 'rtl');
+
+          if (innerCode && innerCode.getAttribute('dir') !== 'rtl') innerCode.setAttribute('dir', 'rtl');
+          if (innerCode && innerCode.getAttribute('data-agy-code-rtl') !== 'true') innerCode.setAttribute('data-agy-code-rtl', 'true');
+
+        } else {
+
+          if (pre.hasAttribute('data-agy-code-rtl')) pre.removeAttribute('data-agy-code-rtl');
+
+          if (body !== pre && body.hasAttribute('data-agy-code-rtl')) body.removeAttribute('data-agy-code-rtl');
+
+          if (body.getAttribute('dir') === 'rtl') body.removeAttribute('dir');
+
+          if (innerCode && innerCode.getAttribute('dir') === 'rtl') innerCode.removeAttribute('dir');
+          if (innerCode && innerCode.hasAttribute('data-agy-code-rtl')) innerCode.removeAttribute('data-agy-code-rtl');
+
+        }
+
+      });
+
+      document.querySelectorAll('code').forEach(code => {
+
+        if (code.closest('pre') || code.closest('.monaco-editor')) return;
+
+        const text = (code.textContent || '').trim();
+
+        if (isCodeContentRTL(text)) {
+
+          if (code.getAttribute('data-agy-code-rtl') !== 'true') code.setAttribute('data-agy-code-rtl', 'true');
+
+          if (code.getAttribute('dir') !== 'rtl') code.setAttribute('dir', 'rtl');
+
+        } else {
+
+          if (code.hasAttribute('data-agy-code-rtl')) code.removeAttribute('data-agy-code-rtl');
+
+          if (code.getAttribute('dir') === 'rtl') code.removeAttribute('dir');
 
         }
 
