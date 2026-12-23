@@ -341,9 +341,17 @@ module.exports = { setupWindow };
     }
     console.log('  ✔ Modern 2.38+ patcher fallback, CSS/JS split, and Update Change Tree diff engine verified.');
 
-    // 13. Cleanup
+    // 13. Version Sync Guard (prevents sidecar popup showing stale update prompts)
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+    const studioPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'plugin', 'sidecars', 'studio', 'package.json'), 'utf8'));
+    if (rootPkg.version !== studioPkg.version) {
+        throw new Error(`Version mismatch: package.json=${rootPkg.version} vs plugin/sidecars/studio/package.json=${studioPkg.version}`);
+    }
+    console.log(`  ✔ Version sync verified: root and studio sidecar both at v${rootPkg.version}.`);
+
+    // 14. Cleanup
     fs.rmSync(testDir, { recursive: true, force: true });
-    console.log('✨ All 12 real pipeline stages PASSED successfully!\n');
+    console.log('✨ All 13 real pipeline stages PASSED successfully!\n');
 
 } catch (err) {
     if (fs.existsSync(testDir)) {
