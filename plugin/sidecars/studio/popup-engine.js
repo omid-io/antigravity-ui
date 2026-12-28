@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui36-sb-card";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui37-textrtl";
 
 
 
@@ -10292,313 +10292,218 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
         <div id="ptab-typo" class="rtl-tab-view">
+          <style>
+            .p-tr-sec-title {
+              font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+              text-transform: uppercase; color: var(--rtl-text-muted);
+              margin: 2px 0 6px; padding: 0 2px;
+            }
+            .p-tr-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+            .p-tr-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            .p-tr-tile {
+              display: flex; align-items: center; justify-content: space-between; gap: 6px;
+              padding: 7px 9px; border-radius: 12px;
+              border: 1px solid var(--rtl-border-subtle);
+              background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
+              min-width: 0;
+            }
+            .rtl-is-light .p-tr-tile { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+            .p-tr-tile-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+            .p-tr-ico {
+              width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+              display: inline-flex; align-items: center; justify-content: center;
+              font-size: 11px; font-weight: 700;
+              background: rgba(255,255,255,0.07); color: var(--rtl-text-muted);
+            }
+            .rtl-is-light .p-tr-ico { background: #f1f5f9; color: #475569; }
+            .p-tr-ico.accent { background: rgba(99,102,241,0.18); color: #818cf8; }
+            .rtl-is-light .p-tr-ico.accent { background: #eef2ff; color: #4f46e5; }
+            .p-tr-lbl { font-size: 11px; font-weight: 600; color: var(--rtl-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .p-tr-font-tile {
+              display: flex; align-items: center; gap: 7px;
+              padding: 6px 8px; border-radius: 12px;
+              border: 1px solid var(--rtl-border-subtle);
+              background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
+              min-width: 0;
+            }
+            .rtl-is-light .p-tr-font-tile { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+            .p-tr-font-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+            .p-tr-font-sub { font-size: 9.5px; color: var(--rtl-text-muted); white-space: nowrap; }
+            #antigravity-ui-popup .p-tr-font-tile select.rtl-select {
+              width: 100% !important; min-width: 0 !important;
+              border: none !important; background: transparent !important;
+              background-image: none !important;
+              background-repeat: no-repeat !important;
+              -webkit-appearance: auto !important;
+              appearance: auto !important;
+              padding: 0 !important; height: 18px !important;
+              font-size: 11px !important; font-weight: 600 !important;
+              color: var(--rtl-text) !important; box-shadow: none !important;
+              cursor: pointer; outline: none;
+            }
+            .p-tr-scale-card {
+              border: 1px solid var(--rtl-border-subtle);
+              border-radius: 12px; padding: 7px 6px;
+              background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
+              display: flex; flex-direction: column; align-items: center; gap: 5px;
+              min-width: 0;
+            }
+            .rtl-is-light .p-tr-scale-card { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+            .p-tr-scale-card .p-typo-stepper { width: 100%; padding: 2px; gap: 2px; }
+            .p-tr-scale-card .p-typo-step-btn { width: 20px; height: 20px; font-size: 12px; }
+            .p-tr-scale-card .p-typo-val { font-size: 10.5px; }
+            .p-tr-upload-row { display: flex; gap: 7px; margin-top: 8px; align-items: center; }
+            .p-tr-upload-row #p-btn-add-font {
+              flex: 1; height: 32px; border-radius: 10px;
+              background: rgba(99,102,241,0.16); color: #818cf8;
+              border: 1px solid rgba(99,102,241,0.3); font-weight: 600;
+            }
+            .rtl-is-light .p-tr-upload-row #p-btn-add-font {
+              background: #eef2ff; color: #4f46e5; border-color: #c7d2fe;
+            }
+            .p-tr-upload-row #p-btn-remove-font {
+              flex: 0 0 auto; min-width: 72px; height: 32px; border-radius: 10px;
+            }
+          </style>
 
-
-
-          <!-- RTL Direction Group: 2 in 1 line -->
-
-
-
-          <div class="rtl-card">
-
-
-
-            <div class="rtl-section-header">
-
-
-
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-
-
-
-              <span>Direction & Layout</span>
-
-
-
-            </div>
-
-
-
-            <div class="rtl-dual-toggle-row">
-
-
-
-              <div class="rtl-toggle-sub-item">
-
-
-
-                <span class="rtl-toggle-sub-label">Smart RTL</span>
-
-
-
+          <!-- DIRECTION & LAYOUT (2x2 pill tile grid) -->
+          <div style="margin-bottom: 10px;">
+            <div class="p-tr-sec-title">DIRECTION &amp; LAYOUT</div>
+            <div class="p-tr-grid2">
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico accent">✦</span>
+                  <span class="p-tr-lbl">Smart RTL</span>
+                </div>
                 <label class="rtl-switch">
-
-
-
                   <input type="checkbox" id="p-isRTL">
-
-
-
                   <span class="rtl-slider"></span>
-
-
-
                 </label>
-
-
-
               </div>
-
-
-
-              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
-
-
-
-                <span class="rtl-toggle-sub-label">Force RTL</span>
-
-
-
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico">¶</span>
+                  <span class="p-tr-lbl">Force RTL</span>
+                </div>
                 <label class="rtl-switch">
-
-
-
                   <input type="checkbox" id="p-forceRTL">
-
-
-
                   <span class="rtl-slider"></span>
-
-
-
                 </label>
-
-
-
               </div>
-
-
-
-            </div>
-
-            <div class="rtl-dual-toggle-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rtl-border-subtle);">
-              <div class="rtl-toggle-sub-item">
-                <span class="rtl-toggle-sub-label">Persian UI</span>
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico">فا</span>
+                  <span class="p-tr-lbl">Persian UI</span>
+                </div>
                 <label class="rtl-switch">
                   <input type="checkbox" id="p-uiPersian">
                   <span class="rtl-slider"></span>
                 </label>
               </div>
-              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
-                <span class="rtl-toggle-sub-label">Mirrored RTL</span>
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico accent">◫</span>
+                  <span class="p-tr-lbl">Mirrored RTL</span>
+                </div>
                 <label class="rtl-switch">
                   <input type="checkbox" id="p-uiLayoutRtl">
                   <span class="rtl-slider"></span>
                 </label>
               </div>
             </div>
-            <div id="p-ui-lang-note" style="font-size:10px; color:var(--rtl-text-muted); margin-top:4px; display:none; unicode-bidi: plaintext;">Top OS menu updates after Restart AGY.</div>
-
-
-
+            <div id="p-ui-lang-note" style="font-size:10px; color:var(--rtl-text-muted); margin-top:5px; padding:0 2px; display:none; unicode-bidi: plaintext;">Top OS menu updates after Restart AGY.</div>
           </div>
 
-
-
-
-
-
-
-          <!-- Typography Group: Curated Google Fonts Dropdowns + Number Inputs -->
-
-
-
-          <div class="rtl-card">
-
-
-
-            <div class="rtl-section-header">
-
-
-
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
-
-
-
-              <span>Typography Scales</span>
-
-
-
+          <!-- TYPOGRAPHY & FONTS (2x2 icon-badge font tiles) -->
+          <div style="margin-bottom: 10px;">
+            <div class="p-tr-sec-title">TYPOGRAPHY SCALES</div>
+            <div class="p-tr-grid2">
+              <div class="p-tr-font-tile">
+                <span class="p-tr-ico">آا</span>
+                <div class="p-tr-font-meta">
+                  <span class="p-tr-font-sub">Persian Font</span>
+                  <select class="rtl-select" id="p-faFont">
+                    <option value="Vazirmatn" selected style="font-family: 'Vazirmatn', sans-serif;">Vazirmatn</option>
+                    <option value="Noto Sans Arabic" style="font-family: 'Noto Sans Arabic', sans-serif;">Noto Sans Arabic</option>
+                    <option value="Rubik" style="font-family: 'Rubik', sans-serif;">Rubik</option>
+                    <option value="Markazi Text" style="font-family: 'Markazi Text', serif;">Markazi Text</option>
+                  </select>
+                </div>
+              </div>
+              <div class="p-tr-font-tile">
+                <span class="p-tr-ico" dir="ltr">Aa</span>
+                <div class="p-tr-font-meta">
+                  <span class="p-tr-font-sub">English Font</span>
+                  <select class="rtl-select" id="p-enFont">
+                    <option value="" selected>System UI (Default)</option>
+                    <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter</option>
+                    <option value="Plus Jakarta Sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans</option>
+                    <option value="Roboto" style="font-family: 'Roboto', sans-serif;">Roboto</option>
+                  </select>
+                </div>
+              </div>
+              <div class="p-tr-font-tile">
+                <span class="p-tr-ico" dir="ltr">&lt;/&gt;</span>
+                <div class="p-tr-font-meta">
+                  <span class="p-tr-font-sub">Code Font</span>
+                  <select class="rtl-select" id="p-codeFont">
+                    <option value="JetBrains Mono" selected style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono</option>
+                    <option value="Fira Code" style="font-family: 'Fira Code', monospace;">Fira Code</option>
+                    <option value="">Default Monospace</option>
+                  </select>
+                </div>
+              </div>
+              <div class="p-tr-font-tile">
+                <span class="p-tr-ico" dir="ltr">UI</span>
+                <div class="p-tr-font-meta">
+                  <span class="p-tr-font-sub">Panel Font</span>
+                  <select class="rtl-select" id="p-panelFont">
+                    <option value="">Default Panel Font</option>
+                  </select>
+                </div>
+              </div>
             </div>
-
-
-
-
-
-
-
-            <!-- Persian Font Dropdown -->
-
-
-
-            <div class="rtl-select-wrap">
-
-
-
-              <span class="rtl-select-label">Persian Font</span>
-
-
-
-              <select class="rtl-select" id="p-faFont">
-
-
-
-                <option value="Vazirmatn" selected style="font-family: 'Vazirmatn', sans-serif;">Vazirmatn</option>
-
-
-
-                <option value="Noto Sans Arabic" style="font-family: 'Noto Sans Arabic', sans-serif;">Noto Sans Arabic</option>
-
-
-
-                <option value="Rubik" style="font-family: 'Rubik', sans-serif;">Rubik</option>
-
-
-
-                <option value="Markazi Text" style="font-family: 'Markazi Text', serif;">Markazi Text</option>
-
-
-
-              </select>
-
-
-
-            </div>
-
-
-
-
-
-
-
-            <!-- English Font Dropdown -->
-
-
-
-            <div class="rtl-select-wrap">
-
-
-
-              <span class="rtl-select-label">English Font</span>
-
-
-
-              <select class="rtl-select" id="p-enFont">
-
-
-
-                <option value="" selected>System UI (Default)</option>
-
-
-
-                <option value="Inter" style="font-family: 'Inter', sans-serif;">Inter</option>
-
-
-
-                <option value="Plus Jakarta Sans" style="font-family: 'Plus Jakarta Sans', sans-serif;">Plus Jakarta Sans</option>
-
-
-
-                <option value="Roboto" style="font-family: 'Roboto', sans-serif;">Roboto</option>
-
-
-
-              </select>
-
-
-
-            </div>
-
-
-
-
-
-
-
-            <!-- Code Monospace Font Dropdown -->
-
-
-
-            <div class="rtl-select-wrap">
-
-
-
-              <span class="rtl-select-label">Code Font</span>
-
-
-
-              <select class="rtl-select" id="p-codeFont">
-
-
-
-                <option value="JetBrains Mono" selected style="font-family: 'JetBrains Mono', monospace;">JetBrains Mono</option>
-
-
-
-                <option value="Fira Code" style="font-family: 'Fira Code', monospace;">Fira Code</option>
-
-
-
-                <option value="">Default Monospace</option>
-
-
-
-              </select>
-
-
-
-            </div>
-
-            <!-- Panel UI Font Dropdown (Group 2) -->
-            <div class="rtl-select-wrap">
-              <span class="rtl-select-label">Panel Font</span>
-              <select class="rtl-select" id="p-panelFont">
-                <option value="">Default Panel Font</option>
-              </select>
-            </div>
-
-            <!-- Custom Font Upload / Remove (Group 2) -->
-            <div class="p-font-actions">
+            <div class="p-tr-upload-row">
               <input type="file" id="p-font-file-input" accept=".ttf,.otf,.woff,.woff2" style="display:none;" />
               <button type="button" id="p-btn-add-font" class="p-font-btn">+ Upload Font</button>
               <button type="button" id="p-btn-remove-font" class="p-font-btn danger" disabled>Remove</button>
             </div>
             <div id="p-font-status" class="p-font-status"></div>
-
-
-
           </div>
 
-          <div class="rtl-card" style="padding: 7px 10px;">
-            <div class="rtl-section-title" style="margin-bottom: 5px; font-size: 10px;">UI SCALES (%)</div>
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                <span class="rtl-stepper-label" style="font-size: 10.5px; color: var(--rtl-text-muted); white-space: nowrap;">Chat</span>
-                <input type="number" id="p-chatUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100" style="width: 56px; text-align: center; padding: 3px 4px;">
+          <!-- UI SCALES (%) (3-column pill stepper cards) -->
+          <div>
+            <div class="p-tr-sec-title">UI SCALES (%)</div>
+            <div class="p-tr-grid3">
+              <div class="p-tr-scale-card">
+                <span class="p-tr-lbl" style="font-size: 10.5px;">Chat</span>
+                <div class="p-typo-stepper" dir="ltr">
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-chatUiScale" data-step-delta="-5" aria-label="Decrease chat scale">−</button>
+                  <span class="p-typo-val" id="p-chatUiScale-val">100%</span>
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-chatUiScale" data-step-delta="5" aria-label="Increase chat scale">+</button>
+                </div>
+                <input type="number" id="p-chatUiScale" min="80" max="130" step="5" value="100" style="display:none;">
               </div>
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                <span class="rtl-stepper-label" style="font-size: 10.5px; color: var(--rtl-text-muted); white-space: nowrap;">Settings</span>
-                <input type="number" id="p-settingsUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100" style="width: 56px; text-align: center; padding: 3px 4px;">
+              <div class="p-tr-scale-card">
+                <span class="p-tr-lbl" style="font-size: 10.5px;">Settings</span>
+                <div class="p-typo-stepper" dir="ltr">
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-settingsUiScale" data-step-delta="-5" aria-label="Decrease settings scale">−</button>
+                  <span class="p-typo-val" id="p-settingsUiScale-val">100%</span>
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-settingsUiScale" data-step-delta="5" aria-label="Increase settings scale">+</button>
+                </div>
+                <input type="number" id="p-settingsUiScale" min="80" max="130" step="5" value="100" style="display:none;">
               </div>
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                <span class="rtl-stepper-label" style="font-size: 10.5px; color: var(--rtl-text-muted); white-space: nowrap;">Model</span>
-                <input type="number" id="p-modelUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100" style="width: 56px; text-align: center; padding: 3px 4px;">
+              <div class="p-tr-scale-card">
+                <span class="p-tr-lbl" style="font-size: 10.5px;">Model</span>
+                <div class="p-typo-stepper" dir="ltr">
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-modelUiScale" data-step-delta="-5" aria-label="Decrease model scale">−</button>
+                  <span class="p-typo-val" id="p-modelUiScale-val">100%</span>
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-modelUiScale" data-step-delta="5" aria-label="Increase model scale">+</button>
+                </div>
+                <input type="number" id="p-modelUiScale" min="80" max="130" step="5" value="100" style="display:none;">
               </div>
             </div>
           </div>
-
-
-
         </div>
 
 
@@ -11661,9 +11566,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if ($('p-narrowSidebarWidth')) $('p-narrowSidebarWidth').value = cfg.narrowSidebarWidth || 185;
     if ($('p-sidebarFontSize')) { $('p-sidebarFontSize').value = cfg.sidebarFontSize || 13; if ($('p-sidebarFontSize-val')) $('p-sidebarFontSize-val').textContent = Math.round(Number(cfg.sidebarFontSize || 13)) + 'px'; }
     if ($('p-sb-status-badge')) { $('p-sb-status-badge').textContent = (cfg.narrowSidebarWidth || 185) + 'px' + (cfg.compactDensity ? ' · Compact' : ''); }
-    if ($('p-chatUiScale')) $('p-chatUiScale').value = cfg.chatUiScale || 100;
-    if ($('p-settingsUiScale')) $('p-settingsUiScale').value = cfg.settingsUiScale || 100;
-    if ($('p-modelUiScale')) $('p-modelUiScale').value = cfg.modelUiScale || 100;
+    if ($('p-chatUiScale')) { $('p-chatUiScale').value = cfg.chatUiScale || 100; if ($('p-chatUiScale-val')) $('p-chatUiScale-val').textContent = Math.round(Number(cfg.chatUiScale || 100)) + '%'; }
+    if ($('p-settingsUiScale')) { $('p-settingsUiScale').value = cfg.settingsUiScale || 100; if ($('p-settingsUiScale-val')) $('p-settingsUiScale-val').textContent = Math.round(Number(cfg.settingsUiScale || 100)) + '%'; }
+    if ($('p-modelUiScale')) { $('p-modelUiScale').value = cfg.modelUiScale || 100; if ($('p-modelUiScale-val')) $('p-modelUiScale-val').textContent = Math.round(Number(cfg.modelUiScale || 100)) + '%'; }
     const _isFaUi = cfg.uiLang === 'fa';
     if ($('p-uiPersian')) $('p-uiPersian').checked = _isFaUi;
     if ($('p-uiLayoutRtl')) $('p-uiLayoutRtl').checked = cfg.uiLayout === 'rtl';
@@ -12523,7 +12428,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       const next = Math.max(min, Math.min(max, Math.round((cur + delta) * 10) / 10));
       inp.value = targetId === 'p-lh' ? next.toFixed(1) : String(Math.round(next));
       const valEl = $(targetId + '-val');
-      if (valEl) valEl.textContent = targetId === 'p-lh' ? next.toFixed(1) : (Math.round(next) + 'px');
+      if (valEl) {
+        if (targetId === 'p-lh') valEl.textContent = next.toFixed(1);
+        else if (targetId.endsWith('UiScale')) valEl.textContent = Math.round(next) + '%';
+        else valEl.textContent = Math.round(next) + 'px';
+      }
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     });
   });
