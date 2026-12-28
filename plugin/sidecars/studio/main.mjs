@@ -1411,6 +1411,10 @@ import { generatePopupBundle as _staticGeneratePopupBundle } from './popup-engin
 import { installBootloaderToAsar, inspectBootloaderState, resolveDefaultAsarPath } from './asar-healer.mjs';
 import { createCustomFontStore, getCuratedInstalledFonts } from './fonts-manager.mjs';
 import {
+  getChatToolsCss as _staticGetChatToolsCss,
+  getChatToolsRuntimeJs as _staticGetChatToolsRuntimeJs,
+} from './chat-tools.mjs';
+import {
   normalizeGlobalTheme as _staticNormalizeGlobalTheme,
   normalizeThemeSections as _staticNormalizeThemeSections,
   getGlobalThemesCss as _staticGetGlobalThemesCss,
@@ -1427,6 +1431,8 @@ let getGlobalThemesCss = _staticGetGlobalThemesCss;
 let getGlobalThemeRuntimeJs = _staticGetGlobalThemeRuntimeJs;
 let getGlobalThemePresetVars = _staticGetGlobalThemePresetVars;
 let getThemeBubbleStyle = _staticGetThemeBubbleStyle;
+let getChatToolsCss = _staticGetChatToolsCss;
+let getChatToolsRuntimeJs = _staticGetChatToolsRuntimeJs;
 
 async function hotReloadModules() {
   const bust = `?t=${Date.now()}`;
@@ -1453,6 +1459,16 @@ async function hotReloadModules() {
     }
   } catch (e) {
     console.warn('[antigravity-ui] hot-reload popup-engine.js failed:', e?.message || e);
+  }
+  try {
+    const ct = await import(`./chat-tools.mjs${bust}`);
+    if (ct.getChatToolsCss && ct.getChatToolsRuntimeJs) {
+      getChatToolsCss = ct.getChatToolsCss;
+      getChatToolsRuntimeJs = ct.getChatToolsRuntimeJs;
+      reloaded.push('chat-tools.mjs');
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] hot-reload chat-tools.mjs failed:', e?.message || e);
   }
   return reloaded;
 }
@@ -1533,6 +1549,15 @@ if (isDirectRun) {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const customFontStore = createCustomFontStore(HERE);
+let notifySoundBuf = null;
+let notifySoundDataUrl = '';
+try {
+  const np = join(HERE, 'assets', 'notify.mp3');
+  if (existsSync(np)) {
+    notifySoundBuf = readFileSync(np);
+    notifySoundDataUrl = `data:audio/mpeg;base64,${notifySoundBuf.toString('base64')}`;
+  }
+} catch (_) {}
 
 const CONFIG_PATH = join(homedir(), '.antigravity-ui.json');
 
@@ -4768,6 +4793,7 @@ function generateScriptParts(c) {
       ` : ''}
 
       ${getGlobalThemesCss(globalTheme, themeSections)}
+${getChatToolsCss()}
 
     `;
 
@@ -5183,6 +5209,7 @@ function generateScriptParts(c) {
     }
 
     ${getGlobalThemeRuntimeJs(globalTheme, themeSections)}
+    ${getChatToolsRuntimeJs(notifySoundDataUrl)}
 
   `;
 
@@ -6050,6 +6077,12 @@ async function downloadAndApplyUpdate() {
 
       { name: 'global-themes.mjs', rel: 'plugin/sidecars/studio/global-themes.mjs', dest: join(HERE, 'global-themes.mjs') },
 
+      { name: 'fonts-manager.mjs', rel: 'plugin/sidecars/studio/fonts-manager.mjs', dest: join(HERE, 'fonts-manager.mjs') },
+
+      { name: 'chat-tools.mjs', rel: 'plugin/sidecars/studio/chat-tools.mjs', dest: join(HERE, 'chat-tools.mjs') },
+
+      { name: 'assets/notify.mp3', rel: 'plugin/sidecars/studio/assets/notify.mp3', dest: join(HERE, 'assets', 'notify.mp3'), binary: true },
+
       { name: 'main.mjs', rel: 'plugin/sidecars/studio/main.mjs', dest: join(HERE, 'main.mjs') },
 
       { name: 'index.html', rel: 'plugin/sidecars/studio/index.html', dest: join(HERE, 'index.html') },
@@ -6076,9 +6109,13 @@ async function downloadAndApplyUpdate() {
 
         if (resp.ok) {
 
-          const text = await resp.text();
-
-          if (text && text.length > 5) content = text;
+          if (f.binary) {
+            const buf = Buffer.from(await resp.arrayBuffer());
+            if (buf.length > 5) content = buf;
+          } else {
+            const text = await resp.text();
+            if (text && text.length > 5) content = text;
+          }
 
         }
 
@@ -6094,9 +6131,13 @@ async function downloadAndApplyUpdate() {
 
           if (resp.ok) {
 
-            const text = await resp.text();
-
-            if (text && text.length > 5) content = text;
+            if (f.binary) {
+              const buf = Buffer.from(await resp.arrayBuffer());
+              if (buf.length > 5) content = buf;
+            } else {
+              const text = await resp.text();
+              if (text && text.length > 5) content = text;
+            }
 
           }
 
@@ -6112,7 +6153,7 @@ async function downloadAndApplyUpdate() {
 
       }
 
-      downloadedContents[f.name] = { dest: f.dest, content };
+      downloadedContents[f.name] = { dest: f.dest, content, binary: Boolean(f.binary) };
 
     }
 
@@ -6122,7 +6163,9 @@ async function downloadAndApplyUpdate() {
 
       const item = downloadedContents[name];
 
-      writeFileSync(item.dest, item.content, 'utf8');
+      mkdirSync(dirname(item.dest), { recursive: true });
+      if (item.binary) writeFileSync(item.dest, item.content);
+      else writeFileSync(item.dest, item.content, 'utf8');
 
     }
 
@@ -6511,6 +6554,17 @@ function startLocalUpdateServer(port = 58888) {
         return;
       }
 
+      if (url.pathname === '/api/assets/notify.mp3' && req.method === 'GET') {
+        if (!notifySoundBuf) {
+          res.writeHead(404, { 'Content-Type': 'text/plain' });
+          res.end('notify.mp3 not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600' });
+        res.end(notifySoundBuf);
+        return;
+      }
+
       if (url.pathname === '/api/check-update') {
 
         const freshDiskVer = getStudioVersion();
@@ -6777,6 +6831,11 @@ function loadConfig() {
       narrowSidebarWidth: 185,
 
       floatingSidebar: true,
+
+      respSound: false,
+      chatNavBar: false,
+      quickEditBtn: false,
+      quickReplyBtn: false,
 
       globalTheme: 'soft',
 
