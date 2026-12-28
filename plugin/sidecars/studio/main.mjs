@@ -2413,6 +2413,27 @@ function generateScriptParts(c) {
       html[data-ag-layout="rtl"] [role="switch"] > span {
         direction: ltr !important;
       }
+      /* Fix Tailwind v4 :where([dir="rtl"], [dir="rtl"] *) negative translate ejecting switch knobs outside track */
+      html[data-ag-layout="rtl"] [role="switch"].h-6.w-11 > span,
+      html[data-ag-layout="rtl"] button[aria-checked].h-6.w-11 > span {
+        --tw-translate-x: 4px !important;
+        translate: 4px 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="switch"].h-6.w-11[aria-checked="true"] > span,
+      html[data-ag-layout="rtl"] button[aria-checked="true"].h-6.w-11 > span {
+        --tw-translate-x: 24px !important;
+        translate: 24px 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="switch"].h-4.w-7 > span,
+      html[data-ag-layout="rtl"] button[aria-checked].h-4.w-7 > span {
+        --tw-translate-x: 2px !important;
+        translate: 2px 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="switch"].h-4.w-7[aria-checked="true"] > span,
+      html[data-ag-layout="rtl"] button[aria-checked="true"].h-4.w-7 > span {
+        --tw-translate-x: 14px !important;
+        translate: 14px 0 !important;
+      }
       html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [data-ag-flip-chevron="1"],
       html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-ag-flip-chevron="1"],
       html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] svg.lucide-chevron-right,
