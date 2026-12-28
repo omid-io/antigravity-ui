@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui38-unified";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui39-unified";
 
 
 
@@ -10663,7 +10663,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
           <div style="margin-bottom: 10px;">
             <div class="p-tr-sec-title">CHAT TOOLS &amp; SOUND</div>
-            <div class="p-tr-grid2">
+            <div style="display: flex; flex-direction: column; gap: 7px;">
               <div class="p-tr-tile">
                 <div class="p-tr-tile-left">
                   <span class="p-tr-ico accent">↕</span>
@@ -10677,8 +10677,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
               <div class="p-tr-tile">
                 <div class="p-tr-tile-left">
                   <span class="p-tr-ico">♪</span>
-                  <span class="p-tr-lbl">Sound</span>
-                  <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:18px; padding:0 6px; font-size:9.5px; border-radius:6px;">Test</button>
+                  <span class="p-tr-lbl">Response End Sound</span>
+                  <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:18px; padding:0 7px; font-size:9.5px; border-radius:6px;">Test</button>
                 </div>
                 <label class="rtl-switch">
                   <input type="checkbox" id="p-respSound">
