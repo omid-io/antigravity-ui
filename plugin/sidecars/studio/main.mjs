@@ -2012,6 +2012,10 @@ function generateScriptParts(c) {
   }
   if (chatUiScale !== 1) {
     const effectiveChatFs = Math.round(Math.min(28, Math.max(11, (parseFloat(fs) || 14) * chatUiScale)) * 10) / 10;
+    const h1Fs = Math.round(effectiveChatFs * 1.45 * 10) / 10;
+    const h2Fs = Math.round(effectiveChatFs * 1.28 * 10) / 10;
+    const h3Fs = Math.round(effectiveChatFs * 1.14 * 10) / 10;
+    const codeFs = Math.round(effectiveChatFs * 0.9 * 10) / 10;
     extraFontRules += `
       /* Keep zoom strictly on static home screen; avoid zoom on virtualized conversation-view */
       .agy-home {
@@ -2022,11 +2026,22 @@ function generateScriptParts(c) {
       [data-testid="conversation-view"] [data-testid="planner-response-text"] li,
       [data-testid="conversation-view"] [data-testid="planner-response-text"] td,
       [data-testid="conversation-view"] [data-testid="planner-response-text"] th,
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] blockquote,
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] span,
       [data-testid="conversation-view"] [data-testid="user-message-content"],
       [data-testid="conversation-view"] [data-testid="user-message-content"] p,
-      [data-testid="conversation-view"] [data-testid="user-message-content"] li {
+      [data-testid="conversation-view"] [data-testid="user-message-content"] li,
+      [data-testid="conversation-view"] [data-testid="user-message-content"] span {
         font-size: ${effectiveChatFs}px !important;
       }
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] h1 { font-size: ${h1Fs}px !important; }
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] h2 { font-size: ${h2Fs}px !important; }
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] h3,
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] h4 { font-size: ${h3Fs}px !important; }
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] code,
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] pre,
+      [data-testid="conversation-view"] [data-testid="user-message-content"] code,
+      [data-testid="conversation-view"] [data-testid="user-message-content"] pre { font-size: ${codeFs}px !important; }
     `;
   }
   if (settingsUiScale !== 1) {

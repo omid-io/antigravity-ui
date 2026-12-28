@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4b";
 
 
 
@@ -5516,7 +5516,18 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       }
       if (chatSc !== 1) {
         const effFs = Math.round(Math.min(28, Math.max(11, baseFs * chatSc)) * 10) / 10;
-        out += '.agy-home{zoom:' + chatSc + ' !important;}[data-testid="conversation-view"] [data-testid="planner-response-text"],[data-testid="conversation-view"] [data-testid="planner-response-text"] p,[data-testid="conversation-view"] [data-testid="planner-response-text"] li,[data-testid="conversation-view"] [data-testid="planner-response-text"] td,[data-testid="conversation-view"] [data-testid="planner-response-text"] th,[data-testid="conversation-view"] [data-testid="user-message-content"],[data-testid="conversation-view"] [data-testid="user-message-content"] p,[data-testid="conversation-view"] [data-testid="user-message-content"] li{font-size:' + effFs + 'px !important;}';
+        const h1Fs = Math.round(effFs * 1.45 * 10) / 10;
+        const h2Fs = Math.round(effFs * 1.28 * 10) / 10;
+        const h3Fs = Math.round(effFs * 1.14 * 10) / 10;
+        const codeFs = Math.round(effFs * 0.9 * 10) / 10;
+        const m = '[data-testid="conversation-view"] [data-testid="planner-response-text"]';
+        const u = '[data-testid="conversation-view"] [data-testid="user-message-content"]';
+        out += '.agy-home{zoom:' + chatSc + ' !important;}' +
+          m + ',' + m + ' p,' + m + ' li,' + m + ' td,' + m + ' th,' + m + ' blockquote,' + m + ' span,' + u + ',' + u + ' p,' + u + ' li,' + u + ' span{font-size:' + effFs + 'px !important;}' +
+          m + ' h1{font-size:' + h1Fs + 'px !important;}' +
+          m + ' h2{font-size:' + h2Fs + 'px !important;}' +
+          m + ' h3,' + m + ' h4{font-size:' + h3Fs + 'px !important;}' +
+          m + ' code,' + m + ' pre,' + u + ' code,' + u + ' pre{font-size:' + codeFs + 'px !important;}';
       }
       if (setSc !== 1) {
         out += '[data-testid="settings-sidebar"],[data-testid="settings-main-scroller"]{zoom:' + setSc + ' !important;}';
@@ -10356,46 +10367,20 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-            <!-- Font Size & Line Height Side by Side Number Inputs -->
-
-
-
-            <div class="rtl-dual-stepper-row">
-
-
-
+            <!-- Chat Font, Sidebar Font & Line Height Side by Side -->
+            <div class="rtl-dual-stepper-row" style="grid-template-columns: repeat(3, 1fr); gap: 6px;">
               <div class="rtl-stepper-item">
-
-
-
-                <span class="rtl-stepper-label">Font Size</span>
-
-
-
+                <span class="rtl-stepper-label">Chat Font</span>
                 <input type="number" id="p-fs" class="rtl-number-input" min="11" max="24" step="1" value="16">
-
-
-
               </div>
-
-
-
               <div class="rtl-stepper-item">
-
-
-
-                <span class="rtl-stepper-label">Line Height</span>
-
-
-
-                <input type="number" id="p-lh" class="rtl-number-input" min="1.1" max="2.5" step="0.1" value="1.6">
-
-
-
+                <span class="rtl-stepper-label">Sidebar Font</span>
+                <input type="number" id="p-sidebarFontSize" class="rtl-number-input" min="11" max="17" step="1" value="13">
               </div>
-
-
-
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Line Height</span>
+                <input type="number" id="p-lh" class="rtl-number-input" min="1.1" max="2.5" step="0.1" value="1.6">
+              </div>
             </div>
 
 
@@ -11069,14 +11054,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          </div>
-
-          <div class="rtl-card">
-            <div class="rtl-section-title">SIDEBAR FONT</div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Font Size (px)</span>
-              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" min="11" max="17" step="1" value="13" style="width: 64px;">
-            </div>
           </div>
 
 
