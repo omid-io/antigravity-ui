@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4b";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4c";
 
 
 
@@ -10363,28 +10363,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-
-
-
-
-            <!-- Chat Font, Sidebar Font & Line Height Side by Side -->
-            <div class="rtl-dual-stepper-row" style="grid-template-columns: repeat(3, 1fr); gap: 6px;">
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Chat Font</span>
-                <input type="number" id="p-fs" class="rtl-number-input" min="11" max="24" step="1" value="16">
-              </div>
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Sidebar Font</span>
-                <input type="number" id="p-sidebarFontSize" class="rtl-number-input" min="11" max="17" step="1" value="13">
-              </div>
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Line Height</span>
-                <input type="number" id="p-lh" class="rtl-number-input" min="1.1" max="2.5" step="0.1" value="1.6">
-              </div>
-            </div>
-
-
-
           </div>
 
           <div class="rtl-card">
@@ -10986,6 +10964,22 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             </div>
           </div>
 
+          <div class="rtl-card">
+            <div class="rtl-section-header">
+              <span>Chat Typography</span>
+            </div>
+            <div class="rtl-dual-stepper-row">
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Chat Font (px)</span>
+                <input type="number" id="p-fs" class="rtl-number-input" min="11" max="24" step="1" value="16">
+              </div>
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Line Height</span>
+                <input type="number" id="p-lh" class="rtl-number-input" min="1.1" max="2.5" step="0.1" value="1.6">
+              </div>
+            </div>
+          </div>
+
 
 
         </div>
@@ -11054,6 +11048,14 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+          </div>
+
+          <div class="rtl-card">
+            <div class="rtl-section-title">SIDEBAR FONT</div>
+            <div class="rtl-control-row">
+              <span style="font-size: 11px; color: var(--rtl-text-muted);">Sidebar Font (px)</span>
+              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" min="11" max="17" step="1" value="13" style="width: 64px;">
+            </div>
           </div>
 
 
