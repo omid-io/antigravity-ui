@@ -587,6 +587,17 @@
           setVarIf(topLeftNav, '--ag-tb-right-offset', window.__AGY_STABLE_RIGHT_OFFSET__ + 'px');
         }
 
+        // Dynamic right-clearance for the single-row chat titlebar so it never collides with top-right icons
+        // on narrow/vertical monitors OR wastes space when the sidebar is wide.
+        const tlCluster = document.querySelector('.agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"])');
+        if (tlCluster) {
+          const tlRect = tlCluster.getBoundingClientRect();
+          const sbNode = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+          const sbW = sbNode ? Math.round(sbNode.getBoundingClientRect().width) : 0;
+          const overlap = Math.max(12, Math.ceil((vw - tlRect.left) - sbW) + 8);
+          setVarIf(document.documentElement, '--ag-title-pr', Math.min(340, overlap) + 'px');
+        }
+
         if (appShell) {
           const prevChatHeaders = Array.from(document.querySelectorAll('[data-ag-chat-header="1"]'));
           const prevLeftHeaders = Array.from(document.querySelectorAll('[data-ag-left-header="1"]'));

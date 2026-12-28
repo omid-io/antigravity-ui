@@ -2128,8 +2128,19 @@ function generateScriptParts(c) {
          controls, Cleaner, [◨ sidebar] [←] [→] [🔍] [A ⌄] and [◧ browser] [⛶] live permanently
          in their own row above the 3 panes — ZERO overlap, ZERO transition fights, ZERO jitter
          during sidebar collapse/expand, resize, or streaming! */
+      /* Keep main chat header in the single 46px top row (zero double-bar waste on narrow/vertical monitors!).
+         Only the Sidebar gets 46px top clearance so New Conversation sits cleanly below top-right controls. */
       html[data-ag-layout="rtl"] .agy-inset-shell {
+        padding-top: 0 !important;
+        box-sizing: border-box !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:first-child {
         padding-top: 46px !important;
+        box-sizing: border-box !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] div[class*="@container/titlebar"] {
+        padding-left: 44px !important;
+        padding-right: var(--ag-title-pr, 124px) !important;
         box-sizing: border-box !important;
       }
 
@@ -2228,7 +2239,7 @@ function generateScriptParts(c) {
         position: fixed !important;
         top: 0 !important;
         left: 8px !important;
-        height: 40px !important;
+        height: 46px !important;
         width: 30px !important;
         z-index: 60 !important;
         display: inline-flex !important;
