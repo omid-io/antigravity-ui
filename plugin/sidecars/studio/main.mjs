@@ -6833,9 +6833,6 @@ function loadConfig() {
       floatingSidebar: true,
 
       respSound: false,
-      chatNavBar: false,
-      quickEditBtn: false,
-      quickReplyBtn: false,
 
       globalTheme: 'soft',
 

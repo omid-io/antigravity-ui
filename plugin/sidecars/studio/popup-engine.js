@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui20-g3";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui21-g3";
 
 
 
@@ -10917,40 +10917,10 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
           </div>
 
-          <!-- Group 3: Chat Tools & Response Sound -->
+          <!-- Group 3: Response Sound -->
           <div class="rtl-card">
             <div class="rtl-section-header">
-              <span>Chat Tools &amp; Sound</span>
-            </div>
-            <div class="rtl-switch-row">
-              <div>
-                <div style="font-size: 11.5px; font-weight: 600;">Quick Nav Bar</div>
-                <div style="font-size: 10px; color: var(--rtl-text-muted);">Floating scroll pill (top / prev / next / bottom)</div>
-              </div>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-chatNavBar">
-                <span class="rtl-slider"></span>
-              </label>
-            </div>
-            <div class="rtl-switch-row">
-              <div>
-                <div style="font-size: 11.5px; font-weight: 600;">Quick Edit Button</div>
-                <div style="font-size: 10px; color: var(--rtl-text-muted);">Load user messages into composer</div>
-              </div>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-quickEditBtn">
-                <span class="rtl-slider"></span>
-              </label>
-            </div>
-            <div class="rtl-switch-row">
-              <div>
-                <div style="font-size: 11.5px; font-weight: 600;">Quick Reply / Quote</div>
-                <div style="font-size: 10px; color: var(--rtl-text-muted);">Quote any user or AI message</div>
-              </div>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-quickReplyBtn">
-                <span class="rtl-slider"></span>
-              </label>
+              <span>Response Sound</span>
             </div>
             <div class="rtl-switch-row">
               <div style="flex:1; min-width:0;">
@@ -11436,9 +11406,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
     if ($('p-inputBoxEnabled')) $('p-inputBoxEnabled').checked = Boolean(cfg.inputBoxEnabled);
-    if ($('p-chatNavBar')) $('p-chatNavBar').checked = Boolean(cfg.chatNavBar);
-    if ($('p-quickEditBtn')) $('p-quickEditBtn').checked = Boolean(cfg.quickEditBtn);
-    if ($('p-quickReplyBtn')) $('p-quickReplyBtn').checked = Boolean(cfg.quickReplyBtn);
     if ($('p-respSound')) $('p-respSound').checked = Boolean(cfg.respSound);
 
 
@@ -11813,9 +11780,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
       inputBoxEnabled: $('p-inputBoxEnabled') ? $('p-inputBoxEnabled').checked : false,
-      chatNavBar: $('p-chatNavBar') ? $('p-chatNavBar').checked : Boolean(currentConfig.chatNavBar),
-      quickEditBtn: $('p-quickEditBtn') ? $('p-quickEditBtn').checked : Boolean(currentConfig.quickEditBtn),
-      quickReplyBtn: $('p-quickReplyBtn') ? $('p-quickReplyBtn').checked : Boolean(currentConfig.quickReplyBtn),
       respSound: $('p-respSound') ? $('p-respSound').checked : Boolean(currentConfig.respSound),
 
 
@@ -12242,13 +12206,13 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  ['p-chatNavBar', 'p-quickEditBtn', 'p-quickReplyBtn', 'p-respSound'].forEach(id => {
-    const el = $(id);
-    if (el) el.addEventListener('change', () => {
+  const respSoundEl = $('p-respSound');
+  if (respSoundEl) {
+    respSoundEl.addEventListener('change', () => {
       syncConfigFromUI(10);
       setTimeout(() => { if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__(); }, 60);
     });
-  });
+  }
   const testSoundBtn = $('p-btn-test-sound');
   if (testSoundBtn) {
     testSoundBtn.addEventListener('click', (e) => {
