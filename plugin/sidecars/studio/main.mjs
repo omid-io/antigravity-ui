@@ -2122,7 +2122,993 @@ function generateScriptParts(c) {
 
 
   const mirroredLayoutCSS = c.uiLayout === 'rtl' ? `
-      /* Group 6: Decoupled Mirrored RTL Shell Layout (verified 2.40+ split selectors) */
+      /* === MIRRORED FULL-RTL LAYOUT MODE (only when user picks "راست‌چین (آینه)") ===
+         DEDICATED 40px TITLEBAR ARCHITECTURE:
+         Reserves a clean 40px top titlebar band above [data-ag-app-shell="1"] so ALL window
+         controls, Cleaner, [◨ sidebar] [←] [→] [🔍] [A ⌄] and [◧ browser] [⛶] live permanently
+         in their own row above the 3 panes — ZERO overlap, ZERO transition fights, ZERO jitter
+         during sidebar collapse/expand, resize, or streaming! */
+      html[data-ag-layout="rtl"] [data-ag-app-shell="1"] {
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+        padding-top: 40px !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Swap Chat & Browser/Overview/Side Panel in mirrored RTL mode so RIGHT -> LEFT order is:
+         [Sidebar] | [Chat] | [Browser / Overview / Auxiliary Panel] */
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] {
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+      }
+
+      /* Dedicated fixed top-bar action clusters (pinned cleanly inside the 40px band above app-shell) */
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] {
+        position: fixed !important;
+        top: 0 !important;
+        height: 40px !important;
+        left: auto !important;
+        right: var(--ag-tb-right-offset, 148px) !important;
+        direction: ltr !important;
+        z-index: 60 !important;
+        display: flex !important;
+        align-items: center !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] > div {
+        flex-direction: row-reverse !important;
+        gap: 2px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] button[data-testid="sidebar-toggle"] svg,
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] button[data-testid="sidebar-toggle"] .material-symbols-outlined,
+      html[data-ag-layout="rtl"] button[data-ag-tb-aux="1"] svg,
+      html[data-ag-layout="rtl"] button[data-ag-tb-aux="1"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] button[data-ag-tb-aux="1"] {
+        position: fixed !important;
+        top: 0 !important;
+        left: 8px !important;
+        height: 40px !important;
+        width: 30px !important;
+        z-index: 60 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        -webkit-app-region: no-drag !important;
+      }
+      html[data-ag-layout="rtl"] button[data-ag-tb-max="1"] {
+        position: fixed !important;
+        top: 0 !important;
+        left: 42px !important;
+        height: 40px !important;
+        width: 30px !important;
+        z-index: 60 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        -webkit-app-region: no-drag !important;
+      }
+
+      /* Chat header sits cleanly BELOW the 40px titlebar band — fixed 12px padding, ZERO dynamic transition! */
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        box-sizing: border-box !important;
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+        overflow: hidden !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] > * {
+        min-width: 0 !important;
+      }
+      /* Neutralize ALL conflicting native LTR titlebar padding animations inside Chat & Browser headers */
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] .agy-layout-vars,
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] .agy-layout-vars,
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] [data-testid="pane-titlebar-toolbar"] {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        transition: none !important;
+      }
+      /* Keep top-right window controls container transparent */
+      html[data-ag-layout="rtl"] [data-ag-right-controls="1"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      /* Browser/Side Panel tab bar sits cleanly BELOW the 40px titlebar band — no clearance padding needed! */
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        box-sizing: border-box !important;
+        direction: ltr !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        overflow: hidden !important;
+        min-width: 0 !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] > div {
+        direction: ltr !important;
+        justify-content: flex-start !important;
+        min-width: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] [role="tab"],
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] button {
+        flex-shrink: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] [role="tablist"],
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] .overflow-x-auto {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] > div:first-child {
+        justify-content: flex-end !important;
+        direction: ltr !important;
+        text-align: right !important;
+      }
+
+      /* Explicit native LTR guard for FA-LTR mode so no stale direction leaks */
+      html[data-ag-fa="1"][data-ag-layout="ltr"],
+      html[data-ag-fa="1"][data-ag-layout="ltr"] body {
+        direction: ltr;
+        text-align: left;
+      }
+
+      /* Keep file paths, breadcrumbs & video player controls strictly LTR even in mirrored RTL mode */
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"],
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"] * {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"] {
+        justify-content: flex-start !important;
+        text-align: left !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"] svg {
+        transform: none !important;
+      }
+
+      /* Mirrored menus (Filter/Sort/Grouping AND composer "+" Add Context menu):
+         keep icon + label grouped tightly on the RIGHT, pushing trailing toggles/badges/chevrons to the LEFT */
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+        min-width: 240px !important;
+        width: max-content !important;
+        max-width: 350px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemcheckbox"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemradio"] {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 10px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > span:not(:has(svg)):not([role="switch"]):not(.rounded-full),
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemcheckbox"] > span:not(:has(svg)):not([role="switch"]):not(.rounded-full),
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemradio"] > span:not(:has(svg)):not([role="switch"]):not(.rounded-full) {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > .flex-1,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemcheckbox"] > .flex-1,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemradio"] > .flex-1 {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] .ml-4 {
+        margin-left: 0 !important;
+        margin-right: 12px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > [role="switch"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > span.rounded-full.h-4.w-7,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"][aria-haspopup="menu"] > svg:last-child,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"][aria-haspopup="menu"] > .material-symbols-outlined:last-child,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > :last-child:nth-child(n+3):not(.flex-1) {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      /* Keep label tightly beside leading icon in 2-child or 3-child RTL menu rows */
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > svg:first-child + span,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > span:first-child:has(svg) + span,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > .material-symbols-outlined:first-child + span,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > :nth-child(2):not([role="switch"]):not(.rounded-full) {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        text-align: right !important;
+      }
+      /* Prevent white switch knobs from ever popping out of the track in RTL mode */
+      html[data-ag-layout="rtl"] [role="switch"],
+      html[data-ag-layout="rtl"] button[aria-checked],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7 {
+        direction: ltr !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7 > span,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7 > span,
+      html[data-ag-layout="rtl"] [role="switch"] > span {
+        direction: ltr !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [data-ag-flip-chevron="1"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-ag-flip-chevron="1"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] svg.lucide-chevron-right,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [aria-haspopup="menu"] > svg:last-child {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Keep submenus that flip LEFT of Model Picker clickable with an invisible hover bridge across the 4px gap */
+      html[data-ag-layout="rtl"] [data-ag-submenu-flip-left="1"],
+      html[data-ag-layout="rtl"] [data-ag-submenu-flip-left="1"] > .agy-overlay {
+        pointer-events: auto !important;
+        transition-property: opacity !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-submenu-flip-left="1"]::after {
+        content: "" !important;
+        position: absolute !important;
+        top: -4px !important;
+        bottom: -4px !important;
+        right: -8px !important;
+        width: 10px !important;
+        background: transparent !important;
+        pointer-events: auto !important;
+      }
+
+      /* Full native RTL layout for Model Picker & Usage Quota panels (keeps model names LTR) */
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-header"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-locked-header"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-item"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-locked-item"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-view-usage"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-row-label"] {
+        direction: rtl !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-row-label"] > span:first-child {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] .text-left {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] .ml-4 {
+        margin-left: 0 !important;
+        margin-right: 12px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="quota-progress-circle"] {
+        direction: ltr !important;
+      }
+      /* Keep "Google AI Pro" plan title right-aligned above Persian subtitle inside mirrored Model Picker footer */
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-footer"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-name"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-ag-fa-ltr="1"] {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-subtitle"] {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+
+      /* Smart RIGHT-side submenu override (higher specificity + later in cascade):
+         when Model Picker opens near the LEFT edge of the window, submenus open natively to the RIGHT,
+         so › chevrons move to the RIGHT edge pointing RIGHT and Base UI handles hover/click natively! */
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-ag-flip-chevron="1"] {
+        transform: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-item"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-view-usage"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-orchestrator"] {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-row-label"] {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-row-label"] > span,
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-view-usage"] > span {
+        unicode-bidi: plaintext !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-item"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-view-usage"] .ml-auto {
+        margin-left: auto !important;
+        margin-right: 0 !important;
+      }
+
+      /* === NATIVE RTL FOR CHAT STEP PLAN, TOOL EXECUTION BARS, THINKING, WORKING STATUS & AI TURN FOOTER === */
+      html[data-ag-layout="rtl"] [data-testid="step-plan"],
+      html[data-ag-layout="rtl"] [data-testid="step-plan"] ol,
+      html[data-ag-layout="rtl"] [data-testid="step-plan-item"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="step-plan-item"] > span:nth-child(2) {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+
+      /* Tool step rows, single-command L0 cards ("... اجرا شد <"), and J0 collapsible triggers */
+      html[data-ag-layout="rtl"] [data-step-rows],
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-trigger"],
+      html[data-ag-layout="rtl"] [data-testid="progress-updates-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="subagent-group-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none .ml-1 {
+        margin-left: 0 !important;
+        margin-right: 0.25rem !important;
+      }
+      /* Flip collapsed chevron_right (>) to point LEFT (<), while preserving rotate-90 (v) when expanded! */
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"] svg:last-child:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] svg:last-child:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-trigger"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-trigger"] svg:last-child:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="progress-updates-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="subagent-group-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none > div.shrink-0 svg:not(.rotate-90) {
+        transform: scaleX(-1) !important;
+      }
+      /* Indent expanded thinking & tool group content from the RIGHT instead of the left */
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-content"] {
+        direction: rtl !important;
+        text-align: right !important;
+        padding-left: 0 !important;
+        padding-right: 0.5rem !important;
+      }
+
+      /* Bottom live working indicators ("در حال انجام کار" / typing dots / ephemeral status) aligned RIGHT */
+      html[data-ag-layout="rtl"] [data-testid="agent-loading"],
+      html[data-ag-layout="rtl"] [data-testid="ephemeral-tool-status"],
+      html[data-ag-layout="rtl"] [data-testid="live-status-row"],
+      html[data-ag-layout="rtl"] [data-testid="transcript-work-line"],
+      html[data-ag-layout="rtl"] [data-testid="running-status"],
+      html[data-ag-layout="rtl"] [data-ag-working-row="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        align-self: stretch !important;
+      }
+
+      /* Clean zero-transform right-to-left shimmer sweep for Persian tool summaries & working labels:
+         disables the native 400%-width translateX(±50%) mask/track pair so text NEVER clips, jumps, or disappears,
+         and smoothly sweeps mask-position from +125% (RIGHT start of Persian text) to -25% (LEFT end). */
+      @keyframes ag-shimmer-sweep-rtl {
+        0% {
+          -webkit-mask-position: 0% 0;
+          mask-position: 0% 0;
+        }
+        68.1818%, 100% {
+          -webkit-mask-position: 100% 0;
+          mask-position: 100% 0;
+        }
+      }
+      html[data-ag-layout="rtl"] .animate-shimmer-text {
+        display: inline-block !important;
+        max-width: 100% !important;
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.50) 38%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.50) 62%, rgba(0, 0, 0, 0.50) 100%) !important;
+        mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.50) 38%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.50) 62%, rgba(0, 0, 0, 0.50) 100%) !important;
+        -webkit-mask-size: 250% 100% !important;
+        mask-size: 250% 100% !important;
+        -webkit-mask-repeat: no-repeat !important;
+        mask-repeat: no-repeat !important;
+        animation: ag-shimmer-sweep-rtl 1.925s linear infinite !important;
+      }
+      html[data-ag-layout="rtl"] .animate-shimmer-text > .shimmer-text-mask,
+      html[data-ag-layout="rtl"] .animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track,
+      html[data-ag-layout="rtl"] .animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track > .shimmer-text-content,
+      html[data-ag-layout="rtl"] .animate-shimmer-text .shimmer-text-content {
+        display: contents !important;
+        animation: none !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+        transform: none !important;
+        width: auto !important;
+        max-width: none !important;
+      }
+      /* Anchor VFb animated text-transition slots (data-slot-out) on the RIGHT edge in RTL */
+      html[data-ag-layout="rtl"] [data-slot] > [data-slot-out] {
+        left: auto !important;
+        right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] {
+        gap: 6px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        flex: 0 1 auto !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        direction: rtl !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div:has(> [data-testid="worked-for-collapsible"]),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div:has(> [data-testid="tool-group-collapsible"]),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div:has(> [data-ag-duration-row="1"]) {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+        align-self: stretch !important;
+        width: 100% !important;
+        gap: 8px !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.flex:has(> [data-testid="worked-for-collapsible"]) > *,
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.flex:has(> [data-testid="tool-group-collapsible"]) > *,
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.flex:has(> [data-ag-duration-row="1"]) > * {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      /* Keep solo duration toggles ("۵ دقیقه و ۰ ثانیه ‹") pinned flush RIGHT without pushing sibling step counters */
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [data-ag-duration-solo="1"] {
+        width: 100% !important;
+        align-self: stretch !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        justify-content: flex-start !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"] > .truncate,
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] > .truncate {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="tool-group-elapsed"] {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        padding-left: 0 !important;
+        padding-right: 0.375rem !important;
+      }
+
+      /* Full native RTL layout for interactive ask-question card & keep Santa hat/snow behind it */
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+        position: relative !important;
+        z-index: 35 !important;
+        isolation: isolate !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-progress"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-option"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-option-text"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-writein"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] label[for*="__write_in__"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] label[for*="__write_in__"] span {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-writein"]::placeholder {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-shortcut-badge"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-writein-shortcut-badge"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+      }
+      html[data-ag-layout="rtl"] body:has([data-ag-ask-card="1"]) [data-testid="holiday-hat-button"],
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"]:has([data-testid="ask-question-header-text"]) [data-testid="holiday-hat-button"],
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"]:has([data-testid="ask-question-header-text"]) [data-testid="holiday-hat-button"] {
+        opacity: 0.14 !important;
+        pointer-events: none !important;
+        z-index: 10 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-snow-overlay"] {
+        z-index: 2 !important;
+        pointer-events: none !important;
+      }
+
+      /* AI message bottom feedback & timestamp toolbar (Copy / Fork / Like / Dislike / "۲ دقیقه پیش") aligned RIGHT */
+      html[data-ag-layout="rtl"] [data-testid$="system-message-toolbar"],
+      html[data-ag-layout="rtl"] [data-testid$="system-message-toolbar"] > div {
+        direction: rtl !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+      }
+
+      /* Align Persian step/checklist rows so check icons sit on the RIGHT and text flows RTL */
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        gap: 8px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] > * {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] > span:not(:has(svg)),
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] > div:not(:has(svg)),
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] *:not(svg):not(code):not([data-ag-fa-ltr="1"]) {
+        direction: rtl !important;
+        unicode-bidi: isolate !important;
+        text-align: right !important;
+      }
+
+      /* === COMPOSER TEXT EDITOR: Always keep RTL typing, caret & lines right-aligned in Persian RTL mode ===
+         (while keeping the bottom action bar below strictly LTR) */
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [contenteditable="true"],
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [contenteditable="true"],
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"],
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [data-lexical-editor="true"],
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] textarea,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] textarea,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] div.cursor-text,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] div.cursor-text {
+        direction: rtl !important;
+        text-align: right !important;
+        unicode-bidi: normal !important;
+      }
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [contenteditable="true"] p,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [contenteditable="true"] p,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [contenteditable="true"] li,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [contenteditable="true"] li,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"] p,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [data-lexical-editor="true"] p,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"] li,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [data-lexical-editor="true"] li {
+        direction: rtl !important;
+        text-align: right !important;
+        unicode-bidi: normal !important;
+      }
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"]::placeholder,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] textarea::placeholder,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] textarea::placeholder {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      /* Keep composer placeholder overlay right-aligned (never touches holiday overlays) */
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] div:has(> [contenteditable="true"]) > div.pointer-events-none:not([data-testid*="holiday"]),
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] div:has(> [contenteditable="true"]) > div.pointer-events-none:not([data-testid*="holiday"]) {
+        direction: rtl !important;
+        text-align: right !important;
+        left: 0 !important;
+        right: 0 !important;
+      }
+
+      /* === COMPOSER BOTTOM ACTION BAR: Match native LTR layout order even in RTL mode ===
+         Left: [+] [✨ Model Effort ⌄]  |  Right: [🎤] [🛡 Turbo ⌄] [◌] [■/→] [🎙] (exact LTR order) */
+      html[data-ag-layout="rtl"] .agy-composer-footer,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"],
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] {
+        direction: ltr !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+      }
+      html[data-ag-layout="rtl"] .agy-composer-footer > div:first-child,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] > div:first-child,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] > div:first-child {
+        direction: ltr !important;
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+        flex: 0 1 auto !important;
+      }
+      html[data-ag-layout="rtl"] .agy-composer-footer > div:last-child,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] > div:last-child,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] > div:last-child,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] .ml-auto {
+        direction: ltr !important;
+        flex-direction: row !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] button[aria-label*="Send" i] svg,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] button[aria-label*="ارسال"] svg,
+      html[data-ag-layout="rtl"] [data-testid="chat-composer-send"] svg,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] button[aria-label*="Send" i] svg,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] button[aria-label*="ارسال"] svg {
+        transform: none !important;
+      }
+      /* Model selector trigger pill matches native LTR order */
+      html[data-ag-layout="rtl"] [data-testid="model-selector-trigger"],
+      html[data-ag-layout="rtl"] button:has([data-testid="model-selector-trigger-label"]) {
+        direction: ltr !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="model-selector-trigger-label"] {
+        direction: ltr !important;
+        unicode-bidi: plaintext !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] svg.lucide-chevron-right,
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] svg[class*="chevron"] {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Mirror duration summary toggle row & flip its chevron left */
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        gap: 6px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] > svg,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] > span > svg,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] .material-symbols-outlined,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] svg.lucide-chevron-right,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] svg[class*="chevron"] {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Mirror holiday snow overlay & move Santa hat button to the RIGHT corner of the composer in RTL */
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-testid="holiday-snow-overlay"] {
+        transform: scaleX(-1) !important;
+        transform-origin: center center !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-hat-button"] {
+        left: auto !important;
+        right: 0 !important;
+        z-index: 25 !important;
+        transform: translate(34px, -42px) scaleX(-1) !important;
+        transform-origin: 38% 88% !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-hat-button"][aria-expanded="true"] {
+        transform: translate(10px, -36px) scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-frost-dismiss-button"] {
+        right: auto !important;
+        left: -12px !important;
+      }
+
+      /* Full native RTL alignment for Queued Messages card */
+      html[data-ag-layout="rtl"] [data-testid="queued-messages-card"],
+      html[data-ag-layout="rtl"] [data-ag-queue-rtl="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="queued-messages-card"] [data-testid="queued-messages-status"] {
+        text-align: right !important;
+      }
+
+      /* === FULL NATIVE RTL SETTINGS SCREEN & DIALOGS ===
+         Sidebar on the RIGHT, Main scroller on the LEFT, Back button & breadcrumbs on the RIGHT,
+         every card/label/description/select/nav item right-aligned; switches/sliders/kbd stay LTR. */
+      html[data-ag-layout="rtl"] [data-ag-settings-split="1"] {
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-sidebar"] {
+        direction: rtl !important;
+        text-align: right !important;
+        border-right: none !important;
+        border-left: 1px solid var(--border, rgba(255, 255, 255, 0.09)) !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-sidebar"] button,
+      html[data-ag-layout="rtl"] [data-testid="settings-sidebar"] [data-testid^="settings-nav-item-"] {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-main-scroller"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-topbar="1"] {
+        direction: rtl !important;
+        justify-content: flex-start !important;
+        padding-right: 56px !important;
+        padding-left: 20px !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-fullscreen-breadcrumbs"] {
+        direction: rtl !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-fullscreen-breadcrumbs"] svg,
+      html[data-ag-layout="rtl"] [data-testid="settings-fullscreen-breadcrumbs"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-back="1"] {
+        left: auto !important;
+        right: 16px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-back="1"] svg,
+      html[data-ag-layout="rtl"] [data-ag-settings-back="1"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] .text-left {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h1,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h2,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h3,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h4,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] p,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] label,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] span.min-w-0 {
+        text-align: right !important;
+        unicode-bidi: plaintext !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] select {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      /* Keep action buttons (like "باز کردن تنظیمات سیستم") crisp & unclipped */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      /* Keep nav items full width and right-aligned */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[data-testid^="settings-nav-item-"] {
+        text-align: right !important;
+        justify-content: flex-start !important;
+      }
+      /* Flip Settings search input icon to the right side */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [data-testid="settings-search-input"] {
+        direction: rtl !important;
+        text-align: right !important;
+        padding-right: 32px !important;
+        padding-left: 10px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg {
+        left: auto !important;
+        right: 10px !important;
+      }
+      /* Keep switches, range sliders, kbd shortcuts, hex colors, code & numeric controls strictly LTR */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [role="switch"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[aria-checked],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] input[type="range"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] input[type="number"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] input[type="color"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] kbd,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] code,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] pre {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+
+      /* Harmonized mirrored Sidebar in RTL mode (aligned cleanly below the dedicated 40px titlebar band) */
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] {
+        direction: rtl !important;
+        text-align: right !important;
+        margin: 6px 10px 10px 8px !important;
+        width: calc(100% - 18px) !important;
+        max-width: calc(100% - 18px) !important;
+        height: calc(100% - 16px) !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        border-right: none !important;
+        border-left: 1px solid var(--sidebar-border, rgba(255, 255, 255, 0.1)) !important;
+      }
+      /* Force top & bottom sidebar action buttons to align icon-right, label-right in RTL */
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] a[href="/"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="new-conversation-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="automations-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="plugins-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="sidebar-navigation-items"] a,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="sidebar-navigation-items"] button,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="settings-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] button[aria-label="Settings"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] button[aria-label="تنظیمات"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] > div:last-child button,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] > div:last-child a {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        gap: 8px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[class*="pl-5"]:has([data-testid="conversation-row-sidebar"]) {
+        padding-left: 0 !important;
+        padding-right: 4px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        padding-right: 8px !important;
+        padding-left: 6px !important;
+        gap: 4px !important;
+        box-sizing: border-box !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] > a {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 5px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] span.truncate,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .truncate,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] [data-ag-row-title="1"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"] span.truncate,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] button[class*="group/headerbtn"] span.truncate {
+        display: block !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        text-align: right !important;
+        unicode-bidi: plaintext !important;
+        text-overflow: ellipsis !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] [data-ag-row-title="1"][dir="rtl"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] [data-ag-row-title="1"][dir="ltr"] {
+        direction: ltr !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.grow {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        overflow: hidden !important;
+        padding-left: 2px !important;
+        padding-right: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        gap: 1px !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.grow > * {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.grow > div {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 4px !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"]:hover div.grow {
+        max-width: calc(100% - 70px) !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] > div.shrink-0,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] > span.shrink-0 {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        margin-right: auto !important;
+        margin-left: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-ag-row-time="1"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: inline-block !important;
+        width: auto !important;
+        min-width: 22px !important;
+        margin-right: 4px !important;
+        margin-left: 2px !important;
+        padding: 0 !important;
+        flex: 0 0 auto !important;
+        text-align: left !important;
+        font-size: 11px !important;
+        opacity: 0.65 !important;
+        white-space: nowrap !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-ag-row-time-fa="1"] {
+        direction: rtl !important;
+        font-size: 10px !important;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+        opacity: 0.78 !important;
+      }
+      /* Flip hover action boxes & gradients to the LEFT edge of sidebar rows in RTL */
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-actions"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div.absolute.right-1,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div[class*="absolute"][class*="right-"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"] {
+        right: auto !important;
+        left: 4px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"] {
+        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 7%, var(--sb-bg, #ffffff)) 25%, color-mix(in srgb, var(--primary) 7%, var(--sb-bg, #ffffff)) 100%) !important;
+      }
+      html[data-ag-layout="rtl"].theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"].dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions {
+        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 14%, #18181b) 25%, color-mix(in srgb, var(--primary) 14%, #18181b) 100%) !important;
+      }
+      /* Clean RTL bullet list indentation in chat */
+      html[data-ag-layout="rtl"] ul:not([role="tablist"]):not([role="menu"]):not([class*="flex"]),
+      html[data-ag-layout="rtl"] ol:not([role="tablist"]):not([role="menu"]):not([class*="flex"]) {
+        direction: rtl !important;
+        padding-right: 1.45rem !important;
+        padding-left: 0 !important;
+      }
+      html[data-ag-layout="rtl"] #antigravity-ui-sidebar-btn {
+        direction: rtl !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        width: 100% !important;
+      }
+
+
+      /* Group 6 verified 2.40+ selectors */
       html[data-ag-layout="rtl"] [data-testid="sidebar-split"],
       html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] {
         flex-direction: row-reverse !important;
@@ -2132,7 +3118,7 @@ function generateScriptParts(c) {
         right: auto !important;
         left: 4px !important;
       }
-  ` : '';
+` : '';
 
   const forceRtlCSS = forceRTL ? `
 
@@ -5327,7 +6313,7 @@ function generatePersianUiBundle(c) {
     const engineRaw = readFileSync(enginePath, 'utf8');
     const sig = `${dictRaw.length}:${engineRaw.length}:${JSON.parse(dictRaw).meta?.version || '1'}`;
     // Group 5 keeps shell layout decoupled from translation (B10: LTR only; RTL mirroring is Group 6).
-    const layout = 'ltr';
+    const layout = (c && c.uiLayout === 'rtl') ? 'rtl' : 'ltr';
     return `
 ;(function(){
   try {
@@ -5351,7 +6337,8 @@ function generatePersianUiBundle(c) {
       window.__ANTIGRAVITY_FA_SYNC__ = function(cfg) {
         if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
           var isFa = Boolean(cfg && cfg.uiLang === 'fa');
-          window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(isFa, 'ltr');
+          var lay = (cfg && cfg.uiLayout === 'rtl') ? 'rtl' : 'ltr';
+          window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(isFa, lay);
         }
       };
       inst.start();
