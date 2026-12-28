@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5d";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5e";
 
 
 
@@ -5559,7 +5559,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Close': 'بستن',
     'Apply': 'اعمال',
     'Cancel': 'لغو',
-    'Restart Antigravity?': 'ریستارت Antigravity؟',
+    'Restart Antigravity?': 'راه‌اندازی مجدد برنامه؟',
+    'All open windows and active sessions will close and reopen automatically.': 'همه پنجره‌های باز و نشست‌های فعال بسته می‌شوند و به‌طور خودکار دوباره باز خواهند شد.',
+    'Restart': 'ریستارت',
     "Don't ask again": 'دیگر نپرس',
     'Restart Now': 'ریستارت الان'
   };
