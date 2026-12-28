@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5c";
 
 
 
@@ -5482,6 +5482,125 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+  const POPUP_FA_DICT = {
+    'General': 'عمومی',
+    'Themes': 'تم‌ها',
+    'Chat': 'چت',
+    'Sidebar': 'سایدبار',
+    'DIRECTION & RTL': 'جهت و راست‌به‌چپ',
+    'Direction & RTL': 'جهت و راست‌به‌چپ',
+    'Smart RTL': 'راست‌به‌چپ هوشمند',
+    'Force RTL': 'راست‌به‌چپ اجباری',
+    'Persian UI': 'رابط فارسی',
+    'Top OS menu updates after Restart AGY.': 'منوی بالای سیستم‌عامل بعد از ریستارت AGY تغییر می‌کند.',
+    'FONTS': 'فونت‌ها',
+    'Fonts': 'فونت‌ها',
+    'TYPOGRAPHY': 'تایپوگرافی',
+    'Typography': 'تایپوگرافی',
+    'Persian Font': 'فونت فارسی',
+    'English Font': 'فونت انگلیسی',
+    'Code Font': 'فونت کد',
+    'Panel Font': 'فونت پنل',
+    '+ Upload Font': '+ افزودن فونت',
+    'Remove': 'حذف',
+    'UI SCALES (%)': 'مقیاس رابط کاربری (%)',
+    'Chat %': 'چت %',
+    'Settings %': 'تنظیمات %',
+    'Model %': 'مدل %',
+    'THEMES': 'تم‌ها',
+    'Default': 'پیش‌فرض',
+    'Glassmorphism': 'گلس‌مورفیسم',
+    'Apple Style': 'اپل',
+    'Liquid Glass': 'شیشه مایع',
+    'Soft': 'نرم',
+    'Clay': 'خاک رسی',
+    'THEME SECTIONS': 'بخش‌های تم',
+    'Shell & Menus': 'پوسته و منوها',
+    'Floating Sidebar': 'سایدبار شناور',
+    'Composer': 'کادر پیام',
+    'User Bubble': 'حباب کاربر',
+    'Cards & Settings': 'کارت‌ها و تنظیمات',
+    'User Bubble Theme': 'تم حباب کاربر',
+    'Custom User Bubble Style': 'استایل سفارشی حباب کاربر',
+    'Dark': 'تاریک',
+    'Light': 'روشن',
+    'Dark Mode': 'حالت تاریک',
+    'Light Mode': 'حالت روشن',
+    'Chat Typography': 'تایپوگرافی چت',
+    'Font Size (px)': 'اندازه فونت (px)',
+    'Line Height': 'ارتفاع خط',
+    'Chat Tools': 'ابزارهای چت',
+    'Response End Sound': 'صدای پایان پاسخ',
+    'Turn Navigator': 'ناوبری پیام‌ها',
+    'Test': 'تست',
+    'SIDEBAR FONT': 'فونت سایدبار',
+    'SIDEBAR LAYOUT': 'چیدمان سایدبار',
+    'Sidebar Width': 'عرض سایدبار',
+    'Compact Density': 'چیدمان فشرده',
+    'Narrow Sidebar': 'سایدبار باریک',
+    'Fix @ Mentions': 'اصلاح نمایش @',
+    'Restart AGY': 'ریستارت AGY',
+    'Star on GitHub': 'ستاره در گیت‌هاب',
+    'Check for updates': 'بررسی آپدیت',
+    'Text Color': 'رنگ متن',
+    'Background': 'پس‌زمینه',
+    'Border Color': 'رنگ کادر',
+    'Border Width': 'ضخامت کادر',
+    'Border Radius': 'گردی گوشه',
+    'Shadow': 'سایه',
+    'None': 'بدون',
+    'Glow': 'درخشش',
+    'Presets': 'پریست‌ها',
+    'Input Box Style': 'استایل کادر ورودی',
+    'Custom Input Box': 'کادر ورودی سفارشی',
+    'Reset': 'بازنشانی',
+    'Close': 'بستن',
+    'Apply': 'اعمال',
+    'Cancel': 'لغو',
+    'Restart Antigravity?': 'ریستارت Antigravity؟',
+    "Don't ask again": 'دیگر نپرس',
+    'Restart Now': 'ریستارت الان'
+  };
+  const popupOrigTextMap = new WeakMap();
+  function applyPopupLanguage(lang) {
+    const mode = lang === 'fa' ? 'fa' : 'en';
+    const root = document.getElementById('antigravity-ui-popup');
+    if (root) {
+      root.setAttribute('data-popup-lang', mode);
+      root.setAttribute('dir', mode === 'fa' ? 'rtl' : 'ltr');
+      root.style.direction = mode === 'fa' ? 'rtl' : 'ltr';
+      root.style.textAlign = mode === 'fa' ? 'right' : 'left';
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const pe = node.parentElement;
+        if (!pe || pe.tagName === 'SCRIPT' || pe.tagName === 'STYLE' || pe.tagName === 'SELECT' || pe.tagName === 'OPTION') continue;
+        const raw = node.nodeValue || '';
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        if (!popupOrigTextMap.has(node)) {
+          popupOrigTextMap.set(node, raw);
+        }
+        const orig = popupOrigTextMap.get(node);
+        const origTrim = orig.trim();
+        if (mode === 'fa') {
+          if (POPUP_FA_DICT[origTrim]) {
+            node.nodeValue = orig.replace(origTrim, POPUP_FA_DICT[origTrim]);
+          }
+        } else {
+          if (node.nodeValue !== orig) {
+            node.nodeValue = orig;
+          }
+        }
+      }
+    }
+    const sbBtn = document.getElementById('antigravity-ui-sidebar-btn');
+    if (sbBtn) {
+      const span = sbBtn.querySelector('span');
+      if (span) span.textContent = mode === 'fa' ? 'استودیوی رابط کاربری' : 'Antigravity UI';
+    }
+  }
+
   // 0. Lightweight config state sync (CSS/JS injected by agy-boot.js bootloader)
   function applyConfigDirectly(c) {
     if (!c) return;
@@ -5504,6 +5623,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     } catch (_) {}
     try {
       if (typeof window.__ANTIGRAVITY_FA_SYNC__ === 'function') window.__ANTIGRAVITY_FA_SYNC__(c);
+    } catch (_) {}
+    try {
+      if (typeof applyPopupLanguage === 'function') applyPopupLanguage(c.uiLang === 'fa' ? 'fa' : 'en');
     } catch (_) {}
     try {
       const styleId = 'agy-ui-scales-style';
@@ -6613,6 +6735,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       .p-font-status.show { display: block; }
       .p-font-status.err { color: #ef4444; }
       .p-font-status.ok { color: #10b981; }
+      #antigravity-ui-popup[data-popup-lang="fa"] .rtl-number-input,
+      #antigravity-ui-popup[data-popup-lang="fa"] input[type="text"] {
+        direction: ltr;
+        text-align: center;
+      }
       /* Unified Themes 2x3 Minimal Preview Cards (Light & Dark adaptive) */
       .p-theme-grid {
         display: grid;
@@ -10191,6 +10318,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
             </div>
 
+            <div class="rtl-control-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rtl-border-subtle);">
+              <span class="rtl-toggle-sub-label">Persian UI</span>
+              <label class="rtl-switch">
+                <input type="checkbox" id="p-uiPersian">
+                <span class="rtl-slider"></span>
+              </label>
+            </div>
+            <div id="p-ui-lang-note" style="font-size:10px; color:var(--rtl-text-muted); margin-top:4px; display:none;">Top OS menu updates after Restart AGY.</div>
+
 
 
           </div>
@@ -10369,15 +10505,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          </div>
-
-          <div class="rtl-card" id="p-language-card">
-            <div class="rtl-section-title">LANGUAGE</div>
-            <div class="rtl-seg-group" id="p-ui-lang-seg" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-              <button type="button" class="rtl-seg-btn active" data-ui-lang="en">English</button>
-              <button type="button" class="rtl-seg-btn" data-ui-lang="fa">فارسی (Persian)</button>
-            </div>
-            <div id="p-ui-lang-note" style="font-size:10.5px; color:var(--pop-muted,#64748b); margin-top:6px; display:none;">Top OS menu updates after Restart AGY.</div>
           </div>
 
           <div class="rtl-card">
@@ -11484,11 +11611,10 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if ($('p-chatUiScale')) $('p-chatUiScale').value = cfg.chatUiScale || 100;
     if ($('p-settingsUiScale')) $('p-settingsUiScale').value = cfg.settingsUiScale || 100;
     if ($('p-modelUiScale')) $('p-modelUiScale').value = cfg.modelUiScale || 100;
-    const _uiLang = cfg.uiLang === 'fa' ? 'fa' : 'en';
-    popupEl.querySelectorAll('#p-ui-lang-seg [data-ui-lang]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.uiLang === _uiLang);
-    });
-    if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = _uiLang === 'fa' ? 'block' : 'none';
+    const _isFaUi = cfg.uiLang === 'fa';
+    if ($('p-uiPersian')) $('p-uiPersian').checked = _isFaUi;
+    if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = _isFaUi ? 'block' : 'none';
+    applyPopupLanguage(_isFaUi ? 'fa' : 'en');
     if ($('p-val-narrowSidebarWidth')) $('p-val-narrowSidebarWidth').textContent = (cfg.narrowSidebarWidth || 185) + 'px';
 
 
@@ -11868,14 +11994,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       chatUiScale: $('p-chatUiScale') ? parseInt($('p-chatUiScale').value, 10) : (currentConfig.chatUiScale || 100),
       settingsUiScale: $('p-settingsUiScale') ? parseInt($('p-settingsUiScale').value, 10) : (currentConfig.settingsUiScale || 100),
       modelUiScale: $('p-modelUiScale') ? parseInt($('p-modelUiScale').value, 10) : (currentConfig.modelUiScale || 100),
-      uiLang: (() => {
-        const active = popupEl.querySelector('#p-ui-lang-seg [data-ui-lang].active');
-        return (active && active.dataset.uiLang === 'fa') ? 'fa' : 'en';
-      })(),
-      uiPersian: (() => {
-        const active = popupEl.querySelector('#p-ui-lang-seg [data-ui-lang].active');
-        return Boolean(active && active.dataset.uiLang === 'fa');
-      })(),
+      uiLang: ($('p-uiPersian') && $('p-uiPersian').checked) ? 'fa' : 'en',
+      uiPersian: Boolean($('p-uiPersian') && $('p-uiPersian').checked),
 
 
 
@@ -12741,19 +12861,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       syncConfigFromUI(0);
     });
   });
-  popupEl.querySelectorAll('#p-ui-lang-seg [data-ui-lang]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const nextLang = btn.dataset.uiLang === 'fa' ? 'fa' : 'en';
-      popupEl.querySelectorAll('#p-ui-lang-seg [data-ui-lang]').forEach(b => {
-        b.classList.toggle('active', b.dataset.uiLang === nextLang);
-      });
-      if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = nextLang === 'fa' ? 'block' : 'none';
-      const nextCfg = collectConfig();
-      nextCfg.uiLang = nextLang;
-      nextCfg.uiPersian = (nextLang === 'fa');
-      try { applyConfigDirectly(nextCfg); } catch (_) {}
-      syncConfigFromUI(0);
-    });
+  $('p-uiPersian')?.addEventListener('change', (e) => {
+    const isFa = Boolean(e.target.checked);
+    if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = isFa ? 'block' : 'none';
+    const nextCfg = collectConfig();
+    nextCfg.uiLang = isFa ? 'fa' : 'en';
+    nextCfg.uiPersian = isFa;
+    try { applyPopupLanguage(nextCfg.uiLang); } catch (_) {}
+    try { applyConfigDirectly(nextCfg); } catch (_) {}
+    syncConfigFromUI(0);
   });
   $('p-light-br')?.addEventListener('input', () => syncConfigFromUI(120));
 
