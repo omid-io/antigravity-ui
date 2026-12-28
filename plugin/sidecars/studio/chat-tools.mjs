@@ -32,12 +32,13 @@ export function getChatToolsCss() {
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       transform: translateY(-50%);
-      transition: opacity 0.16s ease, box-shadow 0.16s ease;
+      transition: opacity 0.18s ease, box-shadow 0.18s ease;
       user-select: none;
       direction: ltr !important;
-      opacity: 0.78;
+      opacity: 0.28;
     }
-    .agy-turn-nav:hover {
+    .agy-turn-nav:hover,
+    .agy-turn-nav:focus-within {
       opacity: 1;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
     }
