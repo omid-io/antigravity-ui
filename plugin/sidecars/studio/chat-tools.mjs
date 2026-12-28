@@ -87,8 +87,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV5() {
-    const TURN_NAV_VER = 'v5';
+  (function initAgyChatToolsV6() {
+    const TURN_NAV_VER = 'v6';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -244,9 +244,11 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       return [cs.backgroundColor, bcs.backgroundColor, cs.opacity, bcs.opacity, Math.round(parseFloat(cs.width) || 0), Math.round(parseFloat(cs.height) || 0)].join('|');
     };
 
-    // Detect Antigravity's native vertical dot timeline (works even if CSS-hidden on narrow widths)
+    // Detect Antigravity's native vertical dot timeline (supports button, a, role=button, li, AND clickable div dots)
     const findNativeDots = () => {
       const root = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main') || document.body;
+      const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+      const sbRight = sb ? sb.getBoundingClientRect().right : 0;
       const candidates = root.querySelectorAll('div, nav, aside, ul');
       let best = null;
       let bestScore = -1;
@@ -255,13 +257,30 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         const container = candidates[i];
         if (container.closest('#antigravity-ui-popup, #agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
 
-        const kids = Array.from(container.children).filter((el) => {
+        const allKids = Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
+        if (allKids.length < 2 || allKids.length > 250) continue;
+
+        const interactiveKids = allKids.filter((el) => {
           const tag = el.tagName;
           return tag === 'BUTTON' || tag === 'A' || el.getAttribute('role') === 'button' || (tag === 'LI' && el.querySelector('button'));
         });
-        if (kids.length < 2 || kids.length > 250) continue;
+        const useSemantic = interactiveKids.length >= 2 && interactiveKids.length === allKids.length;
+        const buttons = (useSemantic ? interactiveKids : allKids).map((el) => (el.tagName === 'LI' ? (el.querySelector('button, a, [role="button"]') || el) : el));
 
-        const buttons = kids.map((el) => (el.tagName === 'LI' ? (el.querySelector('button, a, [role="button"]') || el) : el));
+        const cs = window.getComputedStyle(container);
+        const rect = container.getBoundingClientRect();
+        const isHidden = rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.05;
+
+        // Visible strip check: must be narrow and positioned right beside the sidebar on the left edge
+        if (!isHidden) {
+          if (rect.width > 56) continue;
+          if (rect.left > window.innerWidth * 0.45) continue;
+          if (sbRight > 40 && rect.left < sbRight - 8) continue;
+          if (sbRight > 40 && rect.left > sbRight + 100) continue;
+        } else if (!useSemantic) {
+          continue;
+        }
+
         const looksLikeDots = buttons.every((b) => {
           const txt = (b.textContent || '').trim();
           if (txt.length > 2) return false;
@@ -271,14 +290,18 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
             if (sr.width >= 14 || sr.height >= 14) return false;
           }
           const r = b.getBoundingClientRect();
-          if (r.width === 0 && r.height === 0) return true;
-          return r.width <= 32 && r.height <= 42;
+          if (isHidden || (r.width === 0 && r.height === 0)) return useSemantic;
+          if (r.width > 34 || r.height > 44) return false;
+          if (!useSemantic) {
+            const bcs = window.getComputedStyle(b);
+            const innerDot = b.firstElementChild;
+            const hasBg = (bcs.backgroundColor && bcs.backgroundColor !== 'rgba(0, 0, 0, 0)' && bcs.backgroundColor !== 'transparent') ||
+              (innerDot && window.getComputedStyle(innerDot).backgroundColor !== 'rgba(0, 0, 0, 0)' && window.getComputedStyle(innerDot).backgroundColor !== 'transparent');
+            return bcs.cursor === 'pointer' || hasBg;
+          }
+          return true;
         });
         if (!looksLikeDots) continue;
-
-        const cs = window.getComputedStyle(container);
-        const rect = container.getBoundingClientRect();
-        const isHidden = rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.05;
 
         let isVertical = cs.flexDirection === 'column' || cs.display === 'grid';
         if (!isHidden && buttons.length >= 2) {
@@ -289,8 +312,9 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         }
         if (!isVertical) continue;
 
-        const visible = !isHidden && rect.left < window.innerWidth * 0.45 && rect.width <= 64;
-        const score = buttons.length * 10 + (visible ? 500 : 0);
+        const visible = !isHidden;
+        const leftProximity = visible && sbRight > 40 ? Math.max(0, 80 - Math.abs(rect.left - sbRight)) : 0;
+        const score = buttons.length * 10 + (visible ? 500 : 0) + (useSemantic ? 100 : 0) + leftProximity;
         if (score > bestScore) {
           bestScore = score;
           best = { container, buttons, rect, visible };
@@ -417,20 +441,21 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       if (dots && dots.visible) {
         const centerY = Math.round(dots.rect.top + dots.rect.height / 2);
         const clampedY = Math.max(96, Math.min(maxTop, centerY));
-        const clampedX = Math.max(8, Math.min(maxLeft, Math.round(dots.rect.right + 10)));
+        const clampedX = Math.max(8, Math.min(maxLeft, Math.round(dots.rect.right + 14)));
         pill.style.left = clampedX + 'px';
         pill.style.top = clampedY + 'px';
         pill.style.right = 'auto';
         return;
       }
-      // Narrow / vertical monitor (dots hidden): dock cleanly beside left edge of chat column
+      // Fallback: never sit on top of the native dot lane in wide mode; hug edge in narrow mode
       const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
       const sbRect = sb ? sb.getBoundingClientRect() : null;
       const chatEl = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main');
       const cRect = chatEl ? chatEl.getBoundingClientRect() : null;
-      let rawLeft = 14;
-      if (sbRect && sbRect.width > 40 && sbRect.right < window.innerWidth * 0.6) rawLeft = Math.round(sbRect.right + 10);
-      else if (cRect && cRect.left > 0 && cRect.left < window.innerWidth * 0.6) rawLeft = Math.round(cRect.left + 10);
+      const wideOffset = window.innerWidth >= 900 ? 44 : 12;
+      let rawLeft = wideOffset;
+      if (sbRect && sbRect.width > 40 && sbRect.right < window.innerWidth * 0.6) rawLeft = Math.round(sbRect.right + wideOffset);
+      else if (cRect && cRect.left > 0 && cRect.left < window.innerWidth * 0.6) rawLeft = Math.round(cRect.left + wideOffset);
       const centerY = Math.round(window.innerHeight * 0.56);
       pill.style.left = Math.max(8, Math.min(maxLeft, rawLeft)) + 'px';
       pill.style.top = Math.max(96, Math.min(maxTop, centerY)) + 'px';
