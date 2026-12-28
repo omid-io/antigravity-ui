@@ -93,8 +93,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV9() {
-    const TURN_NAV_VER = 'v9';
+  (function initAgyChatToolsV10() {
+    const TURN_NAV_VER = 'v10';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -450,17 +450,31 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       if (total <= 0) return -1;
 
       const pk = getPaneKey(host);
-      if (pk !== st.lastKey || (dots && st.lastDotsCount > 0 && Math.abs(dots.buttons.length - st.lastDotsCount) > 3)) {
+      if (pk !== st.lastKey) {
         st.lastKey = pk;
         st.trackedIdx = -1;
+        st.lastDotsCount = dots ? dots.buttons.length : -1;
         st.jumpedToCurrentTop = false;
+      } else if (dots && st.lastDotsCount > 0 && total !== st.lastDotsCount) {
+        const delta = total - st.lastDotsCount;
+        // Older turns loaded at the top: keep pointer anchored on the exact same turn
+        if (delta > 0 && st.trackedIdx >= 0) {
+          st.trackedIdx = Math.min(total - 1, st.trackedIdx + delta);
+        } else if (delta < 0 && st.trackedIdx >= total) {
+          st.trackedIdx = -1;
+        }
+        st.lastDotsCount = total;
+      } else if (dots) {
+        st.lastDotsCount = total;
       }
-      if (dots) st.lastDotsCount = dots.buttons.length;
 
-      if (st.trackedIdx >= 0 && st.trackedIdx < total && Date.now() - st.lastNavClickAt < 8000) {
+      // 1) Keep our tracked index rock-solid across clicks & pauses (never jump via scroll ratio!)
+      const recentClick = Date.now() - st.lastNavClickAt < 1200;
+      if (st.trackedIdx >= 0 && st.trackedIdx < total && recentClick) {
         return st.trackedIdx;
       }
 
+      // 2) Trust explicit active dot state if Antigravity marks one
       if (dots) {
         const attrIdx = getActiveDotIndex(dots);
         if (attrIdx >= 0 && attrIdx < total) {
@@ -469,6 +483,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         }
       }
 
+      // 3) Match rendered user-input-step ONLY when it maps 1-to-1 with dots (or no dots exist)
       if (steps.length > 0 && (!dots || steps.length === total)) {
         const stepIdx = getCurrentStepIndex(steps, sc);
         if (stepIdx >= 0 && stepIdx < total) {
@@ -477,8 +492,10 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         }
       }
 
+      // 4) Reuse valid tracked index indefinitely inside the same conversation
       if (st.trackedIdx >= 0 && st.trackedIdx < total) return st.trackedIdx;
 
+      // 5) First-click-only fallback when nothing else matched
       if (sc && sc.scrollHeight > sc.clientHeight) {
         const ratio = Math.max(0, Math.min(1, sc.scrollTop / (sc.scrollHeight - sc.clientHeight)));
         const est = Math.round(ratio * (total - 1));
