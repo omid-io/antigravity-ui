@@ -2444,10 +2444,21 @@ function generateScriptParts(c) {
     }
 
     /* Smart BiDi Alignment for User Message Text (Zero artificial right-padding gap) */
-    [data-testid="user-input-step"] [data-testid="user-message-content"],
-    [data-testid="user-input-step"] [data-quotable="true"],
-    [data-testid="user-input-step"] .whitespace-pre-wrap {
+    [data-testid="user-input-step"] [data-testid="user-message-content"]:not([dir="rtl"]):not([dir="ltr"]),
+    [data-testid="user-input-step"] [data-quotable="true"]:not([dir="rtl"]):not([dir="ltr"]),
+    [data-testid="user-input-step"] .whitespace-pre-wrap:not([dir="rtl"]):not([dir="ltr"]) {
       unicode-bidi: plaintext !important;
+      padding-right: 0 !important;
+    }
+    [data-testid="user-input-step"][dir="rtl"] [data-testid="user-message-content"],
+    [data-testid="user-input-step"] [dir="rtl"][data-testid="user-message-content"],
+    [data-testid="user-input-step"] [dir="rtl"] [data-quotable="true"],
+    [data-testid="user-input-step"] [data-quotable="true"][dir="rtl"],
+    [data-testid="user-input-step"] [dir="rtl"] .whitespace-pre-wrap,
+    [data-testid="user-input-step"] .whitespace-pre-wrap[dir="rtl"] {
+      direction: rtl !important;
+      text-align: right !important;
+      unicode-bidi: isolate !important;
       padding-right: 0 !important;
     }
 
