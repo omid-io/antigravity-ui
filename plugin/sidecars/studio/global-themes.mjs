@@ -261,18 +261,16 @@ function buildShellBlock(name, darkBg, lightBg, darkSbHeader, lightSbHeader, ext
       html[data-ag-global-theme="${name}"] [data-testid="settings-sidebar"],
       html[data-ag-global-theme="${name}"] main,
       html[data-ag-global-theme="${name}"] div.shrink-0:has(> [data-testid="title-menu-bar"]),
-      html[data-ag-global-theme="${name}"] [data-testid="title-menu-bar"] {
+      html[data-ag-global-theme="${name}"] [data-testid="title-menu-bar"],
+      html[data-ag-global-theme="${name}"] [data-ag-left-header="1"],
+      html[data-ag-global-theme="${name}"] [data-ag-chat-header="1"] {
         background: transparent !important;
         background-color: transparent !important;
       }
-      html[data-ag-global-theme="${name}"] [data-ag-chat-header="1"],
-      html[data-ag-global-theme="${name}"] [data-ag-left-header="1"],
       html[data-ag-global-theme="${name}"] .\\@container\\/browser-bar {
         background: ${darkBg} !important;
         background-color: ${darkBg} !important;
       }
-      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-ag-chat-header="1"],
-      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-ag-left-header="1"],
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .\\@container\\/browser-bar {
         background: ${lightBg} !important;
         background-color: ${lightBg} !important;
