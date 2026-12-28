@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui31-polish";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui32-polish";
 
 
 
@@ -5544,6 +5544,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Chat Tools': 'ابزارهای چت',
     'Chat Tools & Sound': 'ابزارهای چت و صدا',
     'Response End Sound': 'صدای پایان پاسخ',
+    'Sound': 'صدا',
     'Play notification chime when AI finishes': 'پخش صدای اعلان هنگام پایان پاسخ هوش مصنوعی',
     'Turn Navigator': 'ناوبری پیام‌ها',
     'Turn Navigator (↑/↓)': 'ناوبری پیام‌ها',
@@ -10652,48 +10653,50 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
         <!-- TAB 3: Chat -->
         <div id="ptab-theme" class="rtl-tab-view">
-          <div class="rtl-card" style="padding: 9px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 6px;">
+          <div class="rtl-card" style="padding: 7px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 5px;">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
               <span>Chat Typography</span>
             </div>
-            <div class="rtl-dual-stepper-row">
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Font Size (px)</span>
-                <input type="number" id="p-fs" class="rtl-number-input" dir="ltr" min="11" max="24" step="1" value="16">
+            <div class="rtl-dual-stepper-row" style="gap: 8px;">
+              <div class="rtl-stepper-item" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <span class="rtl-stepper-label" style="white-space: nowrap;">Font Size (px)</span>
+                <input type="number" id="p-fs" class="rtl-number-input" dir="ltr" min="11" max="24" step="1" value="16" style="width: 58px; text-align: center; padding: 3px 4px;">
               </div>
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Line Height</span>
-                <input type="number" id="p-lh" class="rtl-number-input" dir="ltr" min="1.1" max="2.5" step="0.1" value="1.6">
+              <div class="rtl-stepper-item" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                <span class="rtl-stepper-label" style="white-space: nowrap;">Line Height</span>
+                <input type="number" id="p-lh" class="rtl-number-input" dir="ltr" min="1.1" max="2.5" step="0.1" value="1.6" style="width: 58px; text-align: center; padding: 3px 4px;">
               </div>
             </div>
           </div>
 
-          <div class="rtl-card" style="padding: 9px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 6px;">
+          <div class="rtl-card" style="padding: 7px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 5px;">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
               <span>Chat Tools &amp; Sound</span>
             </div>
-            <div class="rtl-control-row" style="padding: 3px 0;">
-              <span style="font-size: 11.5px; font-weight: 600;">Turn Navigator (↑/↓)</span>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-turnNav">
-                <span class="rtl-slider"></span>
-              </label>
-            </div>
-            <div class="rtl-control-row" style="padding: 6px 0 2px; border-top: 1px solid var(--rtl-border-subtle); margin-top: 4px;">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size: 11.5px; font-weight: 600;">Response End Sound</span>
-                <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:20px; padding:0 8px; font-size:10px; border-radius:6px;">Test</button>
+            <div class="rtl-dual-toggle-row">
+              <div class="rtl-toggle-sub-item">
+                <span class="rtl-toggle-sub-label">Turn Navigator</span>
+                <label class="rtl-switch">
+                  <input type="checkbox" id="p-turnNav">
+                  <span class="rtl-slider"></span>
+                </label>
               </div>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-respSound">
-                <span class="rtl-slider"></span>
-              </label>
+              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
+                <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+                  <span class="rtl-toggle-sub-label" style="white-space: nowrap;">Sound</span>
+                  <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:18px; padding:0 6px; font-size:9.5px; border-radius:5px;">Test</button>
+                </div>
+                <label class="rtl-switch">
+                  <input type="checkbox" id="p-respSound">
+                  <span class="rtl-slider"></span>
+                </label>
+              </div>
             </div>
           </div>
 
-          <div class="rtl-card">
+          <div class="rtl-card" style="padding: 8px 10px;">
             <div class="rtl-section-header">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
               <span>User Bubble Theme</span>
@@ -10709,7 +10712,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-            <div class="rtl-mode-switcher">
+            <div class="rtl-mode-switcher" style="display: none;">
 
 
 
