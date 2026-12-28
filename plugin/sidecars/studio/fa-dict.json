@@ -4841,7 +4841,25 @@
     "Unauthenticated: Authentication expired. Please log back in.": "عدم احراز هویت: نشست شما منقضی شده است. لطفاً دوباره وارد شوید.",
     "Authentication expired. Please log back in.": "نشست شما منقضی شده است. لطفاً دوباره وارد شوید.",
     "(Recommended)": "(پیشنهادی)",
-    "(recommended)": "(پیشنهادی)"
+    "(recommended)": "(پیشنهادی)",
+    "btw": "راستی",
+    "goal": "هدف",
+    "compact": "فشرده‌سازی",
+    "schedule": "زمان‌بندی",
+    "plan": "برنامه‌ریزی",
+    "grill-me": "مصاحبه فنی",
+    "teamwork": "کار تیمی",
+    "learn": "یادگیری",
+    "boost": "تقویت",
+    "Run until the specified goal is completely finished.": "اجرا تا پایان کامل هدف مشخص‌شده.",
+    "Compact the conversation now (summarize history to free up the context window).": "فشرده‌سازی گفتگو برای آزاد کردن حافظه زمینه (خلاصه‌سازی تاریخچه).",
+    "Run an instruction on a recurring schedule or as a one-time timer.": "اجرای یک دستور طبق برنامه دوره‌ای یا تایمر یک‌باره.",
+    "Invoke a browser agent for web tasks.": "فراخوانی ایجنت مرورگر برای کارهای وب.",
+    "Plan carefully before executing a task.": "برنامه‌ریزی دقیق پیش از اجرای کار.",
+    "Interview me to align on a plan.": "مصاحبه برای هماهنگی روی یک برنامه.",
+    "Invoke a team of agents to autonomously tackle large projects.": "فراخوانی تیمی از ایجنت‌ها برای انجام مستقل پروژه‌های بزرگ.",
+    "Reflect on recent successes or corrections to capture reusable skills or rules.": "بررسی موفقیت‌ها یا اصلاحات اخیر برای ثبت مهارت‌ها و قوانین قابل استفاده مجدد.",
+    "Invoke the Boost multi-agent orchestrator for complex tasks.": "فراخوانی ارکستراتور چندایجنتی Boost برای کارهای پیچیده."
   },
   "patterns": [
     {
