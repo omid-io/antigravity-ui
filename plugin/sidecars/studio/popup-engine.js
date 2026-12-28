@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui13-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui14-g1";
 
 
 
@@ -6129,11 +6129,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        left: 16px !important;
+        left: 16px;
 
 
 
-        right: auto !important;
+        right: auto;
 
 
 
@@ -10267,14 +10267,14 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 <span style="font-size: 11px;">Browser Hole Guard</span>
                 <p style="margin: 1px 0 0 0; font-size: 9.5px; color: var(--rtl-text-muted);">Keeps WebContentsView transparent</p>
               </div>
-              <label class="rtl-switch"><input type="checkbox" checked disabled><span class="rtl-slider"></span></label>
+              <span style="font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; background: rgba(16, 185, 129, 0.14); color: #059669; border: 1px solid rgba(16, 185, 129, 0.30);">Auto</span>
             </div>
             <div class="rtl-control-row">
               <div>
                 <span style="font-size: 11px;">Seasonal Frost Priority</span>
-                <p style="margin: 1px 0 0 0; font-size: 9.5px; color: var(--rtl-text-muted);">Lets winter overlay win safely</p>
+                <p style="margin: 1px 0 0 0; font-size: 9.5px; color: var(--rtl-text-muted);">Preserves built-in winter overlay if active</p>
               </div>
-              <label class="rtl-switch"><input type="checkbox" checked disabled><span class="rtl-slider"></span></label>
+              <span style="font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; background: rgba(59, 130, 246, 0.12); color: var(--rtl-accent); border: 1px solid rgba(59, 130, 246, 0.28);">Auto</span>
             </div>
           </div>
         </div>
@@ -10998,14 +10998,41 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+  function positionPopupNextToSidebar() {
+    if (!popup) return;
+    const gap = 12;
+    const popW = popup.offsetWidth || 338;
+    const maxOffset = Math.max(12, window.innerWidth - popW - 12);
+    const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]') || document.querySelector('[data-testid="sidebar-split"] > div:first-child');
+    if (sb) {
+      const r = sb.getBoundingClientRect();
+      if (r.width >= 40) {
+        if (r.left < window.innerWidth / 2) {
+          const leftPos = Math.min(Math.round(r.right + gap), maxOffset);
+          popup.style.setProperty('left', leftPos + 'px', 'important');
+          popup.style.setProperty('right', 'auto', 'important');
+        } else {
+          const rightPos = Math.min(Math.round((window.innerWidth - r.left) + gap), maxOffset);
+          popup.style.setProperty('right', rightPos + 'px', 'important');
+          popup.style.setProperty('left', 'auto', 'important');
+        }
+        return;
+      }
+    }
+    popup.style.setProperty('left', '16px', 'important');
+    popup.style.setProperty('right', 'auto', 'important');
+  }
+
+  window.addEventListener('resize', () => {
+    if (isPopupOpen) positionPopupNextToSidebar();
+  });
+
   function togglePopup(open) {
-
-
-
     isPopupOpen = open !== undefined ? open : !isPopupOpen;
 
 
 
+    if (isPopupOpen) positionPopupNextToSidebar();
     popup.classList.toggle('rtl-panel-open', isPopupOpen);
 
 
