@@ -2134,10 +2134,6 @@ function generateScriptParts(c) {
         padding-top: 0 !important;
         box-sizing: border-box !important;
       }
-      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:first-child {
-        padding-top: 46px !important;
-        box-sizing: border-box !important;
-      }
       html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] div[class*="@container/titlebar"] {
         padding-left: 44px !important;
         padding-right: var(--ag-title-pr, 124px) !important;
@@ -3019,13 +3015,14 @@ function generateScriptParts(c) {
       }
 
       /* Harmonized mirrored Sidebar in RTL mode (aligned cleanly below the dedicated 40px titlebar band) */
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"],
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] {
         direction: rtl !important;
         text-align: right !important;
-        margin: 6px 10px 10px 8px !important;
+        margin: 46px 10px 10px 8px !important;
         width: calc(100% - 18px) !important;
         max-width: calc(100% - 18px) !important;
-        height: calc(100% - 16px) !important;
+        height: calc(100% - 56px) !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         border-right: none !important;
