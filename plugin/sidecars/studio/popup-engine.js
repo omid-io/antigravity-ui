@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui32-polish";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui33-polish";
 
 
 
@@ -10696,7 +10696,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             </div>
           </div>
 
-          <div class="rtl-card" style="padding: 8px 10px;">
+          <div class="rtl-card" style="display: none;">
             <div class="rtl-section-header">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
               <span>User Bubble Theme</span>
