@@ -1406,18 +1406,55 @@ import { spawn, spawnSync } from 'node:child_process';
 
 import http from 'node:http';
 
-import { generatePopupBundle } from './popup-engine.js';
+import { generatePopupBundle as _staticGeneratePopupBundle } from './popup-engine.js';
 
 import { installBootloaderToAsar, inspectBootloaderState, resolveDefaultAsarPath } from './asar-healer.mjs';
 import {
-  normalizeGlobalTheme,
-  normalizeThemeSections,
-  getGlobalThemesCss,
-  getGlobalThemeRuntimeJs,
-  getGlobalThemePresetVars,
-  getThemeBubbleStyle,
+  normalizeGlobalTheme as _staticNormalizeGlobalTheme,
+  normalizeThemeSections as _staticNormalizeThemeSections,
+  getGlobalThemesCss as _staticGetGlobalThemesCss,
+  getGlobalThemeRuntimeJs as _staticGetGlobalThemeRuntimeJs,
+  getGlobalThemePresetVars as _staticGetGlobalThemePresetVars,
+  getThemeBubbleStyle as _staticGetThemeBubbleStyle,
   DEFAULT_THEME_SECTIONS,
 } from './global-themes.mjs';
+
+let generatePopupBundle = _staticGeneratePopupBundle;
+let normalizeGlobalTheme = _staticNormalizeGlobalTheme;
+let normalizeThemeSections = _staticNormalizeThemeSections;
+let getGlobalThemesCss = _staticGetGlobalThemesCss;
+let getGlobalThemeRuntimeJs = _staticGetGlobalThemeRuntimeJs;
+let getGlobalThemePresetVars = _staticGetGlobalThemePresetVars;
+let getThemeBubbleStyle = _staticGetThemeBubbleStyle;
+
+async function hotReloadModules() {
+  const bust = `?t=${Date.now()}`;
+  const reloaded = [];
+  try {
+    const gt = await import(`./global-themes.mjs${bust}`);
+    if (gt.getGlobalThemesCss) {
+      normalizeGlobalTheme = gt.normalizeGlobalTheme;
+      normalizeThemeSections = gt.normalizeThemeSections;
+      getGlobalThemesCss = gt.getGlobalThemesCss;
+      getGlobalThemeRuntimeJs = gt.getGlobalThemeRuntimeJs;
+      getGlobalThemePresetVars = gt.getGlobalThemePresetVars;
+      getThemeBubbleStyle = gt.getThemeBubbleStyle;
+      reloaded.push('global-themes.mjs');
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] hot-reload global-themes.mjs failed:', e?.message || e);
+  }
+  try {
+    const pe = await import(`./popup-engine.js${bust}`);
+    if (pe.generatePopupBundle) {
+      generatePopupBundle = pe.generatePopupBundle;
+      reloaded.push('popup-engine.js');
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] hot-reload popup-engine.js failed:', e?.message || e);
+  }
+  return reloaded;
+}
 
 let SidecarApp;
 let Response;
@@ -6474,6 +6511,9 @@ function startLocalUpdateServer(port = 58888) {
 
 
 
+          // Hot-reload global-themes.mjs and popup-engine.js from disk (no app restart needed)
+          const reloadedModules = await hotReloadModules();
+
           // Force re-inject new engine to live Electron windows immediately
 
           notifyBootloaderApply();
@@ -6488,7 +6528,7 @@ function startLocalUpdateServer(port = 58888) {
 
           res.writeHead(200, { 'Content-Type': 'application/json' });
 
-          res.end(JSON.stringify({ success: true, version: freshDiskVer, reloaded: true }));
+          res.end(JSON.stringify({ success: true, version: freshDiskVer, reloaded: true, modules: reloadedModules }));
 
 
 
