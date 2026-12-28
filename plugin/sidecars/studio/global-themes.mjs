@@ -1032,6 +1032,29 @@ function getSharedGuardsCss() {
       body[data-has-browser-hole="true"] [data-ag-chat-header="1"] {
         background-color: var(--shell-canvas, var(--background)) !important;
       }
+      /* Live Mirrored RTL fixes (hot-reloadable without Restart AGY):
+         1) Separate Settings search magnifying glass (right) and trailing icon/clear button (left) */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [data-testid="settings-search-input"] {
+        padding-right: 32px !important;
+        padding-left: 32px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg:first-of-type {
+        left: auto !important;
+        right: 10px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg:last-of-type:not(:first-of-type),
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > button {
+        right: auto !important;
+        left: 10px !important;
+      }
+      /* 2) Preserve soft floating sidebar border & unclipped drop-shadow in mirrored RTL mode */
+      html[data-ag-layout="rtl"][data-ag-global-theme] [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"] {
+        border-right: revert !important;
+        border-left: revert !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has([role="navigation"][aria-label="Sidebar"]) {
+        overflow: visible !important;
+      }
   `;
 }
 

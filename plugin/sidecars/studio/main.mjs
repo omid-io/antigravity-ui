@@ -2995,11 +2995,16 @@ function generateScriptParts(c) {
         direction: rtl !important;
         text-align: right !important;
         padding-right: 32px !important;
-        padding-left: 10px !important;
+        padding-left: 32px !important;
       }
-      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg {
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg:first-of-type {
         left: auto !important;
         right: 10px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg:last-of-type:not(:first-of-type),
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > button {
+        right: auto !important;
+        left: 10px !important;
       }
       /* Keep switches, range sliders, kbd shortcuts, hex colors, code & numeric controls strictly LTR */
       html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [role="switch"],
