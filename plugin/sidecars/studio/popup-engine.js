@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui18-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui19-g2";
 
 
 
@@ -6514,6 +6514,52 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         color: #ffffff;
       }
       .p-confirm-btn.primary:hover { filter: brightness(1.06); color: #ffffff; }
+      /* Font Actions Row (Group 2) */
+      .p-font-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .p-font-btn {
+        flex: 1;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 9px;
+        border: 1px solid var(--rtl-border);
+        background: var(--rtl-card-bg);
+        color: var(--rtl-text);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: all 0.15s ease;
+      }
+      .p-font-btn:hover:not(:disabled) {
+        border-color: var(--rtl-accent);
+        color: var(--rtl-accent);
+      }
+      .p-font-btn.danger:hover:not(:disabled) {
+        border-color: #ef4444;
+        color: #ef4444;
+      }
+      .p-font-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .p-font-status {
+        font-size: 10.5px;
+        color: var(--rtl-text-muted);
+        min-height: 14px;
+        line-height: 1.3;
+        display: none;
+      }
+      .p-font-status.show { display: block; }
+      .p-font-status.err { color: #ef4444; }
+      .p-font-status.ok { color: #10b981; }
       /* Unified Themes 2x3 Minimal Preview Cards (Light & Dark adaptive) */
       .p-theme-grid {
         display: grid;
@@ -10252,6 +10298,22 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
             </div>
 
+            <!-- Panel UI Font Dropdown (Group 2) -->
+            <div class="rtl-select-wrap">
+              <span class="rtl-select-label">Panel Font</span>
+              <select class="rtl-select" id="p-panelFont">
+                <option value="">Default Panel Font</option>
+              </select>
+            </div>
+
+            <!-- Custom Font Upload / Remove (Group 2) -->
+            <div class="p-font-actions">
+              <input type="file" id="p-font-file-input" accept=".ttf,.otf,.woff,.woff2" style="display:none;" />
+              <button type="button" id="p-btn-add-font" class="p-font-btn">+ Upload Font</button>
+              <button type="button" id="p-btn-remove-font" class="p-font-btn danger" disabled>Remove</button>
+            </div>
+            <div id="p-font-status" class="p-font-status"></div>
+
 
 
 
@@ -11293,6 +11355,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
     if ($('p-codeFont')) $('p-codeFont').value = cfg.codeFont || 'JetBrains Mono';
 
+    if ($('p-panelFont')) $('p-panelFont').value = cfg.panelFont || '';
+
 
 
     if ($('p-lh')) $('p-lh').value = cfg.lh || '1.6';
@@ -11665,6 +11729,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
       codeFont: $('p-codeFont') ? $('p-codeFont').value.trim() : (currentConfig.codeFont || 'JetBrains Mono'),
 
+      panelFont: $('p-panelFont') ? $('p-panelFont').value.trim() : (currentConfig.panelFont || ''),
+
 
 
       lh: $('p-lh') ? $('p-lh').value : (currentConfig.lh || '1.6'),
@@ -11902,11 +11968,223 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     });
   }
 
+  // Group 2: Shared Sidecar Fetch Helper (B3) + Curated/Custom Font Manager
+  async function fetchSidecar(path, opts = {}) {
+    const timeoutMs = opts.timeoutMs || 4500;
+    const fetchOpts = { ...opts };
+    delete fetchOpts.timeoutMs;
+    if (!fetchOpts.signal && typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+      fetchOpts.signal = AbortSignal.timeout(timeoutMs);
+    }
+    let lastErr = null;
+    for (const port of [58888, 58889]) {
+      try {
+        const res = await fetch('http://127.0.0.1:' + port + path, fetchOpts);
+        if (res.ok || res.status === 400 || res.status === 404) return res;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Sidecar unreachable');
+  }
+
+  const FONT_IDS = ['p-faFont', 'p-enFont', 'p-codeFont', 'p-panelFont'];
+  let cachedFontsData = { bundled: [], custom: [], fontiranText: [], famousFa: [], famousEn: [], famousCode: [] };
+
+  const setFontStatus = (msg, type) => {
+    const el = $('p-font-status');
+    if (!el) return;
+    if (!msg) { el.textContent = ''; el.className = 'p-font-status'; return; }
+    el.textContent = msg;
+    el.className = 'p-font-status show' + (type ? ' ' + type : '');
+  };
+
+  const findSelectedCustomFont = () => {
+    const customNames = new Set((cachedFontsData.custom || []).map((f) => f.name));
+    for (const sid of FONT_IDS) {
+      const sel = $(sid);
+      if (sel && sel.value && customNames.has(sel.value)) return sel.value;
+    }
+    return null;
+  };
+
+  const updateRemoveFontBtn = () => {
+    const rmBtn = $('p-btn-remove-font');
+    if (rmBtn) rmBtn.disabled = !findSelectedCustomFont();
+  };
+
+  const applyPanelFontLive = async () => {
+    const sel = $('p-panelFont');
+    const name = sel ? sel.value : ((currentConfig && currentConfig.panelFont) || '');
+    let st = document.getElementById('antigravity-panel-font-style');
+    if (!name) { if (st) st.remove(); return; }
+    let face = '';
+    let family = JSON.stringify(name);
+    try {
+      const r = await fetchSidecar('/api/fonts/data?name=' + encodeURIComponent(name), { timeoutMs: 2500 });
+      if (r.ok) {
+        const fd = await r.json();
+        if (fd && fd.ok && fd.b64) {
+          face = "@font-face { font-family: 'AGYPanelFont'; src: url('data:" + fd.mime + ";base64," + fd.b64 + "') format('" + fd.format + "'); font-weight: 100 900; font-style: normal; font-display: swap; }";
+          family = "'AGYPanelFont'";
+        }
+      }
+    } catch (_) {}
+    if (!st) { st = document.createElement('style'); st.id = 'antigravity-panel-font-style'; document.head.appendChild(st); }
+    st.textContent = face + " .rtl-widget-panel, #antigravity-ui-popup { font-family: " + family + ", 'AppPersianFont', 'Vazirmatn', sans-serif !important; }";
+  };
+
+  const fillFontDropdowns = () => {
+    const wantMap = {
+      'p-faFont': (currentConfig && currentConfig.faFont) || $('p-faFont')?.value || 'Vazirmatn',
+      'p-enFont': (currentConfig && currentConfig.enFont !== undefined) ? currentConfig.enFont : ($('p-enFont')?.value || ''),
+      'p-codeFont': (currentConfig && currentConfig.codeFont !== undefined) ? currentConfig.codeFont : ($('p-codeFont')?.value || 'JetBrains Mono'),
+      'p-panelFont': (currentConfig && currentConfig.panelFont !== undefined) ? currentConfig.panelFont : ($('p-panelFont')?.value || ''),
+    };
+    FONT_IDS.forEach((sid) => {
+      const sel = $(sid);
+      if (!sel) return;
+      sel.querySelectorAll('optgroup[data-agy-fonts], option[data-agy-temp-opt]').forEach((g) => g.remove());
+      const existingVals = new Set(Array.from(sel.options).map((o) => o.value));
+      const addGroup = (label, items, isStar) => {
+        const list = (items || []).filter((it) => {
+          const val = typeof it === 'string' ? it : it.value;
+          return val && !existingVals.has(val);
+        });
+        if (!list.length) return;
+        const g = document.createElement('optgroup');
+        g.label = label;
+        g.setAttribute('data-agy-fonts', '1');
+        list.forEach((it) => {
+          const val = typeof it === 'string' ? it : it.value;
+          const lbl = typeof it === 'string' ? (isStar ? it + ' ★' : it) : (it.en || it.value);
+          existingVals.add(val);
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = lbl;
+          g.appendChild(opt);
+        });
+        sel.appendChild(g);
+      };
+      addGroup('Custom Fonts ★', (cachedFontsData.custom || []).map((f) => f.name), true);
+      if (sid === 'p-faFont' || sid === 'p-panelFont') {
+        addGroup('Fontiran Text (Installed)', cachedFontsData.fontiranText);
+        addGroup('Famous Persian (Installed)', cachedFontsData.famousFa);
+      }
+      if (sid === 'p-enFont' || sid === 'p-panelFont') {
+        addGroup('Famous English (Installed)', cachedFontsData.famousEn);
+      }
+      if (sid === 'p-codeFont') {
+        addGroup('Code Fonts (Installed)', cachedFontsData.famousCode);
+      }
+      const want = wantMap[sid];
+      if (want && !existingVals.has(want)) {
+        const opt = document.createElement('option');
+        opt.value = want;
+        opt.textContent = want;
+        opt.setAttribute('data-agy-temp-opt', '1');
+        sel.appendChild(opt);
+      }
+      if (want !== undefined) sel.value = want;
+    });
+    updateRemoveFontBtn();
+  };
+
+  const loadFontsCatalog = async () => {
+    try {
+      const r = await fetchSidecar('/api/fonts', { timeoutMs: 4500 });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d && d.ok) {
+        cachedFontsData = d;
+        fillFontDropdowns();
+        applyPanelFontLive();
+      }
+    } catch (_) {}
+  };
+
+  const addFontBtn = $('p-btn-add-font');
+  const fontFileInput = $('p-font-file-input');
+  const removeFontBtn = $('p-btn-remove-font');
+  if (addFontBtn && fontFileInput) {
+    addFontBtn.addEventListener('click', () => fontFileInput.click());
+    fontFileInput.addEventListener('change', async () => {
+      const file = fontFileInput.files && fontFileInput.files[0];
+      fontFileInput.value = '';
+      if (!file) return;
+      const m = /\.([a-z0-9]+)$/i.exec(file.name);
+      const ext = m ? m[1].toLowerCase() : '';
+      if (!['ttf', 'otf', 'woff', 'woff2'].includes(ext)) {
+        setFontStatus('Unsupported format. Use ttf, otf, woff or woff2.', 'err');
+        return;
+      }
+      setFontStatus('Uploading ' + file.name + '...');
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        const dataB64 = btoa(bin);
+        const r = await fetchSidecar('/api/fonts/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ext, fileName: file.name, dataB64 }),
+          timeoutMs: 12000,
+        });
+        const d = await r.json();
+        if (!d || !d.ok) throw new Error((d && d.error) || 'Upload failed.');
+        setFontStatus('Added: ' + d.name, 'ok');
+        await loadFontsCatalog();
+        setTimeout(() => setFontStatus(''), 3000);
+      } catch (err) {
+        setFontStatus(err.message || 'Upload failed.', 'err');
+      }
+    });
+  }
+  if (removeFontBtn) {
+    removeFontBtn.addEventListener('click', async () => {
+      const name = findSelectedCustomFont();
+      if (!name) return;
+      try {
+        const r = await fetchSidecar('/api/fonts/remove', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+          timeoutMs: 4500,
+        });
+        const d = await r.json();
+        if (!d || !d.ok) throw new Error((d && d.error) || 'Remove failed.');
+        FONT_IDS.forEach((sid) => {
+          const sel = $(sid);
+          if (sel && sel.value === name) sel.value = sid === 'p-faFont' ? 'Vazirmatn' : (sid === 'p-codeFont' ? 'JetBrains Mono' : '');
+        });
+        setFontStatus('Removed: ' + name, 'ok');
+        await loadFontsCatalog();
+        syncConfigFromUI(10);
+        setTimeout(() => setFontStatus(''), 3000);
+      } catch (err) {
+        setFontStatus(err.message || 'Remove failed.', 'err');
+      }
+    });
+  }
+
+  FONT_IDS.forEach((sid) => {
+    const sel = $(sid);
+    if (sel) sel.addEventListener('change', () => {
+      updateRemoveFontBtn();
+      if (sid === 'p-panelFont') applyPanelFontLive();
+      syncConfigFromUI(10);
+    });
+  });
+  loadFontsCatalog();
+
   // Live Listeners with null safety
 
 
 
-  ['p-isRTL', 'p-forceRTL', 'p-userMsgEnabled', 'p-inputBoxEnabled', 'p-compactDensity', 'p-narrowSidebar', 'p-faFont', 'p-enFont', 'p-codeFont'].forEach(id => {
+  ['p-isRTL', 'p-forceRTL', 'p-userMsgEnabled', 'p-inputBoxEnabled', 'p-compactDensity', 'p-narrowSidebar'].forEach(id => {
 
 
 

@@ -1409,6 +1409,7 @@ import http from 'node:http';
 import { generatePopupBundle as _staticGeneratePopupBundle } from './popup-engine.js';
 
 import { installBootloaderToAsar, inspectBootloaderState, resolveDefaultAsarPath } from './asar-healer.mjs';
+import { createCustomFontStore, getCuratedInstalledFonts } from './fonts-manager.mjs';
 import {
   normalizeGlobalTheme as _staticNormalizeGlobalTheme,
   normalizeThemeSections as _staticNormalizeThemeSections,
@@ -1531,6 +1532,7 @@ if (isDirectRun) {
 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const customFontStore = createCustomFontStore(HERE);
 
 const CONFIG_PATH = join(homedir(), '.antigravity-ui.json');
 
@@ -1874,10 +1876,23 @@ function generateScriptParts(c) {
   // 1. Virtual Persian Font: Strictly scoped to Arabic/Persian Unicode Range
 
   const targetFaName = faFont || 'Vazirmatn';
+  const customFa = customFontStore.get(targetFaName);
+  const faIsSystem = !bundledFonts[targetFaName] && !customFa && Boolean(faFont);
+  const targetFaB64 = customFa ? customFa.b64 : (bundledFonts[targetFaName] || (!faIsSystem ? (bundledFonts['Vazirmatn'] || fontBase64) : ''));
+  const targetFaMime = customFa ? customFa.mime : 'font/woff2';
+  const targetFaFmt = customFa ? customFa.format : 'woff2';
 
-  const targetFaB64 = bundledFonts[targetFaName] || bundledFonts['Vazirmatn'] || fontBase64;
-
-  if (targetFaB64) {
+  if (faIsSystem) {
+    const safeFa = targetFaName.replace(/'/g, '');
+    extraFontRules += `
+      @font-face {
+        font-family: 'AppPersianFont';
+        src: local('${safeFa}'), local('${safeFa} Regular'), local('${safeFa}-Regular'), local('${safeFa} Medium'), local('${safeFa}-Medium');
+        font-display: swap;
+        unicode-range: ${ARABIC_UNICODE_RANGE};
+      }
+    `;
+  } else if (targetFaB64) {
 
     extraFontRules += `
 
@@ -1885,7 +1900,7 @@ function generateScriptParts(c) {
 
         font-family: 'AppPersianFont';
 
-        src: url('data:font/woff2;base64,${targetFaB64}') format('woff2');
+        src: url('data:${targetFaMime};base64,${targetFaB64}') format('${targetFaFmt}');
 
         font-weight: 100 900;
 
@@ -1903,7 +1918,8 @@ function generateScriptParts(c) {
 
   // 2. Virtual English Font: Dedicated to Latin characters
 
-  if (enFont && bundledFonts[enFont]) {
+  const customEn = enFont ? customFontStore.get(enFont) : null;
+  if (enFont && (customEn || bundledFonts[enFont])) {
 
     extraFontRules += `
 
@@ -1911,7 +1927,7 @@ function generateScriptParts(c) {
 
         font-family: 'AppEnglishFont';
 
-        src: url('data:font/woff2;base64,${bundledFonts[enFont]}') format('woff2');
+        src: url('data:${customEn ? customEn.mime : 'font/woff2'};base64,${customEn ? customEn.b64 : bundledFonts[enFont]}') format('${customEn ? customEn.format : 'woff2'}');
 
         font-weight: 100 900;
 
@@ -1929,7 +1945,8 @@ function generateScriptParts(c) {
 
   // 3. Virtual Code Monospace Font
 
-  if (codeFont && bundledFonts[codeFont]) {
+  const customCode = codeFont ? customFontStore.get(codeFont) : null;
+  if (codeFont && (customCode || bundledFonts[codeFont])) {
 
     extraFontRules += `
 
@@ -1937,7 +1954,7 @@ function generateScriptParts(c) {
 
         font-family: 'AppCodeFont';
 
-        src: url('data:font/woff2;base64,${bundledFonts[codeFont]}') format('woff2');
+        src: url('data:${customCode ? customCode.mime : 'font/woff2'};base64,${customCode ? customCode.b64 : bundledFonts[codeFont]}') format('${customCode ? customCode.format : 'woff2'}');
 
         font-weight: 100 900;
 
@@ -1951,25 +1968,25 @@ function generateScriptParts(c) {
 
 
 
-  const appFontStack = enFont && bundledFonts[enFont] 
+  const appFontStack = enFont && (bundledFonts[enFont] || customEn)
 
     ? "'AppPersianFont', 'AppEnglishFont', ui-sans-serif, system-ui, sans-serif"
 
     : (enFont 
 
-        ? `'AppPersianFont', '${enFont}', ui-sans-serif, system-ui, sans-serif` 
+        ? `'AppPersianFont', '${enFont.replace(/'/g, '')}', ui-sans-serif, system-ui, sans-serif` 
 
         : "'AppPersianFont', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif");
 
 
 
-  const appCodeStack = codeFont && bundledFonts[codeFont]
+  const appCodeStack = codeFont && (bundledFonts[codeFont] || customCode)
 
     ? "'AppCodeFont', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
 
     : (codeFont
 
-        ? `'${codeFont}', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
+        ? `'${codeFont.replace(/'/g, '')}', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 
         : "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace");
 
@@ -6423,6 +6440,77 @@ function startLocalUpdateServer(port = 58888) {
 
       }
 
+      if (url.pathname === '/api/fonts' && req.method === 'GET') {
+        const force = url.searchParams.get('refresh') === '1';
+        const curated = getCuratedInstalledFonts(force);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          ok: true,
+          bundled: Object.keys(bundledFonts),
+          custom: customFontStore.list(),
+          fontiranText: curated.fontiranText,
+          famousFa: curated.famousFa,
+          famousEn: curated.famousEn,
+          famousCode: curated.famousCode,
+        }));
+        return;
+      }
+
+      if (url.pathname === '/api/fonts/data' && req.method === 'GET') {
+        const name = url.searchParams.get('name') || '';
+        const cf = customFontStore.get(name);
+        let entry = null;
+        if (cf) entry = { b64: cf.b64, format: cf.format, mime: cf.mime };
+        else if (bundledFonts[name]) entry = { b64: bundledFonts[name], format: 'woff2', mime: 'font/woff2' };
+        if (!entry) {
+          res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: 'Font not found.' }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, name, ...entry }));
+        return;
+      }
+
+      if (url.pathname === '/api/fonts/add' && req.method === 'POST') {
+        let body = '';
+        let aborted = false;
+        req.on('data', (chunk) => {
+          body += chunk;
+          if (body.length > 30 * 1024 * 1024) { aborted = true; req.destroy(); }
+        });
+        req.on('end', () => {
+          if (aborted) return;
+          try {
+            const data = JSON.parse(body || '{}');
+            const result = customFontStore.add(data, bundledFonts);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(result));
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          }
+        });
+        return;
+      }
+
+      if (url.pathname === '/api/fonts/remove' && req.method === 'POST') {
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          try {
+            const data = JSON.parse(body || '{}');
+            const result = customFontStore.remove(data.name);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(result));
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          }
+        });
+        return;
+      }
+
       if (url.pathname === '/api/check-update') {
 
         const freshDiskVer = getStudioVersion();
@@ -6679,6 +6767,8 @@ function loadConfig() {
       enFont: '',
 
       codeFont: '',
+
+      panelFont: '',
 
       fixAtSign: true,
 
