@@ -87,8 +87,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV6() {
-    const TURN_NAV_VER = 'v6';
+  (function initAgyChatToolsV7() {
+    const TURN_NAV_VER = 'v7';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -435,31 +435,15 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
 
     const positionTurnNav = (pill) => {
       if (!pill) return;
-      const dots = findNativeDots();
-      const maxLeft = Math.max(8, window.innerWidth - 46);
       const maxTop = Math.max(96, window.innerHeight - 110);
-      if (dots && dots.visible) {
-        const centerY = Math.round(dots.rect.top + dots.rect.height / 2);
-        const clampedY = Math.max(96, Math.min(maxTop, centerY));
-        const clampedX = Math.max(8, Math.min(maxLeft, Math.round(dots.rect.right + 14)));
-        pill.style.left = clampedX + 'px';
-        pill.style.top = clampedY + 'px';
-        pill.style.right = 'auto';
-        return;
-      }
-      // Fallback: never sit on top of the native dot lane in wide mode; hug edge in narrow mode
-      const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-      const sbRect = sb ? sb.getBoundingClientRect() : null;
       const chatEl = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main');
       const cRect = chatEl ? chatEl.getBoundingClientRect() : null;
-      const wideOffset = window.innerWidth >= 900 ? 44 : 12;
-      let rawLeft = wideOffset;
-      if (sbRect && sbRect.width > 40 && sbRect.right < window.innerWidth * 0.6) rawLeft = Math.round(sbRect.right + wideOffset);
-      else if (cRect && cRect.left > 0 && cRect.left < window.innerWidth * 0.6) rawLeft = Math.round(cRect.left + wideOffset);
-      const centerY = Math.round(window.innerHeight * 0.56);
-      pill.style.left = Math.max(8, Math.min(maxLeft, rawLeft)) + 'px';
+      const centerY = cRect && cRect.height > 120
+        ? Math.round(cRect.top + cRect.height / 2)
+        : Math.round(window.innerHeight * 0.5);
+      pill.style.left = 'auto';
+      pill.style.right = '18px';
       pill.style.top = Math.max(96, Math.min(maxTop, centerY)) + 'px';
-      pill.style.right = 'auto';
     };
 
     const navigateTurn = (dir) => {
