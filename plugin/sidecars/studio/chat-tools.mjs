@@ -87,8 +87,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV3() {
-    const TURN_NAV_VER = 'v3';
+  (function initAgyChatToolsV4() {
+    const TURN_NAV_VER = 'v4';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -253,7 +253,13 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         const container = candidates[i];
         if (container.closest('#antigravity-ui-popup, #agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
 
-        const rawKids = Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
+        const interactiveKids = Array.from(container.children).filter((el) => {
+          const tag = el.tagName;
+          return tag === 'BUTTON' || tag === 'A' || el.getAttribute('role') === 'button' || (tag === 'LI' && el.querySelector('button'));
+        });
+        const rawKids = interactiveKids.length >= 2
+          ? interactiveKids
+          : Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
         if (rawKids.length < 2 || rawKids.length > 250) continue;
 
         const buttons = rawKids.map((el) => {
@@ -261,23 +267,20 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
           return el;
         });
 
-        // Exclude containers holding real text rows or large controls
+        // Native dots are compact markers, not text rows or large icon toolbars
         const looksLikeDots = buttons.every((b) => {
           const txt = (b.textContent || '').trim();
-          if (txt.length > 0) return false;
-          // Exclude buttons containing large SVGs (action toolbars like copy/undo/edit/like)
+          if (txt.length > 2) return false;
           const svg = b.querySelector('svg');
           if (svg) {
             const sr = svg.getBoundingClientRect();
-            if (sr.width >= 10 || sr.height >= 10) return false;
+            if (sr.width >= 14 || sr.height >= 14) return false;
           }
           const r = b.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) {
-            // CSS-hidden dot in narrow/vertical mode: require semantic dot tag or small class
-            const tag = b.tagName;
-            return tag === 'BUTTON' || b.getAttribute('role') === 'button' || tag === 'A';
+            return b.tagName === 'BUTTON' || b.getAttribute('role') === 'button' || b.tagName === 'A';
           }
-          return r.width > 0 && r.width <= 30 && r.height > 0 && r.height <= 36;
+          return r.width <= 32 && r.height <= 42;
         });
         if (!looksLikeDots) continue;
 
@@ -290,17 +293,15 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         if (!isHidden && buttons.length >= 2) {
           const r0 = buttons[0].getBoundingClientRect();
           const r1 = buttons[1].getBoundingClientRect();
-          if (r1.top > r0.top + 1 && Math.abs(r1.left - r0.left) <= 12) isVertical = true;
+          if (r1.top > r0.top + 1 && Math.abs(r1.left - r0.left) <= 16) isVertical = true;
           else if (Math.abs(r1.top - r0.top) <= 6) isVertical = false;
         }
         if (!isVertical) continue;
 
-        // Visible strip MUST be narrow and close to the left edge of the chat column (beside sidebar)
+        // Visible strip should be narrow and on the left side of the chat area (beside sidebar)
         if (!isHidden) {
-          if (rect.width > 48) continue;
-          if (rect.height < Math.max(24, buttons.length * 6)) continue;
-          const distFromLeft = Math.abs(rect.left - expectedLeft);
-          const nearLeftEdge = distFromLeft <= 120 || rect.left < window.innerWidth * 0.4;
+          if (rect.width > 64) continue;
+          const nearLeftEdge = Math.abs(rect.left - expectedLeft) <= 140 || rect.left < window.innerWidth * 0.45;
           if (!nearLeftEdge) continue;
         }
 
