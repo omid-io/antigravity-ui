@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g6";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui23-g6";
 
 
 
@@ -5489,6 +5489,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Sidebar': 'سایدبار',
     'DIRECTION & RTL': 'جهت و راست‌به‌چپ',
     'DIRECTION & LAYOUT': 'جهت و چیدمان',
+    'Direction & Layout': 'جهت و چیدمان',
     'Direction & RTL': 'جهت و راست‌به‌چپ',
     'Smart RTL': 'راست‌به‌چپ هوشمند',
     'Force RTL': 'راست‌به‌چپ اجباری',
@@ -5499,6 +5500,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Fonts': 'فونت‌ها',
     'TYPOGRAPHY': 'تایپوگرافی',
     'TYPOGRAPHY SCALES': 'تایپوگرافی و فونت',
+    'Typography Scales': 'تایپوگرافی و فونت',
     'Typography': 'تایپوگرافی',
     'Persian Font': 'فونت فارسی',
     'English Font': 'فونت انگلیسی',
@@ -5529,15 +5531,28 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Light': 'روشن',
     'Dark Mode': 'حالت تاریک',
     'Light Mode': 'حالت روشن',
+    'Dark Theme': 'تم تاریک',
+    'Light Theme': 'تم روشن',
+    'Background Color': 'رنگ پس‌زمینه',
+    'Harmonize Chat Input Border': 'هماهنگی کادر پیام',
+    'Sync input box border and glow with user bubble style': 'هماهنگ‌سازی رنگ کادر و درخشش ورودی با حباب کاربر',
     'Chat Typography': 'تایپوگرافی چت',
     'Font Size (px)': 'اندازه فونت (px)',
     'Line Height': 'ارتفاع خط',
     'Chat Tools': 'ابزارهای چت',
+    'Chat Tools & Sound': 'ابزارهای چت و صدا',
     'Response End Sound': 'صدای پایان پاسخ',
+    'Play notification chime when AI finishes': 'پخش صدای اعلان هنگام پایان پاسخ هوش مصنوعی',
     'Turn Navigator': 'ناوبری پیام‌ها',
+    'Turn Navigator (↑/↓)': 'ناوبری پیام‌ها (↑/↓)',
+    'Easy prev/next buttons beside timeline dots': 'دکمه‌های قبلی/بعدی کنار دایره‌های تایم‌لاین',
     'Test': 'تست',
     'SIDEBAR FONT': 'فونت سایدبار',
     'SIDEBAR LAYOUT': 'چیدمان سایدبار',
+    'Sidebar Ergonomics': 'چیدمان سایدبار',
+    'Compact Sidebar Density': 'چیدمان فشرده سایدبار',
+    'Narrow Sidebar (< 240px)': 'سایدبار باریک (< 240px)',
+    'Sidebar Max Width': 'حداکثر عرض سایدبار',
     'Sidebar Width': 'عرض سایدبار',
     'Compact Density': 'چیدمان فشرده',
     'Narrow Sidebar': 'سایدبار باریک',
