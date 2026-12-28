@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui41-compact-ws";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui42-fit-575";
 
 
 
@@ -6361,7 +6361,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        height: 595px !important;
+        height: 575px !important;
 
 
 
@@ -6814,13 +6814,13 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       .p-theme-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        gap: 7px;
       }
       .p-gt-card {
         position: relative;
-        height: 54px;
-        border-radius: 13px;
-        padding: 9px 11px;
+        height: 46px;
+        border-radius: 12px;
+        padding: 7px 10px;
         cursor: pointer;
         overflow: hidden;
         display: flex;
@@ -11144,16 +11144,16 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 </div>
                 <input type="number" id="p-sidebarFontSize" min="11" max="17" step="1" value="13" style="display:none;">
               </div>
-              <div class="p-tr-grid2" style="margin-top: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--rtl-border-subtle);">
-                <div class="p-tr-tile" style="padding: 4px 8px;">
-                  <span class="p-tr-lbl">Compact Density</span>
+              <div class="p-tr-grid2" style="margin-top: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--rtl-border-subtle); gap: 5px;">
+                <div class="p-tr-tile" style="padding: 4px 6px; gap: 4px;">
+                  <span class="p-tr-lbl" style="font-size: 10.5px;">Compact Density</span>
                   <label class="rtl-switch">
                     <input type="checkbox" id="p-compactDensity">
                     <span class="rtl-slider"></span>
                   </label>
                 </div>
-                <div class="p-tr-tile" style="padding: 4px 8px;">
-                  <span class="p-tr-lbl">Narrow Sidebar</span>
+                <div class="p-tr-tile" style="padding: 4px 6px; gap: 4px;">
+                  <span class="p-tr-lbl" style="font-size: 10.5px;">Narrow Sidebar</span>
                   <label class="rtl-switch">
                     <input type="checkbox" id="p-narrowSidebar">
                     <span class="rtl-slider"></span>
