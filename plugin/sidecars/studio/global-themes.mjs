@@ -218,7 +218,9 @@ export function getGlobalThemePresetVars(theme, isDark) {
   return '';
 }
 
-function buildShellBlock(name, darkBg, lightBg, darkSbHeader, lightSbHeader, extraDarkVars = '', extraLightVars = '') {
+function buildShellBlock(name, darkBg, lightBg, darkSbHeader, lightSbHeader, extraDarkVars = '', extraLightVars = '', darkMesh = '', lightMesh = '') {
+  const bodyDarkBg = darkMesh || darkBg;
+  const bodyLightBg = lightMesh || lightBg;
   return `
       html[data-ag-global-theme="${name}"],
       html[data-ag-global-theme="${name}"] body,
@@ -242,10 +244,12 @@ function buildShellBlock(name, darkBg, lightBg, darkSbHeader, lightSbHeader, ext
         --sb-header-bg: ${lightSbHeader} !important;
       }
       html[data-ag-global-theme="${name}"] body:not([data-has-browser-hole="true"]) {
-        background: ${darkBg} !important;
+        background: ${bodyDarkBg} !important;
+        background-attachment: fixed !important;
       }
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body:not([data-has-browser-hole="true"]) {
-        background: ${lightBg} !important;
+        background: ${bodyLightBg} !important;
+        background-attachment: fixed !important;
       }
       html[data-ag-global-theme="${name}"] [data-ag-app-shell="1"],
       html[data-ag-global-theme="${name}"] [data-ag-app-shell="1"] > div,
@@ -364,7 +368,17 @@ const COMPOSER_SELECTORS_LIGHT = (name) => `
  */
 export const THEME_MODULES = {
   glassmorphism: {
-    shell: buildShellBlock('glassmorphism', '#0e1118', '#f3f5f9', '#121826', '#f4f7fc'),
+    shell: buildShellBlock(
+      'glassmorphism',
+      '#0e1118',
+      '#f3f5f9',
+      '#121826',
+      '#f4f7fc',
+      '',
+      '',
+      'radial-gradient(ellipse 62% 52% at 86% 12%, rgba(99, 102, 241, 0.24) 0%, transparent 64%), radial-gradient(ellipse 56% 48% at 14% 88%, rgba(56, 189, 248, 0.18) 0%, transparent 62%), radial-gradient(ellipse 46% 40% at 48% 42%, rgba(139, 92, 246, 0.10) 0%, transparent 65%), #0e1118',
+      'radial-gradient(ellipse 62% 52% at 86% 12%, rgba(129, 140, 248, 0.22) 0%, transparent 64%), radial-gradient(ellipse 56% 48% at 14% 88%, rgba(56, 189, 248, 0.18) 0%, transparent 62%), radial-gradient(ellipse 46% 40% at 50% 44%, rgba(196, 181, 253, 0.14) 0%, transparent 65%), #f3f5f9'
+    ),
     sidebar: `
       ${buildSidebarStickyHeaders('glassmorphism', '#121826', '#f4f7fc')}
       html[data-ag-global-theme="glassmorphism"] [role="navigation"][aria-label="Sidebar"] {
@@ -471,7 +485,9 @@ export const THEME_MODULES = {
       '#1e1e22',
       '#f2f2f7',
       '--primary: #0a84ff !important; --primary-foreground: #ffffff !important;',
-      '--primary: #007aff !important;'
+      '--primary: #007aff !important;',
+      'radial-gradient(ellipse 55% 45% at 82% 8%, rgba(10, 132, 255, 0.11) 0%, transparent 64%), radial-gradient(ellipse 50% 42% at 16% 92%, rgba(148, 163, 184, 0.08) 0%, transparent 60%), #141416',
+      'radial-gradient(ellipse 55% 45% at 82% 8%, rgba(0, 122, 255, 0.09) 0%, transparent 64%), radial-gradient(ellipse 50% 42% at 16% 92%, rgba(203, 213, 225, 0.28) 0%, transparent 62%), #f5f5f7'
     ),
     sidebar: `
       ${buildSidebarStickyHeaders('apple', '#1e1e22', '#f2f2f7')}
@@ -551,7 +567,17 @@ export const THEME_MODULES = {
   },
 
   'liquid-glass': {
-    shell: buildShellBlock('liquid-glass', '#0c1018', '#f1f5f9', '#111827', '#eef4fb'),
+    shell: buildShellBlock(
+      'liquid-glass',
+      '#0c1018',
+      '#f1f5f9',
+      '#111827',
+      '#eef4fb',
+      '',
+      '',
+      'radial-gradient(ellipse 64% 52% at 16% 14%, rgba(56, 189, 248, 0.24) 0%, transparent 62%), radial-gradient(ellipse 58% 50% at 86% 84%, rgba(99, 102, 241, 0.22) 0%, transparent 64%), radial-gradient(ellipse 44% 38% at 62% 28%, rgba(34, 211, 238, 0.14) 0%, transparent 60%), linear-gradient(135deg, rgba(14, 22, 38, 0.96) 0%, rgba(10, 15, 26, 0.98) 100%)',
+      'radial-gradient(ellipse 64% 52% at 16% 14%, rgba(125, 211, 252, 0.30) 0%, transparent 62%), radial-gradient(ellipse 58% 50% at 86% 84%, rgba(165, 180, 252, 0.24) 0%, transparent 64%), radial-gradient(ellipse 44% 38% at 62% 28%, rgba(165, 243, 252, 0.22) 0%, transparent 60%), linear-gradient(135deg, #f4f9ff 0%, #eaf2fc 100%)'
+    ),
     sidebar: `
       ${buildSidebarStickyHeaders('liquid-glass', '#111827', '#eef4fb')}
       html[data-ag-global-theme="liquid-glass"] [role="navigation"][aria-label="Sidebar"] {
@@ -650,7 +676,17 @@ export const THEME_MODULES = {
   },
 
   soft: {
-    shell: buildShellBlock('soft', '#141923', '#f2f5fb', '#171d29', '#eaf1fb'),
+    shell: buildShellBlock(
+      'soft',
+      '#141923',
+      '#f2f5fb',
+      '#171d29',
+      '#eaf1fb',
+      '',
+      '',
+      'radial-gradient(ellipse 60% 48% at 18% 12%, rgba(59, 130, 246, 0.13) 0%, transparent 64%), radial-gradient(ellipse 54% 46% at 84% 88%, rgba(99, 102, 241, 0.12) 0%, transparent 62%), #141923',
+      'radial-gradient(ellipse 60% 48% at 18% 12%, rgba(147, 197, 253, 0.24) 0%, transparent 64%), radial-gradient(ellipse 54% 46% at 84% 88%, rgba(199, 210, 254, 0.24) 0%, transparent 62%), #f2f5fb'
+    ),
     sidebar: `
       ${buildSidebarStickyHeaders('soft', '#171d29', '#eaf1fb')}
       html[data-ag-global-theme="soft"] [role="navigation"][aria-label="Sidebar"] {
@@ -747,7 +783,17 @@ export const THEME_MODULES = {
   },
 
   clay: {
-    shell: buildShellBlock('clay', '#141b29', '#eaf0f8', '#1c2538', '#f0f6ff'),
+    shell: buildShellBlock(
+      'clay',
+      '#141b29',
+      '#eaf0f8',
+      '#1c2538',
+      '#f0f6ff',
+      '',
+      '',
+      'radial-gradient(ellipse 58% 48% at 14% 16%, rgba(59, 130, 246, 0.16) 0%, transparent 64%), radial-gradient(ellipse 52% 44% at 88% 84%, rgba(129, 140, 248, 0.12) 0%, transparent 62%), #141b29',
+      'radial-gradient(ellipse 58% 48% at 14% 16%, rgba(191, 219, 254, 0.36) 0%, transparent 64%), radial-gradient(ellipse 52% 44% at 88% 84%, rgba(224, 231, 255, 0.34) 0%, transparent 62%), #eaf0f8'
+    ),
     sidebar: `
       ${buildSidebarStickyHeaders('clay', '#1c2538', '#f0f6ff')}
       html[data-ag-global-theme="clay"] [role="navigation"][aria-label="Sidebar"] {
