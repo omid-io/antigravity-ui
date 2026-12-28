@@ -5324,12 +5324,12 @@ function getAntigravityExecutablePath() {
 function triggerAppRelaunch() {
   const exePath = getAntigravityExecutablePath();
   const workDir = dirname(exePath);
-  let helper;
   if (process.platform === 'win32') {
     // Portable equivalent of restart-antigravity.ps1 (no hardcoded desktop paths)
-    // Writes a clean multi-line temp .ps1 so comments/newlines never break execution
-    // and intelligently honors Antigravity.exe's own "Run as administrator" compatibility flag.
+    // Launched out-of-tree via WMI Win32_Process.Create so killing Antigravity never kills the helper.
+    // Intelligently honors Antigravity.exe's own "Run as administrator" compatibility flag.
     const lockFile = join(process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'), 'Antigravity', 'lockfile');
+    const logFile = join(tmpdir(), 'antigravity-ui-relaunch.log');
     const escapePsSingle = (s) => String(s).replace(/'/g, "''");
     const psScriptPath = join(tmpdir(), `antigravity-ui-relaunch-${process.pid}.ps1`);
     const psScript = [
@@ -5337,6 +5337,18 @@ function triggerAppRelaunch() {
       `$exePath  = '${escapePsSingle(exePath)}'`,
       `$workDir  = '${escapePsSingle(workDir)}'`,
       `$lockFile = '${escapePsSingle(lockFile)}'`,
+      `$logFile  = '${escapePsSingle(logFile)}'`,
+      '',
+      'function Write-Log {',
+      '  param([string]$Msg)',
+      '  try {',
+      "    $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss.fff')",
+      '    Add-Content -LiteralPath $logFile -Value "[$ts] $Msg" -Encoding UTF8 -ErrorAction SilentlyContinue',
+      '  } catch {}',
+      '}',
+      '',
+      "\"=== Restart AGY started (PID=$PID) ===\" | Set-Content -LiteralPath $logFile -Encoding UTF8 -ErrorAction SilentlyContinue",
+      'Write-Log ("exePath=" + $exePath)',
       '',
       'function Test-IsAdmin {',
       '  $id = [Security.Principal.WindowsIdentity]::GetCurrent()',
@@ -5383,9 +5395,11 @@ function triggerAppRelaunch() {
       '}',
       '',
       '# Step 1: Close main windows gracefully',
-      'foreach ($p in @(Get-TargetProcesses)) {',
+      '$initial = @(Get-TargetProcesses)',
+      'Write-Log ("Initial target processes: " + $initial.Count)',
+      'foreach ($p in $initial) {',
       "  if ($p.ProcessName -eq 'Antigravity' -and $p.MainWindowHandle -ne [IntPtr]::Zero) {",
-      '    try { [void]$p.CloseMainWindow() } catch {}',
+      '    try { [void]$p.CloseMainWindow(); Write-Log ("CloseMainWindow PID=" + $p.Id) } catch { Write-Log ("CloseMainWindow err: " + $_.Exception.Message) }',
       '  }',
       '}',
       '$grace = (Get-Date).AddSeconds(2.5)',
@@ -5394,10 +5408,12 @@ function triggerAppRelaunch() {
       '  Start-Sleep -Milliseconds 200',
       '}',
       '',
-      '# Step 2: Force-kill remaining Antigravity.exe tree and matching language_server.exe',
-      'if (@(Get-TargetProcesses).Count -gt 0) {',
-      '  try { $null = & taskkill.exe /F /IM Antigravity.exe /T 2>&1 } catch {}',
-      '  foreach ($p in @(Get-TargetProcesses)) {',
+      '# Step 2: Force-stop remaining Antigravity.exe and matching language_server.exe processes',
+      '$rem = @(Get-TargetProcesses)',
+      'if ($rem.Count -gt 0) {',
+      '  Write-Log ("Force-stopping " + $rem.Count + " process(es)")',
+      '  foreach ($p in $rem) {',
+      '    if ($p.Id -eq $PID) { continue }',
       '    try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch {}',
       '  }',
       '}',
@@ -5413,6 +5429,7 @@ function triggerAppRelaunch() {
       '  try {',
       '    $fs = [System.IO.File]::Open($lockFile, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)',
       '    $fs.Close()',
+      '    Write-Log "Lockfile released"',
       '    break',
       '  } catch {',
       '    Start-Sleep -Milliseconds 200',
@@ -5423,38 +5440,54 @@ function triggerAppRelaunch() {
       '# Step 4: Smart relaunch honoring Antigravity.exe Run as administrator setting',
       '$wantAdmin = Test-ExeRunAsAdmin -TargetPath $exePath',
       '$isAdmin = Test-IsAdmin',
-      'if ($wantAdmin) {',
-      '  if ($isAdmin) {',
-      '    Start-Process -FilePath $exePath -WorkingDirectory $workDir',
-      '  } else {',
-      "    Start-Process -FilePath $exePath -WorkingDirectory $workDir -Verb 'RunAs'",
-      '  }',
-      '} else {',
-      '  if ($isAdmin) {',
-      '    # De-escalate cleanly via Explorer desktop shell token so we do not blindly inherit Admin',
-      '    try {',
-      "      Start-Process -FilePath 'explorer.exe' -ArgumentList ('\"' + $exePath + '\"')",
-      '    } catch {',
+      'Write-Log ("wantAdmin=" + $wantAdmin + " isAdmin=" + $isAdmin)',
+      'try {',
+      '  if ($wantAdmin) {',
+      '    if ($isAdmin) {',
       '      Start-Process -FilePath $exePath -WorkingDirectory $workDir',
+      '    } else {',
+      "      Start-Process -FilePath $exePath -WorkingDirectory $workDir -Verb 'RunAs'",
       '    }',
       '  } else {',
-      '    Start-Process -FilePath $exePath -WorkingDirectory $workDir',
+      '    if ($isAdmin) {',
+      '      # De-escalate cleanly via Explorer desktop shell token so we do not blindly inherit Admin',
+      "      Start-Process -FilePath 'explorer.exe' -ArgumentList ('\"' + $exePath + '\"')",
+      '    } else {',
+      '      Start-Process -FilePath $exePath -WorkingDirectory $workDir',
+      '    }',
       '  }',
+      '  Write-Log "Relaunch issued successfully"',
+      '} catch {',
+      '  Write-Log ("Relaunch ERROR: " + $_.Exception.Message)',
       '}',
       '',
       '# Self-cleanup temp helper script',
       'try { Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue } catch {}',
     ].join('\r\n');
     writeFileSync(psScriptPath, psScript, 'utf8');
-    const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', psScriptPath], {
-      detached: true,
-      stdio: 'ignore',
-    });
-    child.unref();
-    return { relaunching: true, platform: 'win32' };
+
+    // Launch completely out-of-tree via WMI Win32_Process.Create (fallback to direct detached spawn)
+    const psCmdLine = `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${psScriptPath}"`;
+    const wmiBootstrap = `([wmiclass]'Win32_Process').Create('${escapePsSingle(psCmdLine)}') | Out-Null`;
+    try {
+      const launcher = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', wmiBootstrap], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+      launcher.unref();
+    } catch (_) {
+      const fallback = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', psScriptPath], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+      fallback.unref();
+    }
+    return { relaunching: true, platform: 'win32', logFile };
   }
   const procName = process.platform === 'darwin' ? 'Antigravity' : 'antigravity';
-  helper = [
+  const helper = [
     "const { execSync, spawn } = require('child_process');",
     `const exe = ${JSON.stringify(exePath)};`,
     `const cwd = ${JSON.stringify(workDir)};`,
