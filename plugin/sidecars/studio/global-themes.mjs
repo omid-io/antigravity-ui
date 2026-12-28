@@ -442,6 +442,13 @@ export const THEME_MODULES = {
         border: 1px solid rgba(255, 255, 255, 0.20) !important;
         box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
       }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="glassmorphism"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-quota-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="glassmorphism"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="context-usage-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="glassmorphism"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-selector-effort-header"]) {
+        background: rgba(255, 255, 255, 0.90) !important;
+        border: 1px solid rgba(255, 255, 255, 0.88) !important;
+        box-shadow: 0 12px 32px -8px rgba(30, 58, 138, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.94) !important;
+      }
     `,
     composer: `
       ${COMPOSER_SELECTORS('glassmorphism')} {
@@ -552,6 +559,13 @@ export const THEME_MODULES = {
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
         box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56), 0 0 0 0.5px rgba(255, 255, 255, 0.08) inset !important;
       }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="apple"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-quota-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="apple"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="context-usage-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="apple"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-selector-effort-header"]) {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(0, 0, 0, 0.09) !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+      }
     `,
     composer: `
       ${COMPOSER_SELECTORS('apple')} {
@@ -647,6 +661,13 @@ export const THEME_MODULES = {
         background: linear-gradient(155deg, rgba(24, 34, 60, 0.96) 0%, rgba(12, 20, 40, 0.97) 100%) !important;
         border: 1px solid rgba(255, 255, 255, 0.26) !important;
         box-shadow: 0 20px 48px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="liquid-glass"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-quota-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="liquid-glass"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="context-usage-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="liquid-glass"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-selector-effort-header"]) {
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(235, 245, 255, 0.92) 60%, rgba(255, 255, 255, 0.94) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.90) !important;
+        box-shadow: 0 16px 38px -10px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(148, 163, 184, 0.22) !important;
       }
     `,
     composer: `
@@ -768,6 +789,13 @@ export const THEME_MODULES = {
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
       }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="soft"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-quota-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="soft"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="context-usage-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="soft"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-selector-effort-header"]) {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.97) 0%, rgba(234, 241, 251, 0.95) 100%) !important;
+        border: 1px solid rgba(194, 213, 237, 0.9) !important;
+        box-shadow: 0 10px 26px -6px rgba(67, 105, 169, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+      }
     `,
     composer: `
       ${COMPOSER_SELECTORS('soft')} {
@@ -866,6 +894,13 @@ export const THEME_MODULES = {
         background: linear-gradient(155deg, #212c42 0%, #172033 100%) !important;
         border: 1.5px solid rgba(147, 197, 253, 0.20) !important;
         box-shadow: 10px 18px 36px rgba(0, 0, 0, 0.56), inset 2px 2px 6px rgba(255, 255, 255, 0.08) !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="clay"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-quota-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="clay"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="context-usage-panel"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="clay"] .agy-overlay:not(:has([data-testid="model-selector-panel"])):has([data-testid="model-selector-effort-header"]) {
+        background: linear-gradient(155deg, #f8fbff 0%, #e7eef8 100%) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
+        box-shadow: 8px 12px 26px rgba(166, 180, 200, 0.34), inset -4px -4px 8px rgba(210, 224, 240, 0.62), inset 4px 4px 8px rgba(255, 255, 255, 0.96) !important;
       }
     `,
     composer: `
