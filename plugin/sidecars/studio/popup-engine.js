@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui39-unified";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui40-unified";
 
 
 
@@ -6361,7 +6361,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        height: 590px !important;
+        height: 595px !important;
 
 
 
@@ -10305,7 +10305,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             .p-tr-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
             .p-tr-tile {
               display: flex; align-items: center; justify-content: space-between; gap: 6px;
-              padding: 7px 9px; border-radius: 12px;
+              padding: 5px 9px; border-radius: 12px;
               border: 1px solid var(--rtl-border-subtle);
               background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
               min-width: 0;
