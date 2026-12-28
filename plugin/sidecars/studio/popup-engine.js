@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui23-g6";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui24-polish";
 
 
 
@@ -5548,6 +5548,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Easy prev/next buttons beside timeline dots': 'دکمه‌های قبلی/بعدی کنار دایره‌های تایم‌لاین',
     'Test': 'تست',
     'SIDEBAR FONT': 'فونت سایدبار',
+    'Sidebar Font': 'فونت سایدبار',
     'SIDEBAR LAYOUT': 'چیدمان سایدبار',
     'Sidebar Ergonomics': 'چیدمان سایدبار',
     'Compact Sidebar Density': 'چیدمان فشرده سایدبار',
@@ -10579,15 +10580,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             <div class="rtl-stepper-grid" style="grid-template-columns: repeat(3, 1fr); gap: 6px;">
               <div class="rtl-stepper-item">
                 <span class="rtl-stepper-label">Chat %</span>
-                <input type="number" id="p-chatUiScale" class="rtl-number-input" min="80" max="130" step="5" value="100">
+                <input type="number" id="p-chatUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100">
               </div>
               <div class="rtl-stepper-item">
                 <span class="rtl-stepper-label">Settings %</span>
-                <input type="number" id="p-settingsUiScale" class="rtl-number-input" min="80" max="130" step="5" value="100">
+                <input type="number" id="p-settingsUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100">
               </div>
               <div class="rtl-stepper-item">
                 <span class="rtl-stepper-label">Model %</span>
-                <input type="number" id="p-modelUiScale" class="rtl-number-input" min="80" max="130" step="5" value="100">
+                <input type="number" id="p-modelUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100">
               </div>
             </div>
           </div>
@@ -10649,22 +10650,55 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
         <!-- TAB 3: Chat -->
         <div id="ptab-theme" class="rtl-tab-view">
-          <div class="rtl-card" style="padding: 8px 10px;">
-            <p style="margin: 0; font-size: 10.5px; color: var(--rtl-text-muted); line-height: 1.45;">
-              Theme injection and section toggles are unified inside the <strong>Themes</strong> tab to prevent style conflicts.
-            </p>
+          <div class="rtl-card" style="padding: 9px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 6px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+              <span>Chat Typography</span>
+            </div>
+            <div class="rtl-dual-stepper-row">
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Font Size (px)</span>
+                <input type="number" id="p-fs" class="rtl-number-input" dir="ltr" min="11" max="24" step="1" value="16">
+              </div>
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Line Height</span>
+                <input type="number" id="p-lh" class="rtl-number-input" dir="ltr" min="1.1" max="2.5" step="0.1" value="1.6">
+              </div>
+            </div>
           </div>
+
+          <div class="rtl-card" style="padding: 9px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 6px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              <span>Chat Tools &amp; Sound</span>
+            </div>
+            <div class="rtl-switch-row" style="padding: 3px 0;">
+              <span style="font-size: 11.5px; font-weight: 600;">Turn Navigator (↑/↓)</span>
+              <label class="rtl-switch">
+                <input type="checkbox" id="p-turnNav">
+                <span class="rtl-slider"></span>
+              </label>
+            </div>
+            <div class="rtl-switch-row" style="padding: 6px 0 2px; border-top: 1px solid var(--rtl-border-subtle); margin-top: 4px;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size: 11.5px; font-weight: 600;">Response End Sound</span>
+                <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:20px; padding:0 8px; font-size:10px; border-radius:6px;">Test</button>
+              </div>
+              <label class="rtl-switch">
+                <input type="checkbox" id="p-respSound">
+                <span class="rtl-slider"></span>
+              </label>
+            </div>
+          </div>
+
           <div class="rtl-card">
             <div class="rtl-section-header">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
               <span>User Bubble Theme</span>
             </div>
-            <div class="rtl-control-row" style="display: none;">
-              <span>Custom User Bubble Style</span>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-userMsgEnabled">
-                <span class="rtl-slider"></span>
-              </label>
+            <div style="display: none;">
+              <input type="checkbox" id="p-userMsgEnabled">
+              <input type="checkbox" id="p-inputBoxEnabled">
             </div>
 
 
@@ -11097,100 +11131,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          <div class="rtl-card">
-
-
-
-            <div class="rtl-control-row" style="display: none;">
-
-
-
-              <div>
-
-
-
-                <span>Harmonize Chat Input Border</span>
-
-
-
-                <p style="margin: 2px 0 0 0; font-size: 10px; color: var(--rtl-text-muted);">Sync input box border and glow with user bubble style</p>
-
-
-
-              </div>
-
-
-
-              <label class="rtl-switch">
-
-
-
-                <input type="checkbox" id="p-inputBoxEnabled">
-
-
-
-                <span class="rtl-slider"></span>
-
-
-
-              </label>
-
-
-
-            </div>
-
-
-
-          </div>
-
-          <!-- Group 3: Turn Navigator & Response Sound -->
-          <div class="rtl-card">
-            <div class="rtl-section-header">
-              <span>Chat Tools &amp; Sound</span>
-            </div>
-            <div class="rtl-switch-row">
-              <div>
-                <div style="font-size: 11.5px; font-weight: 600;">Turn Navigator (↑/↓)</div>
-                <div style="font-size: 10px; color: var(--rtl-text-muted);">Easy prev/next buttons beside timeline dots</div>
-              </div>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-turnNav">
-                <span class="rtl-slider"></span>
-              </label>
-            </div>
-            <div class="rtl-switch-row">
-              <div style="flex:1; min-width:0;">
-                <div style="font-size: 11.5px; font-weight: 600; display:flex; align-items:center; gap:6px;">
-                  <span>Response End Sound</span>
-                  <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:20px; padding:0 7px; font-size:10px; border-radius:6px;">Test</button>
-                </div>
-                <div style="font-size: 10px; color: var(--rtl-text-muted);">Play notification chime when AI finishes</div>
-              </div>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-respSound">
-                <span class="rtl-slider"></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="rtl-card">
-            <div class="rtl-section-header">
-              <span>Chat Typography</span>
-            </div>
-            <div class="rtl-dual-stepper-row">
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Font Size (px)</span>
-                <input type="number" id="p-fs" class="rtl-number-input" min="11" max="24" step="1" value="16">
-              </div>
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Line Height</span>
-                <input type="number" id="p-lh" class="rtl-number-input" min="1.1" max="2.5" step="0.1" value="1.6">
-              </div>
-            </div>
-          </div>
-
-
-
         </div>
 
 
@@ -11204,71 +11144,44 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
         <div id="ptab-sidebar" class="rtl-tab-view">
-
-
-
-          <div class="rtl-card">
-
-
-
-            <div class="rtl-section-header">
-
-
-
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-
-
-
-              <span>Sidebar Ergonomics</span>
-
-
-
+          <div class="rtl-card" style="padding: 9px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 6px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+              <span>Sidebar Font</span>
             </div>
-
-
-
             <div class="rtl-control-row">
+              <span style="font-size: 11px; color: var(--rtl-text-muted);">Font Size (px)</span>
+              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" dir="ltr" min="11" max="17" step="1" value="13" style="width: 64px;">
+            </div>
+          </div>
 
-
-
+          <div class="rtl-card" style="padding: 9px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 6px;">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+              <span>Sidebar Ergonomics</span>
+            </div>
+            <div class="rtl-control-row" style="padding: 3px 0;">
               <span>Compact Sidebar Density</span>
               <label class="rtl-switch">
                 <input type="checkbox" id="p-compactDensity">
                 <span class="rtl-slider"></span>
               </label>
             </div>
-            <p style="margin: 2px 0 6px 0; font-size: 10.5px; color: var(--rtl-text-muted); line-height: 1.4;">
-              Tightens row height and padding inside the sidebar without interfering with native width or Ctrl+B.
-            </p>
-            <div class="rtl-control-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rtl-border-subtle);">
+            <div class="rtl-control-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rtl-border-subtle);">
               <span>Narrow Sidebar (&lt; 240px)</span>
               <label class="rtl-switch">
                 <input type="checkbox" id="p-narrowSidebar">
                 <span class="rtl-slider"></span>
               </label>
             </div>
-            <div class="rtl-control-row" style="margin-top: 4px;">
+            <div class="rtl-control-row" style="margin-top: 6px;">
               <span style="font-size: 11px; color: var(--rtl-text-muted);">Sidebar Max Width</span>
-              <div style="display: flex; align-items: center; gap: 6px;">
+              <div style="display: flex; align-items: center; gap: 6px;" dir="ltr">
                 <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" style="width: 90px;">
                 <span id="p-val-narrowSidebarWidth" style="font-size: 11px; min-width: 36px; text-align: right;">185px</span>
               </div>
             </div>
-
-
-
           </div>
-
-          <div class="rtl-card">
-            <div class="rtl-section-title">SIDEBAR FONT</div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Font Size (px)</span>
-              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" min="11" max="17" step="1" value="13" style="width: 64px;">
-            </div>
-          </div>
-
-
-
         </div>
 
 
