@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui35-typo-step";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui36-sb-card";
 
 
 
@@ -5555,6 +5555,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Test': 'تست',
     'SIDEBAR FONT': 'فونت سایدبار',
     'Sidebar Font': 'فونت سایدبار',
+    'Sidebar Font Size': 'اندازه فونت سایدبار',
+    'Max Width': 'حداکثر عرض',
     'SIDEBAR LAYOUT': 'چیدمان سایدبار',
     'Sidebar Ergonomics': 'چیدمان سایدبار',
     'Compact Sidebar Density': 'چیدمان فشرده سایدبار',
@@ -10670,6 +10672,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 border-radius: 999px;
                 font-size: 10px; font-weight: 700; letter-spacing: 0.01em;
                 background: rgba(99, 102, 241, 0.16); color: #818cf8;
+                text-transform: none;
               }
               .rtl-is-light .p-typo-badge {
                 background: #eef2ff; color: #4f46e5;
@@ -11207,24 +11210,25 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          <!-- Merged Sidebar Controls inside Workspace tab -->
-          <div class="rtl-card" style="padding: 7px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 5px;">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
-              <span>Sidebar Font</span>
+          <!-- Unified Sidebar Card inside Workspace tab (no preview illustration) -->
+          <div class="rtl-card" style="padding: 8px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 6px; justify-content: space-between;">
+              <div style="display:flex; align-items:center; gap:5px;">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+                <span>Sidebar Ergonomics</span>
+              </div>
+              <span class="p-typo-badge" id="p-sb-status-badge" dir="ltr">185px</span>
             </div>
-            <div class="rtl-control-row" style="padding: 2px 0;">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Font Size (px)</span>
-              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" dir="ltr" min="11" max="17" step="1" value="13" style="width: 60px; text-align: center; padding: 3px 4px;">
+            <div class="rtl-control-row" style="padding: 5px 0 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
+              <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Sidebar Font Size</span>
+              <div class="p-typo-stepper" dir="ltr" style="width: 112px; flex-shrink: 0;">
+                <button type="button" class="p-typo-step-btn" data-step-target="p-sidebarFontSize" data-step-delta="-1" aria-label="Decrease sidebar font size">−</button>
+                <span class="p-typo-val" id="p-sidebarFontSize-val">13px</span>
+                <button type="button" class="p-typo-step-btn" data-step-target="p-sidebarFontSize" data-step-delta="1" aria-label="Increase sidebar font size">+</button>
+              </div>
+              <input type="number" id="p-sidebarFontSize" min="11" max="17" step="1" value="13" style="display:none;">
             </div>
-          </div>
-
-          <div class="rtl-card" style="padding: 7px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 5px;">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-              <span>Sidebar Ergonomics</span>
-            </div>
-            <div class="rtl-dual-toggle-row">
+            <div class="rtl-dual-toggle-row" style="margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
               <div class="rtl-toggle-sub-item">
                 <span class="rtl-toggle-sub-label">Compact Density</span>
                 <label class="rtl-switch">
@@ -11240,11 +11244,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 </label>
               </div>
             </div>
-            <div class="rtl-control-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rtl-border-subtle);">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Sidebar Max Width</span>
-              <div style="display: flex; align-items: center; gap: 6px;" dir="ltr">
-                <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" style="width: 96px;">
-                <span id="p-val-narrowSidebarWidth" style="font-size: 11px; min-width: 36px; text-align: right;">185px</span>
+            <div style="margin-top: 8px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Max Width</span>
+                <span class="p-typo-badge" id="p-val-narrowSidebarWidth" dir="ltr">185px</span>
+              </div>
+              <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" dir="ltr" style="width: 100%; margin: 2px 0; cursor: pointer;">
+              <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--rtl-text-muted); margin-top: 2px;" dir="ltr">
+                <span>160px</span>
+                <span>235px</span>
               </div>
             </div>
           </div>
@@ -11651,7 +11659,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if ($('p-compactDensity')) $('p-compactDensity').checked = Boolean(cfg.compactDensity);
     if ($('p-narrowSidebar')) $('p-narrowSidebar').checked = Boolean(cfg.narrowSidebar);
     if ($('p-narrowSidebarWidth')) $('p-narrowSidebarWidth').value = cfg.narrowSidebarWidth || 185;
-    if ($('p-sidebarFontSize')) $('p-sidebarFontSize').value = cfg.sidebarFontSize || 13;
+    if ($('p-sidebarFontSize')) { $('p-sidebarFontSize').value = cfg.sidebarFontSize || 13; if ($('p-sidebarFontSize-val')) $('p-sidebarFontSize-val').textContent = Math.round(Number(cfg.sidebarFontSize || 13)) + 'px'; }
+    if ($('p-sb-status-badge')) { $('p-sb-status-badge').textContent = (cfg.narrowSidebarWidth || 185) + 'px' + (cfg.compactDensity ? ' · Compact' : ''); }
     if ($('p-chatUiScale')) $('p-chatUiScale').value = cfg.chatUiScale || 100;
     if ($('p-settingsUiScale')) $('p-settingsUiScale').value = cfg.settingsUiScale || 100;
     if ($('p-modelUiScale')) $('p-modelUiScale').value = cfg.modelUiScale || 100;
