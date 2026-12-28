@@ -5131,26 +5131,35 @@ ${getChatToolsCss()}
 
 
 
-      // 7. Chat Input Box
-
-      const inputBox = document.querySelector('[id*="agentSidePanelInputBox"] textarea, [id*="agentSidePanelInputBox"] [contenteditable="true"]');
-
-      if (inputBox) {
-
+      // 7. Chat Input Box (Smart RTL across official 2.40+ and legacy selectors)
+      const inputBoxes = document.querySelectorAll(
+        '[data-testid="agent-input-box"] textarea, [data-testid="agent-input-box"] [contenteditable="true"], ' +
+        '[id*="agentSidePanelInputBox"] textarea, [id*="agentSidePanelInputBox"] [contenteditable="true"]'
+      );
+      inputBoxes.forEach((inputBox) => {
         const val = inputBox.value || inputBox.textContent || '';
-
         if (isForceRTL || hasPersian(val)) {
-
           if (inputBox.getAttribute('dir') !== 'rtl') inputBox.setAttribute('dir', 'rtl');
-
+          if (inputBox.style.direction !== 'rtl') inputBox.style.direction = 'rtl';
+          if (inputBox.style.textAlign !== 'right') inputBox.style.textAlign = 'right';
         } else {
-
           if (inputBox.getAttribute('dir') === 'rtl') inputBox.removeAttribute('dir');
-
+          if (inputBox.style.direction === 'rtl') inputBox.style.removeProperty('direction');
+          if (inputBox.style.textAlign === 'right') inputBox.style.removeProperty('text-align');
         }
+      });
 
-      }
+    }
 
+    if (!window.__ANTIGRAVITY_RTL_INPUT_BOUND__) {
+      window.__ANTIGRAVITY_RTL_INPUT_BOUND__ = true;
+      document.addEventListener('input', (e) => {
+        const t = e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        if (t.closest('[data-testid="agent-input-box"], [id*="agentSidePanelInputBox"]')) {
+          scanSmartRTL();
+        }
+      }, true);
     }
 
 
