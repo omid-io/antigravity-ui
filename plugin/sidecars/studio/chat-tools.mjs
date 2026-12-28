@@ -1,20 +1,25 @@
 /**
- * Response End Sound & Smart Turn Navigator for Antigravity UI Studio (Group 3)
+ * Response End Sound & Per-Pane Smart Turn Navigator for Antigravity UI Studio (Group 3)
  * - respSound: Plays assets/notify.mp3 (or WebAudio chime fallback) when AI finishes replying
- * - turnNav: Sleek 2-button (↑ / ↓) navigator aligned beside Antigravity's native timeline dots
- *   - Uses native timeline dot .click() first (even if CSS-hidden on narrow screens)
- *   - Falls back to [data-testid="user-input-step"] scrolling only if dots are absent from DOM
- *   - Smart first ↑ press: when at the bottom of the latest turn, jumps to the current turn's
- *     prompt first; subsequent ↑ presses jump to previous turns.
- * - B7 Fix: Zero background setInterval timers run when features are disabled.
+ * - turnNav: Independent 2-button (↑ / ↓) navigator mounted INSIDE each chat pane
+ *   - Uses position: absolute; right: 14px; top: 50%; inside each chat host so it tracks the
+ *     chat pane when sidecars/diffs open and never overlaps code or neighboring chats.
+ *   - Supports split-view (two chats side by side): each pane has its own isolated state,
+ *     native dot detection, user-step fallback, and scroll container.
+ *   - B7 Fix: Zero background setInterval timers or MutationObservers run when disabled.
  */
 
 export function getChatToolsCss() {
   return `
-    /* Group 3: Smart 2-Button Turn Navigator (↑ / ↓) */
-    #agy-turn-nav {
-      position: fixed;
-      z-index: 99985;
+    /* Group 3: Per-Pane Smart 2-Button Turn Navigator (↑ / ↓) */
+    [data-agy-nav-host="1"] {
+      position: relative !important;
+    }
+    .agy-turn-nav {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      z-index: 40;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -32,22 +37,22 @@ export function getChatToolsCss() {
       direction: ltr !important;
       opacity: 0.78;
     }
-    #agy-turn-nav:hover {
+    .agy-turn-nav:hover {
       opacity: 1;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
     }
-    #agy-turn-nav[hidden] { display: none !important; }
-    .theme-dark #agy-turn-nav,
-    .dark #agy-turn-nav,
-    body.dark #agy-turn-nav,
-    body.theme-dark #agy-turn-nav,
-    html.dark #agy-turn-nav,
-    html.theme-dark #agy-turn-nav {
+    .agy-turn-nav[hidden] { display: none !important; }
+    .theme-dark .agy-turn-nav,
+    .dark .agy-turn-nav,
+    body.dark .agy-turn-nav,
+    body.theme-dark .agy-turn-nav,
+    html.dark .agy-turn-nav,
+    html.theme-dark .agy-turn-nav {
       background: rgba(24, 32, 48, 0.82);
       border-color: rgba(148, 163, 184, 0.26);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     }
-    #agy-turn-nav button {
+    .agy-turn-nav button {
       width: 28px;
       height: 28px;
       border-radius: 999px;
@@ -61,23 +66,23 @@ export function getChatToolsCss() {
       padding: 0;
       transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
     }
-    #agy-turn-nav button:hover {
+    .agy-turn-nav button:hover {
       background: rgba(59, 130, 246, 0.16);
       color: #1d4ed8;
     }
-    #agy-turn-nav button:active {
+    .agy-turn-nav button:active {
       transform: scale(0.92);
     }
-    .theme-dark #agy-turn-nav button,
-    .dark #agy-turn-nav button,
-    body.dark #agy-turn-nav button,
-    body.theme-dark #agy-turn-nav button {
+    .theme-dark .agy-turn-nav button,
+    .dark .agy-turn-nav button,
+    body.dark .agy-turn-nav button,
+    body.theme-dark .agy-turn-nav button {
       color: #e2e8f0;
     }
-    .theme-dark #agy-turn-nav button:hover,
-    .dark #agy-turn-nav button:hover,
-    body.dark #agy-turn-nav button:hover,
-    body.theme-dark #agy-turn-nav button:hover {
+    .theme-dark .agy-turn-nav button:hover,
+    .dark .agy-turn-nav button:hover,
+    body.dark .agy-turn-nav button:hover,
+    body.theme-dark .agy-turn-nav button:hover {
       background: rgba(96, 165, 250, 0.22);
       color: #ffffff;
     }
@@ -87,13 +92,13 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV7() {
-    const TURN_NAV_VER = 'v7';
+  (function initAgyChatToolsV8() {
+    const TURN_NAV_VER = 'v8';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
     }
-    // Tear down any previous version cleanly (including orphaned timers from older hot-reloads)
+    // Tear down any previous version cleanly (including orphaned timers/observers from older hot-reloads)
     if (typeof window.__AGY_TURN_NAV_CLEANUP__ === 'function') {
       try { window.__AGY_TURN_NAV_CLEANUP__(); } catch (_) {}
     }
@@ -201,31 +206,80 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       }
     };
 
-    // --- Clean up removed Group 3 artifacts ---
+    // --- Clean up removed Group 3 & legacy singleton navigator artifacts ---
     const cleanupRemovedArtifacts = () => {
-      ['agy-chat-nav-bar', 'agy-reply-banner', 'agy-edit-banner', 'agy-chat-toast'].forEach((id) => {
+      ['agy-chat-nav-bar', 'agy-reply-banner', 'agy-edit-banner', 'agy-chat-toast', 'agy-turn-nav'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.remove();
       });
       document.querySelectorAll('.agy-quick-edit-btn, .agy-quick-reply-btn, .agy-quick-edit-fallback-row, .agy-quick-reply-row-ai').forEach((n) => n.remove());
     };
 
-    // --- Smart 2-Button Turn Navigator (↑ / ↓) ---
-    const getUserSteps = () => {
-      const list = Array.from(document.querySelectorAll('[data-testid="user-input-step"]'));
+    // --- Per-Pane Smart 2-Button Turn Navigator (↑ / ↓) ---
+    const paneStates = new WeakMap();
+    const getPaneState = (host) => {
+      let st = paneStates.get(host);
+      if (!st) {
+        st = { jumpedToCurrentTop: false, trackedIdx: -1, lastDotsCount: -1, lastNavClickAt: 0, lastKey: '' };
+        paneStates.set(host, st);
+      }
+      return st;
+    };
+
+    const isVisiblePane = (el) => {
+      if (!el || !el.isConnected) return false;
+      if (el.closest('#antigravity-ui-popup, [role="navigation"][aria-label="Sidebar"]')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width >= 200 && r.height >= 160;
+    };
+
+    // Discover every visible chat pane (supports single chat and side-by-side split chats)
+    const findChatHosts = () => {
+      const convViews = Array.from(document.querySelectorAll('[data-testid="conversation-view"]')).filter(isVisiblePane);
+      if (convViews.length > 0) {
+        // Keep innermost views if nested
+        return convViews.filter((el) => !convViews.some((other) => other !== el && el.contains(other)));
+      }
+      // Fallback: find unique containers around each visible composer or main area
+      const boxes = Array.from(document.querySelectorAll('[data-testid="agent-input-box"]')).filter((el) => !el.closest('#antigravity-ui-popup, [role="navigation"][aria-label="Sidebar"]'));
+      if (boxes.length > 0) {
+        const found = [];
+        for (const box of boxes) {
+          let cur = box.parentElement;
+          let picked = null;
+          while (cur && cur !== document.body && cur !== document.documentElement) {
+            const r = cur.getBoundingClientRect();
+            const hasSteps = Boolean(cur.querySelector('[data-testid="user-input-step"]'));
+            if (r.width >= 220 && r.height >= 260 && hasSteps) {
+              picked = cur;
+              break;
+            }
+            cur = cur.parentElement;
+          }
+          if (!picked) {
+            const mainEl = box.closest('main');
+            if (mainEl && isVisiblePane(mainEl)) picked = mainEl;
+          }
+          if (picked && !found.includes(picked)) found.push(picked);
+        }
+        if (found.length > 0) return found;
+      }
+      const mainEl = document.querySelector('main');
+      return mainEl && isVisiblePane(mainEl) ? [mainEl] : [];
+    };
+
+    const getUserSteps = (host) => {
+      const list = Array.from(host.querySelectorAll('[data-testid="user-input-step"]'));
       return list.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
     };
 
-    const getConvKey = () => location.pathname + location.search + location.hash;
-
-    const findScrollContainer = () => {
-      const root = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main') || document.body;
+    const findScrollContainer = (host) => {
       let best = null;
       let bestScore = 0;
-      const nodes = root.querySelectorAll('div, section, ul');
+      const nodes = host.querySelectorAll('div, section, ul');
       for (let i = 0; i < nodes.length; i++) {
         const el = nodes[i];
-        if (el.closest('#antigravity-ui-popup, #agy-turn-nav, [role="navigation"][aria-label="Sidebar"]')) continue;
+        if (el.closest('#antigravity-ui-popup, .agy-turn-nav, [role="navigation"][aria-label="Sidebar"]')) continue;
         const sh = el.scrollHeight, ch = el.clientHeight;
         if (sh <= ch + 30 || ch < 120) continue;
         const cs = window.getComputedStyle(el);
@@ -244,18 +298,16 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       return [cs.backgroundColor, bcs.backgroundColor, cs.opacity, bcs.opacity, Math.round(parseFloat(cs.width) || 0), Math.round(parseFloat(cs.height) || 0)].join('|');
     };
 
-    // Detect Antigravity's native vertical dot timeline (supports button, a, role=button, li, AND clickable div dots)
-    const findNativeDots = () => {
-      const root = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main') || document.body;
-      const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-      const sbRight = sb ? sb.getBoundingClientRect().right : 0;
-      const candidates = root.querySelectorAll('div, nav, aside, ul');
+    // Detect Antigravity's native vertical dot timeline strictly INSIDE the given chat host
+    const findNativeDots = (host) => {
+      const hostRect = host.getBoundingClientRect();
+      const candidates = host.querySelectorAll('div, nav, aside, ul');
       let best = null;
       let bestScore = -1;
 
       for (let i = 0; i < candidates.length; i++) {
         const container = candidates[i];
-        if (container.closest('#antigravity-ui-popup, #agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
+        if (container.closest('#antigravity-ui-popup, .agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
 
         const allKids = Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
         if (allKids.length < 2 || allKids.length > 250) continue;
@@ -271,12 +323,11 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         const rect = container.getBoundingClientRect();
         const isHidden = rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.05;
 
-        // Visible strip check: must be narrow and positioned right beside the sidebar on the left edge
+        // Visible dot strip must be narrow and near the left edge of THIS chat host
         if (!isHidden) {
           if (rect.width > 56) continue;
-          if (rect.left > window.innerWidth * 0.45) continue;
-          if (sbRight > 40 && rect.left < sbRight - 8) continue;
-          if (sbRight > 40 && rect.left > sbRight + 100) continue;
+          const relLeft = rect.left - hostRect.left;
+          if (relLeft < -8 || relLeft > Math.min(110, hostRect.width * 0.25)) continue;
         } else if (!useSemantic) {
           continue;
         }
@@ -313,7 +364,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         if (!isVertical) continue;
 
         const visible = !isHidden;
-        const leftProximity = visible && sbRight > 40 ? Math.max(0, 80 - Math.abs(rect.left - sbRight)) : 0;
+        const leftProximity = visible ? Math.max(0, 80 - Math.abs(rect.left - hostRect.left)) : 0;
         const score = buttons.length * 10 + (visible ? 500 : 0) + (useSemantic ? 100 : 0) + leftProximity;
         if (score > bestScore) {
           bestScore = score;
@@ -337,7 +388,6 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
     const getActiveDotIndex = (dotsInfo) => {
       if (!dotsInfo || !dotsInfo.buttons.length) return -1;
       const { buttons } = dotsInfo;
-      // 1) Explicit ARIA / data attributes
       for (let i = 0; i < buttons.length; i++) {
         const b = buttons[i];
         const st = b.getAttribute('data-state');
@@ -352,7 +402,6 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
           return i;
         }
       }
-      // 2) Visual outlier detection (active dot has a distinct darker/accent background among identical siblings)
       if (buttons.length >= 3) {
         const counts = new Map();
         const sigs = buttons.map((b) => getMarkerSignature(b));
@@ -372,90 +421,68 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       return -1;
     };
 
-    // Stateful tracking so repeated ↑ / ↓ ALWAYS step 1-by-1 with the native dots
-    let jumpedToCurrentTop = false;
-    let lastConvKey = getConvKey();
-    let trackedIdx = -1;
-    let lastDotsCount = -1;
-    let lastNavClickAt = 0;
-    let navResizeBound = false;
-
-    const resetIfConversationChanged = (dotsCount) => {
-      const ck = getConvKey();
-      if (ck !== lastConvKey || (dotsCount > 0 && lastDotsCount > 0 && Math.abs(dotsCount - lastDotsCount) > 3)) {
-        lastConvKey = ck;
-        trackedIdx = -1;
-        jumpedToCurrentTop = false;
-      }
-      if (dotsCount > 0) lastDotsCount = dotsCount;
+    const getPaneKey = (host) => {
+      return location.pathname + location.search + '|' + (host.getAttribute('data-conversation-id') || '');
     };
 
-    const resolveCurrentIndex = (dots, steps, sc) => {
+    const resolveCurrentIndex = (host, dots, steps, sc) => {
+      const st = getPaneState(host);
       const total = dots ? dots.buttons.length : steps.length;
       if (total <= 0) return -1;
 
-      resetIfConversationChanged(dots ? dots.buttons.length : 0);
+      const pk = getPaneKey(host);
+      if (pk !== st.lastKey || (dots && st.lastDotsCount > 0 && Math.abs(dots.buttons.length - st.lastDotsCount) > 3)) {
+        st.lastKey = pk;
+        st.trackedIdx = -1;
+        st.jumpedToCurrentTop = false;
+      }
+      if (dots) st.lastDotsCount = dots.buttons.length;
 
-      // 1) If we clicked ↑/↓ very recently, trust our tracked index so we step 1-by-1 cleanly
-      if (trackedIdx >= 0 && trackedIdx < total && Date.now() - lastNavClickAt < 8000) {
-        return trackedIdx;
+      if (st.trackedIdx >= 0 && st.trackedIdx < total && Date.now() - st.lastNavClickAt < 8000) {
+        return st.trackedIdx;
       }
 
       if (dots) {
         const attrIdx = getActiveDotIndex(dots);
         if (attrIdx >= 0 && attrIdx < total) {
-          trackedIdx = attrIdx;
+          st.trackedIdx = attrIdx;
           return attrIdx;
         }
       }
 
-      // 2) Match against rendered user-input-step positions
       if (steps.length > 0 && (!dots || steps.length === total)) {
         const stepIdx = getCurrentStepIndex(steps, sc);
         if (stepIdx >= 0 && stepIdx < total) {
-          trackedIdx = stepIdx;
+          st.trackedIdx = stepIdx;
           return stepIdx;
         }
       }
 
-      // 3) Reuse valid tracked index if user is still in same conversation
-      if (trackedIdx >= 0 && trackedIdx < total) return trackedIdx;
+      if (st.trackedIdx >= 0 && st.trackedIdx < total) return st.trackedIdx;
 
-      // 4) Estimate from scroll ratio (never arbitrarily jump to 0 or end unless actually there)
       if (sc && sc.scrollHeight > sc.clientHeight) {
         const ratio = Math.max(0, Math.min(1, sc.scrollTop / (sc.scrollHeight - sc.clientHeight)));
         const est = Math.round(ratio * (total - 1));
-        trackedIdx = est;
+        st.trackedIdx = est;
         return est;
       }
 
-      trackedIdx = total - 1;
-      return trackedIdx;
+      st.trackedIdx = total - 1;
+      return st.trackedIdx;
     };
 
-    const positionTurnNav = (pill) => {
-      if (!pill) return;
-      const maxTop = Math.max(96, window.innerHeight - 110);
-      const chatEl = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main');
-      const cRect = chatEl ? chatEl.getBoundingClientRect() : null;
-      const centerY = cRect && cRect.height > 120
-        ? Math.round(cRect.top + cRect.height / 2)
-        : Math.round(window.innerHeight * 0.5);
-      pill.style.left = 'auto';
-      pill.style.right = '18px';
-      pill.style.top = Math.max(96, Math.min(maxTop, centerY)) + 'px';
-    };
-
-    const navigateTurn = (dir) => {
-      const dots = findNativeDots();
-      const steps = getUserSteps();
-      const sc = findScrollContainer();
-
+    const navigatePaneTurn = (host, dir) => {
+      if (!host || !host.isConnected) return;
+      const st = getPaneState(host);
+      const dots = findNativeDots(host);
+      const steps = getUserSteps(host);
+      const sc = findScrollContainer(host);
       const distFromBottom = sc ? (sc.scrollHeight - sc.scrollTop - sc.clientHeight) : 0;
+
       let isBelowLatestPrompt = false;
       if (steps.length) {
         const lastStep = steps[steps.length - 1];
-        const viewTop = sc ? sc.getBoundingClientRect().top : 0;
+        const viewTop = sc ? sc.getBoundingClientRect().top : host.getBoundingClientRect().top;
         if (lastStep.getBoundingClientRect().top < viewTop - 60) {
           isBelowLatestPrompt = true;
         }
@@ -463,119 +490,148 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
 
       if (dots && dots.buttons.length) {
         const total = dots.buttons.length;
-        const activeIdx = resolveCurrentIndex(dots, steps, sc);
-        lastNavClickAt = Date.now();
+        const activeIdx = resolveCurrentIndex(host, dots, steps, sc);
+        st.lastNavClickAt = Date.now();
 
         if (dir === 'up') {
-          // Smart first ↑: if on the latest turn and scrolled down into its AI reply, click the last dot first
-          if (activeIdx === total - 1 && isBelowLatestPrompt && !jumpedToCurrentTop) {
-            jumpedToCurrentTop = true;
-            trackedIdx = activeIdx;
+          if (activeIdx === total - 1 && isBelowLatestPrompt && !st.jumpedToCurrentTop) {
+            st.jumpedToCurrentTop = true;
+            st.trackedIdx = activeIdx;
             dots.buttons[activeIdx].click();
             return;
           }
-          jumpedToCurrentTop = true;
+          st.jumpedToCurrentTop = true;
           const targetIdx = Math.max(0, activeIdx - 1);
-          trackedIdx = targetIdx;
+          st.trackedIdx = targetIdx;
           dots.buttons[targetIdx].click();
           return;
         } else {
           if (activeIdx >= total - 1) {
-            jumpedToCurrentTop = false;
-            trackedIdx = total - 1;
+            st.jumpedToCurrentTop = false;
+            st.trackedIdx = total - 1;
             if (sc && distFromBottom > 40) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
             return;
           }
-          jumpedToCurrentTop = true;
+          st.jumpedToCurrentTop = true;
           const targetIdx = Math.min(total - 1, activeIdx + 1);
-          trackedIdx = targetIdx;
+          st.trackedIdx = targetIdx;
           dots.buttons[targetIdx].click();
           return;
         }
       }
 
-      // Fallback when native dots are not in DOM at all
       if (!steps.length) return;
-      const curIdx = resolveCurrentIndex(null, steps, sc);
-      lastNavClickAt = Date.now();
+      const curIdx = resolveCurrentIndex(host, null, steps, sc);
+      st.lastNavClickAt = Date.now();
       if (dir === 'up') {
-        if (curIdx === steps.length - 1 && isBelowLatestPrompt && !jumpedToCurrentTop) {
-          jumpedToCurrentTop = true;
-          trackedIdx = curIdx;
+        if (curIdx === steps.length - 1 && isBelowLatestPrompt && !st.jumpedToCurrentTop) {
+          st.jumpedToCurrentTop = true;
+          st.trackedIdx = curIdx;
           steps[curIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
         }
-        jumpedToCurrentTop = true;
+        st.jumpedToCurrentTop = true;
         const targetIdx = Math.max(0, curIdx - 1);
-        trackedIdx = targetIdx;
+        st.trackedIdx = targetIdx;
         steps[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         if (curIdx >= steps.length - 1) {
-          jumpedToCurrentTop = false;
-          trackedIdx = steps.length - 1;
+          st.jumpedToCurrentTop = false;
+          st.trackedIdx = steps.length - 1;
           if (sc && distFromBottom > 40) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
           return;
         }
-        jumpedToCurrentTop = true;
+        st.jumpedToCurrentTop = true;
         const targetIdx = Math.min(steps.length - 1, curIdx + 1);
-        trackedIdx = targetIdx;
+        st.trackedIdx = targetIdx;
         steps[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
 
-    const onResizeReposition = () => {
-      const pill = document.getElementById('agy-turn-nav');
-      if (pill && !pill.hidden) positionTurnNav(pill);
+    const createPillForHost = (host) => {
+      const pill = document.createElement('div');
+      pill.className = 'agy-turn-nav';
+      pill.setAttribute('aria-label', 'Turn navigator');
+      pill.innerHTML =
+        '<button type="button" data-dir="up" title="Previous turn (↑)" aria-label="Previous turn">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>' +
+        '</button>' +
+        '<button type="button" data-dir="down" title="Next turn (↓)" aria-label="Next turn">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+        '</button>';
+      pill.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-dir]') : null;
+        if (!btn) return;
+        e.preventDefault(); e.stopPropagation();
+        navigatePaneTurn(host, btn.getAttribute('data-dir'));
+      });
+      return pill;
+    };
+
+    let paneObserver = null;
+    let syncTimer = null;
+
+    const removeAllPills = () => {
+      document.querySelectorAll('.agy-turn-nav').forEach((el) => el.remove());
+      document.querySelectorAll('[data-agy-nav-host]').forEach((el) => el.removeAttribute('data-agy-nav-host'));
+    };
+
+    const mountPills = () => {
+      const hosts = findChatHosts();
+      const hostSet = new Set(hosts);
+
+      // Remove pills whose host vanished or is no longer a valid chat pane
+      document.querySelectorAll('.agy-turn-nav').forEach((pill) => {
+        if (!pill.parentElement || !hostSet.has(pill.parentElement)) pill.remove();
+      });
+      document.querySelectorAll('[data-agy-nav-host]').forEach((el) => {
+        if (!hostSet.has(el)) el.removeAttribute('data-agy-nav-host');
+      });
+
+      // Ensure every active chat pane has its own anchored pill
+      hosts.forEach((host) => {
+        if (window.getComputedStyle(host).position === 'static') {
+          host.setAttribute('data-agy-nav-host', '1');
+        }
+        const existing = Array.from(host.children).find((el) => el.classList && el.classList.contains('agy-turn-nav'));
+        if (!existing) {
+          host.appendChild(createPillForHost(host));
+        }
+      });
+    };
+
+    const scheduleMount = () => {
+      if (!getCfg().turnNav) return;
+      if (syncTimer) return;
+      syncTimer = setTimeout(() => {
+        syncTimer = null;
+        if (getCfg().turnNav) mountPills();
+      }, 140);
     };
 
     const syncTurnNav = () => {
       const enabled = Boolean(getCfg().turnNav);
-      let pill = document.getElementById('agy-turn-nav');
       if (!enabled) {
-        if (pill) pill.remove();
-        if (navResizeBound) {
-          window.removeEventListener('resize', onResizeReposition);
-          navResizeBound = false;
-        }
+        if (paneObserver) { paneObserver.disconnect(); paneObserver = null; }
+        if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+        removeAllPills();
         return;
       }
-      if (!pill) {
-        pill = document.createElement('div');
-        pill.id = 'agy-turn-nav';
-        pill.setAttribute('aria-label', 'Turn navigator');
-        pill.innerHTML =
-          '<button type="button" data-dir="up" title="Previous turn (↑)" aria-label="Previous turn">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>' +
-          '</button>' +
-          '<button type="button" data-dir="down" title="Next turn (↓)" aria-label="Next turn">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
-          '</button>';
-        pill.addEventListener('click', (e) => {
-          const btn = e.target && e.target.closest ? e.target.closest('button[data-dir]') : null;
-          if (!btn) return;
-          e.preventDefault(); e.stopPropagation();
-          navigateTurn(btn.getAttribute('data-dir'));
-          setTimeout(() => positionTurnNav(pill), 120);
-        });
-        document.body.appendChild(pill);
+      mountPills();
+      setTimeout(() => { if (getCfg().turnNav) mountPills(); }, 350);
+      setTimeout(() => { if (getCfg().turnNav) mountPills(); }, 1000);
+      if (!paneObserver && document.body) {
+        paneObserver = new MutationObserver(scheduleMount);
+        paneObserver.observe(document.body, { childList: true, subtree: true });
       }
-      if (!navResizeBound) {
-        window.addEventListener('resize', onResizeReposition, { passive: true });
-        navResizeBound = true;
-      }
-      pill.hidden = false;
-      positionTurnNav(pill);
-      setTimeout(() => positionTurnNav(pill), 200);
-      setTimeout(() => positionTurnNav(pill), 600);
-      setTimeout(() => positionTurnNav(pill), 1400);
     };
 
     window.__AGY_TURN_NAV_CLEANUP__ = () => {
       if (window.__AGY_SOUND_TIMER_ID__) { clearInterval(window.__AGY_SOUND_TIMER_ID__); window.__AGY_SOUND_TIMER_ID__ = null; }
       if (window.__AGY_COMPLETE_TIMER_ID__) { clearTimeout(window.__AGY_COMPLETE_TIMER_ID__); window.__AGY_COMPLETE_TIMER_ID__ = null; }
-      if (navResizeBound) { window.removeEventListener('resize', onResizeReposition); navResizeBound = false; }
-      const pill = document.getElementById('agy-turn-nav');
-      if (pill) pill.remove();
+      if (paneObserver) { paneObserver.disconnect(); paneObserver = null; }
+      if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+      removeAllPills();
     };
 
     window.__AGY_SYNC_CHAT_TOOLS__ = () => {
