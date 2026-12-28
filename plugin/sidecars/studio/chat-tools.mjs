@@ -88,14 +88,22 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
   (function initAgyChatToolsV2() {
-    const TURN_NAV_VER = 'v1';
+    const TURN_NAV_VER = 'v2';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
     }
-    // Tear down any previous version cleanly
+    // Tear down any previous version cleanly (including orphaned timers from older hot-reloads)
     if (typeof window.__AGY_TURN_NAV_CLEANUP__ === 'function') {
       try { window.__AGY_TURN_NAV_CLEANUP__(); } catch (_) {}
+    }
+    if (window.__AGY_SOUND_TIMER_ID__) {
+      clearInterval(window.__AGY_SOUND_TIMER_ID__);
+      window.__AGY_SOUND_TIMER_ID__ = null;
+    }
+    if (window.__AGY_COMPLETE_TIMER_ID__) {
+      clearTimeout(window.__AGY_COMPLETE_TIMER_ID__);
+      window.__AGY_COMPLETE_TIMER_ID__ = null;
     }
     window.__AGY_TURN_NAV_VER__ = TURN_NAV_VER;
 
@@ -123,7 +131,11 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       } catch (_) {}
     };
 
-    window.__AGY_PLAY_RESP_SOUND__ = () => {
+    window.__AGY_PLAY_RESP_SOUND__ = (force) => {
+      const now = Date.now();
+      // Global cooldown prevents double playback even if an older closure exists
+      if (!force && now - (window.__AGY_LAST_RESP_SOUND_AT__ || 0) < 2500) return;
+      window.__AGY_LAST_RESP_SOUND_AT__ = now;
       if (RESP_SOUND_URL) {
         try {
           const a = new Audio(RESP_SOUND_URL);
@@ -136,10 +148,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
     };
 
     // --- Response End Sound (B7: timer runs ONLY when respSound === true) ---
-    let soundTimerId = null;
     let wasBusy = false;
-    let lastPlay = 0;
-    let completeTimer = null;
 
     const composerBusy = () => {
       try {
@@ -151,34 +160,37 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
 
     const syncSoundTimer = () => {
       const want = Boolean(getCfg().respSound);
-      if (want && !soundTimerId) {
-        soundTimerId = setInterval(() => {
+      if (want && !window.__AGY_SOUND_TIMER_ID__) {
+        window.__AGY_SOUND_TIMER_ID__ = setInterval(() => {
           if (!getCfg().respSound) { syncSoundTimer(); return; }
           try {
             const busy = composerBusy();
             if (busy) {
               wasBusy = true;
-              if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
+              if (window.__AGY_COMPLETE_TIMER_ID__) {
+                clearTimeout(window.__AGY_COMPLETE_TIMER_ID__);
+                window.__AGY_COMPLETE_TIMER_ID__ = null;
+              }
             } else if (wasBusy) {
               wasBusy = false;
-              if (!completeTimer) {
-                completeTimer = setTimeout(() => {
-                  completeTimer = null;
+              if (!window.__AGY_COMPLETE_TIMER_ID__) {
+                window.__AGY_COMPLETE_TIMER_ID__ = setTimeout(() => {
+                  window.__AGY_COMPLETE_TIMER_ID__ = null;
                   if (composerBusy() || !getCfg().respSound) return;
-                  const now = Date.now();
-                  if (now - lastPlay < 1200) return;
-                  lastPlay = now;
-                  window.__AGY_PLAY_RESP_SOUND__();
+                  window.__AGY_PLAY_RESP_SOUND__(false);
                 }, 850);
               }
             }
           } catch (_) {}
         }, 650);
-      } else if (!want && soundTimerId) {
-        clearInterval(soundTimerId);
-        soundTimerId = null;
+      } else if (!want && window.__AGY_SOUND_TIMER_ID__) {
+        clearInterval(window.__AGY_SOUND_TIMER_ID__);
+        window.__AGY_SOUND_TIMER_ID__ = null;
         wasBusy = false;
-        if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
+        if (window.__AGY_COMPLETE_TIMER_ID__) {
+          clearTimeout(window.__AGY_COMPLETE_TIMER_ID__);
+          window.__AGY_COMPLETE_TIMER_ID__ = null;
+        }
       }
     };
 
@@ -240,7 +252,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         });
         if (!looksLikeDots) continue;
         const rect = container.getBoundingClientRect();
-        const visible = rect.width > 0 && rect.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05;
+        const visible = rect.width > 0 && rect.height > 0 && rect.left < window.innerWidth * 0.45 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05;
         if (!best || buttons.length > best.buttons.length) {
           best = { container, buttons, rect, visible };
         }
@@ -278,21 +290,28 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
     const positionTurnNav = (pill) => {
       if (!pill) return;
       const dots = findNativeDots();
+      const maxLeft = Math.max(8, window.innerWidth - 46);
+      const maxTop = Math.max(96, window.innerHeight - 110);
       if (dots && dots.visible) {
         const centerY = Math.round(dots.rect.top + dots.rect.height / 2);
-        const clampedY = Math.max(96, Math.min(window.innerHeight - 130, centerY));
-        pill.style.left = Math.round(dots.rect.right + 10) + 'px';
+        const clampedY = Math.max(96, Math.min(maxTop, centerY));
+        const clampedX = Math.max(8, Math.min(maxLeft, Math.round(dots.rect.right + 10)));
+        pill.style.left = clampedX + 'px';
         pill.style.top = clampedY + 'px';
         pill.style.right = 'auto';
         return;
       }
       // Narrow / vertical monitor (dots hidden): dock cleanly beside left edge of chat column
+      const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+      const sbRect = sb ? sb.getBoundingClientRect() : null;
       const chatEl = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main');
       const cRect = chatEl ? chatEl.getBoundingClientRect() : null;
-      const leftPx = cRect && cRect.left >= 0 ? Math.round(cRect.left + 8) : 12;
+      let rawLeft = 14;
+      if (sbRect && sbRect.width > 40 && sbRect.right < window.innerWidth * 0.6) rawLeft = Math.round(sbRect.right + 10);
+      else if (cRect && cRect.left > 0 && cRect.left < window.innerWidth * 0.6) rawLeft = Math.round(cRect.left + 10);
       const centerY = Math.round(window.innerHeight * 0.56);
-      pill.style.left = Math.max(6, leftPx) + 'px';
-      pill.style.top = Math.max(96, Math.min(window.innerHeight - 130, centerY)) + 'px';
+      pill.style.left = Math.max(8, Math.min(maxLeft, rawLeft)) + 'px';
+      pill.style.top = Math.max(96, Math.min(maxTop, centerY)) + 'px';
       pill.style.right = 'auto';
     };
 
@@ -406,14 +425,14 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         window.addEventListener('resize', onResizeReposition, { passive: true });
         navResizeBound = true;
       }
-      const hasTurns = Boolean(document.querySelector('[data-testid="conversation-view"]') || getUserSteps().length);
-      pill.hidden = !hasTurns;
-      if (hasTurns) positionTurnNav(pill);
+      pill.hidden = false;
+      positionTurnNav(pill);
+      setTimeout(() => positionTurnNav(pill), 300);
     };
 
     window.__AGY_TURN_NAV_CLEANUP__ = () => {
-      if (soundTimerId) { clearInterval(soundTimerId); soundTimerId = null; }
-      if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
+      if (window.__AGY_SOUND_TIMER_ID__) { clearInterval(window.__AGY_SOUND_TIMER_ID__); window.__AGY_SOUND_TIMER_ID__ = null; }
+      if (window.__AGY_COMPLETE_TIMER_ID__) { clearTimeout(window.__AGY_COMPLETE_TIMER_ID__); window.__AGY_COMPLETE_TIMER_ID__ = null; }
       if (navResizeBound) { window.removeEventListener('resize', onResizeReposition); navResizeBound = false; }
       const pill = document.getElementById('agy-turn-nav');
       if (pill) pill.remove();

@@ -12229,7 +12229,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
   if (testSoundBtn) {
     testSoundBtn.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
-      if (window.__AGY_PLAY_RESP_SOUND__) { window.__AGY_PLAY_RESP_SOUND__(); return; }
+      if (window.__AGY_PLAY_RESP_SOUND__) { window.__AGY_PLAY_RESP_SOUND__(true); return; }
       fetchSidecar('/api/assets/notify.mp3', { timeoutMs: 3000 })
         .then(r => r.blob())
         .then(b => { const u = URL.createObjectURL(b); const a = new Audio(u); a.volume = 0.85; a.onended = () => URL.revokeObjectURL(u); a.play().catch(() => {}); })
