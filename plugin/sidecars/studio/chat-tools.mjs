@@ -101,8 +101,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV11() {
-    const TURN_NAV_VER = 'v11';
+  (function initAgyChatToolsV12() {
+    const TURN_NAV_VER = 'v12';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -153,7 +153,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
 
     window.__AGY_PLAY_RESP_SOUND__ = (force) => {
       const now = Date.now();
-      if (!force && now - (window.__AGY_LAST_RESP_SOUND_AT__ || 0) < 2500) return;
+      if (!force && now - (window.__AGY_LAST_RESP_SOUND_AT__ || 0) < 6000) return;
       window.__AGY_LAST_RESP_SOUND_AT__ = now;
       if (RESP_SOUND_URL) {
         try {
@@ -166,50 +166,83 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       playChimeFallback();
     };
 
-    // --- Response End Sound (B7: timer runs ONLY when respSound === true) ---
+    // --- Response End Sound (v12: strict selectors, route-reset, sustained-busy & idle-debounce) ---
     let wasBusy = false;
+    let busySince = 0;
+    let lastConvPath = location.pathname;
+
+    const resetSoundState = () => {
+      wasBusy = false;
+      busySince = 0;
+      if (window.__AGY_COMPLETE_TIMER_ID__) {
+        clearTimeout(window.__AGY_COMPLETE_TIMER_ID__);
+        window.__AGY_COMPLETE_TIMER_ID__ = null;
+      }
+    };
+
+    const isVisibleBtn = (el) => {
+      if (!el || !el.isConnected) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
 
     const composerBusy = () => {
       try {
-        if (document.querySelector('[data-testid="send-button-loading"], [data-testid="send-button-pending"], [data-testid="input-cancel-button"]')) return true;
-        const box = document.querySelector('[data-testid="agent-input-box"]');
-        return Boolean(box && box.querySelector('[data-testid*="stop"], [aria-label*="Stop" i], [aria-label*="Cancel" i]'));
+        const candidates = document.querySelectorAll(
+          '[data-testid="input-cancel-button"], [data-testid="send-button-loading"], [data-testid="send-button-pending"]'
+        );
+        for (let i = 0; i < candidates.length; i++) {
+          const el = candidates[i];
+          if (el.closest('#antigravity-ui-popup, [role="dialog"], [role="menu"]')) continue;
+          if (isVisibleBtn(el)) return true;
+        }
+        return false;
       } catch (_) { return false; }
     };
 
     const syncSoundTimer = () => {
       const want = Boolean(getCfg().respSound);
       if (want && !window.__AGY_SOUND_TIMER_ID__) {
+        lastConvPath = location.pathname;
         window.__AGY_SOUND_TIMER_ID__ = setInterval(() => {
           if (!getCfg().respSound) { syncSoundTimer(); return; }
           try {
+            // Reset immediately when user switches conversations so leaving a busy chat never rings
+            if (location.pathname !== lastConvPath) {
+              lastConvPath = location.pathname;
+              resetSoundState();
+              return;
+            }
             const busy = composerBusy();
+            const now = Date.now();
             if (busy) {
-              wasBusy = true;
+              if (!busySince) busySince = now;
+              if (now - busySince >= 1200) wasBusy = true;
               if (window.__AGY_COMPLETE_TIMER_ID__) {
                 clearTimeout(window.__AGY_COMPLETE_TIMER_ID__);
                 window.__AGY_COMPLETE_TIMER_ID__ = null;
               }
             } else if (wasBusy) {
               wasBusy = false;
+              busySince = 0;
               if (!window.__AGY_COMPLETE_TIMER_ID__) {
+                const convAtStart = lastConvPath;
                 window.__AGY_COMPLETE_TIMER_ID__ = setTimeout(() => {
                   window.__AGY_COMPLETE_TIMER_ID__ = null;
+                  if (location.pathname !== convAtStart) return;
                   if (composerBusy() || !getCfg().respSound) return;
                   window.__AGY_PLAY_RESP_SOUND__(false);
-                }, 850);
+                }, 1800);
               }
+            } else {
+              busySince = 0;
             }
           } catch (_) {}
         }, 650);
       } else if (!want && window.__AGY_SOUND_TIMER_ID__) {
         clearInterval(window.__AGY_SOUND_TIMER_ID__);
         window.__AGY_SOUND_TIMER_ID__ = null;
-        wasBusy = false;
-        if (window.__AGY_COMPLETE_TIMER_ID__) {
-          clearTimeout(window.__AGY_COMPLETE_TIMER_ID__);
-          window.__AGY_COMPLETE_TIMER_ID__ = null;
-        }
+        resetSoundState();
       }
     };
 

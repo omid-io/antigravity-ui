@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui42-fit-575";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui43-release-390";
 
 
 
@@ -5493,8 +5493,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'DIRECTION & LAYOUT': 'جهت و چیدمان',
     'Direction & Layout': 'جهت و چیدمان',
     'Direction & RTL': 'جهت و راست‌به‌چپ',
-    'Smart RTL': 'راست‌به‌چپ هوشمند',
-    'Force RTL': 'راست‌به‌چپ اجباری',
+    'Smart RTL': 'راست‌چین هوشمند',
+    'Force RTL': 'راست‌چین اجباری',
     'Persian UI': 'رابط فارسی',
     'Mirrored RTL': 'چیدمان آینه‌ای',
     'Top OS menu updates after Restart AGY.': 'منوی بالای برنامه پس از راه‌اندازی مجدد تغییر می‌کند.',
@@ -10301,27 +10301,32 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
               text-transform: uppercase; color: var(--rtl-text-muted);
               margin: 2px 0 6px; padding: 0 2px;
             }
-            .p-tr-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+            .p-tr-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
             .p-tr-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
             .p-tr-tile {
-              display: flex; align-items: center; justify-content: space-between; gap: 6px;
-              padding: 5px 9px; border-radius: 12px;
+              display: flex; align-items: center; justify-content: space-between; gap: 5px;
+              padding: 5px 7px; border-radius: 12px;
               border: 1px solid var(--rtl-border-subtle);
               background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
               min-width: 0;
             }
             .rtl-is-light .p-tr-tile { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
-            .p-tr-tile-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+            .p-tr-tile-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
             .p-tr-ico {
-              width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+              width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
               display: inline-flex; align-items: center; justify-content: center;
-              font-size: 11px; font-weight: 700;
+              font-size: 10px; font-weight: 700;
               background: rgba(255,255,255,0.07); color: var(--rtl-text-muted);
             }
             .rtl-is-light .p-tr-ico { background: #f1f5f9; color: #475569; }
             .p-tr-ico.accent { background: rgba(99,102,241,0.18); color: #818cf8; }
             .rtl-is-light .p-tr-ico.accent { background: #eef2ff; color: #4f46e5; }
-            .p-tr-lbl { font-size: 11px; font-weight: 600; color: var(--rtl-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .p-tr-lbl { font-size: 10.5px; font-weight: 600; color: var(--rtl-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .p-tr-grid2 .p-tr-tile { padding: 4px 6px; }
+            .p-tr-grid2 .p-tr-lbl { font-size: 10px; }
+            .p-tr-grid2 .rtl-switch { width: 32px; height: 18px; flex-shrink: 0; }
+            .p-tr-grid2 .rtl-slider::before { width: 12px; height: 12px; left: 3px; bottom: 3px; }
+            .p-tr-grid2 .rtl-switch input:checked + .rtl-slider::before { transform: translateX(14px); }
             .p-tr-font-tile {
               display: flex; align-items: center; gap: 7px;
               padding: 6px 8px; border-radius: 12px;
