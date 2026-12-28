@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5f";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5g";
 
 
 
@@ -6747,6 +6747,29 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       #antigravity-ui-popup[data-popup-lang="fa"] input[type="text"] {
         direction: ltr;
         text-align: center;
+      }
+      #antigravity-ui-popup[data-popup-lang="fa"],
+      #antigravity-ui-popup[data-popup-lang="fa"] *,
+      #antigravity-update-modal[dir="rtl"],
+      #antigravity-update-modal[dir="rtl"] * {
+        font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      }
+      #antigravity-ui-popup[data-popup-lang="fa"] code,
+      #antigravity-update-modal[dir="rtl"] code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+      }
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-card,
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-head,
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-check,
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-actions {
+        direction: rtl !important;
+      }
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-card {
+        text-align: right !important;
+      }
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-check {
+        display: flex !important;
+        width: 100% !important;
       }
       /* Unified Themes 2x3 Minimal Preview Cards (Light & Dark adaptive) */
       .p-theme-grid {
