@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui17-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui18-g1";
 
 
 
@@ -6414,6 +6414,106 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       .p-restart svg { transition: transform 0.35s ease; opacity: 0.85; }
       .p-restart:hover svg { transform: rotate(90deg); opacity: 1; }
       .p-restart.relaunching { opacity: 0.7; pointer-events: none; }
+      /* Restart Confirmation Overlay */
+      .p-confirm-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background: rgba(15, 23, 42, 0.36);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-radius: inherit;
+        direction: ltr !important;
+      }
+      .p-confirm-overlay.open { display: flex; }
+      .p-confirm-card {
+        width: 100%;
+        max-width: 274px;
+        padding: 16px;
+        border-radius: 16px;
+        background: var(--rtl-bg);
+        border: 1px solid var(--rtl-border);
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+        color: var(--rtl-text);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .p-confirm-head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .p-confirm-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(59, 130, 246, 0.14);
+        color: var(--rtl-accent);
+        flex-shrink: 0;
+      }
+      .p-confirm-title {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--rtl-text);
+      }
+      .p-confirm-desc {
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--rtl-text-muted);
+        margin: 0;
+      }
+      .p-confirm-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        color: var(--rtl-text-muted);
+        cursor: pointer;
+        user-select: none;
+        padding: 2px 0;
+      }
+      .p-confirm-check input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        accent-color: var(--rtl-accent);
+        cursor: pointer;
+      }
+      .p-confirm-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 2px;
+      }
+      .p-confirm-btn {
+        height: 28px;
+        padding: 0 13px;
+        border-radius: 9999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--rtl-border);
+        background: var(--rtl-card-bg);
+        color: var(--rtl-text);
+        transition: all 0.15s ease;
+      }
+      .p-confirm-btn:hover { border-color: var(--rtl-accent); color: var(--rtl-accent); }
+      .p-confirm-btn.primary {
+        background: var(--rtl-accent);
+        border-color: var(--rtl-accent);
+        color: #ffffff;
+      }
+      .p-confirm-btn.primary:hover { filter: brightness(1.06); color: #ffffff; }
       /* Unified Themes 2x3 Minimal Preview Cards (Light & Dark adaptive) */
       .p-theme-grid {
         display: grid;
@@ -10884,7 +10984,26 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
       </div>
 
-
+      <!-- Restart Confirmation Overlay -->
+      <div id="p-restart-confirm" class="p-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="p-restart-confirm-title">
+        <div class="p-confirm-card">
+          <div class="p-confirm-head">
+            <span class="p-confirm-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            </span>
+            <div id="p-restart-confirm-title" class="p-confirm-title">Restart Antigravity?</div>
+          </div>
+          <p class="p-confirm-desc">All open windows and active sessions will close and reopen automatically.</p>
+          <label class="p-confirm-check">
+            <input id="p-restart-dont-ask" type="checkbox" />
+            <span>Don't ask again</span>
+          </label>
+          <div class="p-confirm-actions">
+            <button id="p-restart-cancel" type="button" class="p-confirm-btn">Cancel</button>
+            <button id="p-restart-ok" type="button" class="p-confirm-btn primary">Restart</button>
+          </div>
+        </div>
+      </div>
 
     </div>
 
@@ -11709,21 +11828,77 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
   });
 
   const restartBtn = $('p-btn-restart-agy');
+  const restartConfirm = $('p-restart-confirm');
+  const restartDontAsk = $('p-restart-dont-ask');
+  const restartCancel = $('p-restart-cancel');
+  const restartOk = $('p-restart-ok');
+
+  async function doRestartAgy() {
+    if (!restartBtn) return;
+    restartBtn.classList.add('relaunching');
+    const lbl = $('p-restart-text');
+    if (lbl) lbl.textContent = 'Restarting...';
+    for (const port of [58888, 58889]) {
+      try {
+        const r = await fetch('http://127.0.0.1:' + port + '/api/relaunch', { method: 'POST', signal: AbortSignal.timeout(4000) });
+        if (r.ok) return;
+      } catch (_) {}
+    }
+    setTimeout(() => {
+      restartBtn.classList.remove('relaunching');
+      if (lbl) lbl.textContent = 'Restart AGY';
+    }, 2500);
+  }
+
+  function closeRestartConfirm() {
+    if (restartConfirm) restartConfirm.classList.remove('open');
+    if (restartDontAsk) restartDontAsk.checked = false;
+  }
+
   if (restartBtn) {
-    restartBtn.addEventListener('click', async () => {
-      restartBtn.classList.add('relaunching');
-      const lbl = $('p-restart-text');
-      if (lbl) lbl.textContent = 'Restarting...';
-      for (const port of [58888, 58889]) {
-        try {
-          const r = await fetch('http://127.0.0.1:' + port + '/api/relaunch', { method: 'POST', signal: AbortSignal.timeout(4000) });
-          if (r.ok) return;
-        } catch (_) {}
+    restartBtn.addEventListener('click', () => {
+      if (currentConfig && currentConfig.confirmRestart === false) {
+        doRestartAgy();
+        return;
       }
-      setTimeout(() => {
-        restartBtn.classList.remove('relaunching');
-        if (lbl) lbl.textContent = 'Restart AGY';
-      }, 2500);
+      if (restartConfirm) {
+        if (restartDontAsk) restartDontAsk.checked = false;
+        restartConfirm.classList.add('open');
+      } else {
+        doRestartAgy();
+      }
+    });
+  }
+  if (restartCancel) restartCancel.addEventListener('click', closeRestartConfirm);
+  if (restartConfirm) {
+    restartConfirm.addEventListener('click', (e) => {
+      if (e.target === restartConfirm) closeRestartConfirm();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && restartConfirm.classList.contains('open')) {
+        closeRestartConfirm();
+      }
+    });
+  }
+  if (restartOk) {
+    restartOk.addEventListener('click', async () => {
+      const skipNext = Boolean(restartDontAsk && restartDontAsk.checked);
+      closeRestartConfirm();
+      if (skipNext) {
+        currentConfig = { ...currentConfig, confirmRestart: false };
+        for (const port of [58888, 58889]) {
+          try {
+            const r = await fetch('http://127.0.0.1:' + port + '/api/config', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(currentConfig),
+              signal: AbortSignal.timeout(2500)
+            });
+            if (r.ok) break;
+          } catch (_) {}
+        }
+      }
+      doRestartAgy();
     });
   }
 

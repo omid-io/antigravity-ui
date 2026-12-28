@@ -546,6 +546,38 @@
     display: inline-flex; align-items: center; gap: 5px;
   }
   .p-restart:hover { border-color: var(--pop-accent); color: var(--pop-accent); }
+  .p-confirm-overlay {
+    position: absolute; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px); border-radius: inherit; direction: ltr;
+  }
+  .p-confirm-overlay.open { display: flex; }
+  .p-confirm-card {
+    width: 100%; max-width: 274px; padding: 16px; border-radius: 16px;
+    background: var(--pop-bg); border: 1px solid var(--pop-border);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28); color: var(--pop-text);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .p-confirm-head { display: flex; align-items: center; gap: 9px; }
+  .p-confirm-icon {
+    width: 30px; height: 30px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(59, 130, 246, 0.14); color: var(--pop-accent); flex-shrink: 0;
+  }
+  .p-confirm-title { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .p-confirm-desc { font-size: 11.5px; line-height: 1.45; color: var(--pop-muted); margin: 0; }
+  .p-confirm-check {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--pop-muted); cursor: pointer; user-select: none;
+  }
+  .p-confirm-check input { width: 14px; height: 14px; margin: 0; accent-color: var(--pop-accent); cursor: pointer; }
+  .p-confirm-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+  .p-confirm-btn {
+    height: 28px; padding: 0 13px; border-radius: 9999px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--pop-border); background: var(--pop-card); color: var(--pop-text);
+  }
+  .p-confirm-btn.primary { background: var(--pop-accent); border-color: var(--pop-accent); color: #fff; }
   .rtl-star-badge {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
     border-radius: 9999px; background: var(--pop-card);
@@ -888,8 +920,25 @@
 
       <footer class="p-footer" style="direction:ltr">
         <a href="https://github.com/omid-io/antigravity-ui" target="_blank" class="rtl-star-badge">★ Star on GitHub</a>
-        <button class="p-restart" type="button" data-i18n="relaunch">Restart AGY</button>
+        <button class="p-restart" id="mock-restart-btn" type="button" data-i18n="relaunch">Restart AGY</button>
       </footer>
+      <div id="mock-restart-confirm" class="p-confirm-overlay" role="dialog" aria-modal="true">
+        <div class="p-confirm-card">
+          <div class="p-confirm-head">
+            <span class="p-confirm-icon">↻</span>
+            <div class="p-confirm-title" data-i18n="confirmRestartTitle">Restart Antigravity?</div>
+          </div>
+          <p class="p-confirm-desc" data-i18n="confirmRestartDesc">All open windows and active sessions will close and reopen automatically.</p>
+          <label class="p-confirm-check">
+            <input id="mock-dont-ask" type="checkbox" />
+            <span data-i18n="dontAskAgain">Don't ask again</span>
+          </label>
+          <div class="p-confirm-actions">
+            <button id="mock-restart-cancel" type="button" class="p-confirm-btn" data-i18n="cancel">Cancel</button>
+            <button id="mock-restart-ok" type="button" class="p-confirm-btn primary" data-i18n="restart">Restart</button>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -915,7 +964,10 @@
       sepSidebar: 'SIDEBAR', secSidebar: 'SIDEBAR LAYOUT', floatingSb: 'Floating Sidebar',
       compactSb: 'Compact Density', narrowSb: 'Narrow Sidebar', sbWidth: 'Width',
       secSbFont: 'SIDEBAR FONT & FIXES', sbFontSize: 'Sidebar Font Size', visFixes: 'Visual Overlap Fixes',
-      saved: 'Live synced · EN default', relaunch: 'Relaunch'
+      saved: 'Live synced · EN default', relaunch: 'Relaunch',
+      confirmRestartTitle: 'Restart Antigravity?',
+      confirmRestartDesc: 'All open windows and active sessions will close and reopen automatically.',
+      dontAskAgain: "Don't ask again", cancel: 'Cancel', restart: 'Restart'
     },
     fa: {
       title: 'استودیوی ظاهر آنتی‌گرویتی',
@@ -937,7 +989,10 @@
       sepSidebar: 'سایدبار', secSidebar: 'چیدمان سایدبار', floatingSb: 'سایدبار شناور',
       compactSb: 'حالت فشرده', narrowSb: 'سایدبار باریک', sbWidth: 'عرض',
       secSbFont: 'فونت سایدبار و اصلاحات', sbFontSize: 'اندازه فونت سایدبار', visFixes: 'رفع تداخل‌های بصری',
-      saved: 'همگام‌سازی زنده', relaunch: 'ری‌لانچ'
+      saved: 'همگام‌سازی زنده', relaunch: 'ری‌لانچ',
+      confirmRestartTitle: 'ریستارت آنتی‌گرویتی؟',
+      confirmRestartDesc: 'همه پنجره‌ها و نشست‌های فعال بسته و دوباره باز می‌شوند.',
+      dontAskAgain: 'دیگه نپرس', cancel: 'انصراف', restart: 'ریستارت'
     }
   };
 
@@ -1049,6 +1104,24 @@
     document.querySelectorAll('[data-dirbtn]').forEach(x => x.classList.remove('active'));
     btn.classList.add('active');
   });
+
+  const mockRestartBtn = document.getElementById('mock-restart-btn');
+  const mockRestartConfirm = document.getElementById('mock-restart-confirm');
+  const mockDontAsk = document.getElementById('mock-dont-ask');
+  let mockSkipRestartConfirm = false;
+  if (mockRestartBtn && mockRestartConfirm) {
+    mockRestartBtn.onclick = () => {
+      if (mockSkipRestartConfirm) return;
+      mockDontAsk.checked = false;
+      mockRestartConfirm.classList.add('open');
+    };
+    document.getElementById('mock-restart-cancel').onclick = () => mockRestartConfirm.classList.remove('open');
+    document.getElementById('mock-restart-ok').onclick = () => {
+      if (mockDontAsk.checked) mockSkipRestartConfirm = true;
+      mockRestartConfirm.classList.remove('open');
+    };
+    mockRestartConfirm.onclick = (e) => { if (e.target === mockRestartConfirm) mockRestartConfirm.classList.remove('open'); };
+  }
 
   renderTabs();
   renderPanes();
