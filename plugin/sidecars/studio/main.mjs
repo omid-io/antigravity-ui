@@ -6348,11 +6348,15 @@ function startLocalUpdateServer(port = 58888) {
 
             try { writeFileSync(LEGACY_CONFIG_PATH, jsonStr, 'utf8'); } catch (_) {}
 
+            const prevGt = currentActiveConfig?.globalTheme;
+            const prevSec = JSON.stringify(currentActiveConfig?.themeSections || {});
+            const themeChanged = prevGt !== data?.globalTheme || prevSec !== JSON.stringify(data?.themeSections || {});
+
             currentActiveConfig = data;
 
-            notifyBootloaderApply(true);
+            notifyBootloaderApply(!themeChanged);
 
-            injectToLiveWindows(data);
+            injectToLiveWindows(data, themeChanged);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
 

@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui11-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui12-g1";
 
 
 
@@ -5487,6 +5487,18 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if (!c) return;
     window.__ANTIGRAVITY_CONFIG__ = c;
     try { localStorage.setItem('__antigravity_ui_config__', JSON.stringify(c)); } catch (_) {}
+    try {
+      const htmlEl = document.documentElement;
+      const gt = c.globalTheme || 'soft';
+      if (gt && gt !== 'default') {
+        htmlEl.setAttribute('data-ag-global-theme', gt);
+      } else {
+        htmlEl.removeAttribute('data-ag-global-theme');
+      }
+      const sec = c.themeSections || {};
+      const activeSec = ['shell', 'sidebar', 'composer', 'bubble', 'cards'].filter(k => sec[k] !== false);
+      htmlEl.setAttribute('data-ag-theme-sections', activeSec.join(','));
+    } catch (_) {}
   }
 
   // Initial apply right now!
