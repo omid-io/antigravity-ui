@@ -61,6 +61,9 @@ function generatePresetComponentVars(preset, isDark) {
 
   const p = (preset || 'none').toLowerCase();
 
+  const globalVars = getGlobalThemePresetVars(p, isDark);
+  if (globalVars) return globalVars;
+
 
 
   if (p === 'clay') {
@@ -1406,6 +1409,15 @@ import http from 'node:http';
 import { generatePopupBundle } from './popup-engine.js';
 
 import { installBootloaderToAsar, inspectBootloaderState, resolveDefaultAsarPath } from './asar-healer.mjs';
+import {
+  normalizeGlobalTheme,
+  normalizeThemeSections,
+  getGlobalThemesCss,
+  getGlobalThemeRuntimeJs,
+  getGlobalThemePresetVars,
+  getThemeBubbleStyle,
+  DEFAULT_THEME_SECTIONS,
+} from './global-themes.mjs';
 
 let SidecarApp;
 let Response;
@@ -1647,9 +1659,16 @@ function generateScriptParts(c) {
 
   const codeFont = c.codeFont ? c.codeFont.trim() : '';
 
-  const userMsgEnabled = c.userMsgEnabled !== false;
+  const globalTheme = normalizeGlobalTheme(c.globalTheme);
 
-  const inputBoxEnabled = Boolean(c.inputBoxEnabled);
+  const themeSections = normalizeThemeSections(c.themeSections);
+
+  const isThemeActive = globalTheme !== 'default';
+
+  /* Single Source of Truth: only Themes tab controls theme injection */
+  const userMsgEnabled = isThemeActive && themeSections.bubble;
+
+  const inputBoxEnabled = isThemeActive && themeSections.composer;
 
 
 
@@ -1665,7 +1684,7 @@ function generateScriptParts(c) {
 
     borderRadius: '14',
 
-    shadow: 'clay',
+    shadow: isThemeActive ? globalTheme : 'none',
 
     ...(c.userMsgDark || {})
 
@@ -1685,7 +1704,7 @@ function generateScriptParts(c) {
 
     borderRadius: '14',
 
-    shadow: 'clay',
+    shadow: isThemeActive ? globalTheme : 'none',
 
     ...(c.userMsgLight || {})
 
@@ -1693,91 +1712,109 @@ function generateScriptParts(c) {
 
 
 
-  const isLightClay = userMsgLight.shadow === 'clay';
+  const lightBubbleOverride = getThemeBubbleStyle(globalTheme, false);
 
-  const isDarkClay = userMsgDark.shadow === 'clay';
-
-  const isLightSoft = userMsgLight.shadow === 'soft';
-
-  const isDarkSoft = userMsgDark.shadow === 'soft';
-
-  const isLight3D = userMsgLight.shadow === '3d';
-
-  const isDark3D = userMsgDark.shadow === '3d';
-
-  const isLightGlow = userMsgLight.shadow === 'glow';
-
-  const isDarkGlow = userMsgDark.shadow === 'glow';
+  const darkBubbleOverride = getThemeBubbleStyle(globalTheme, true);
 
 
 
-  const lightPresetName = (userMsgLight.preset || userMsgLight.shadow || 'none').toLowerCase();
+  const isLightClay = globalTheme === 'clay';
 
-  const darkPresetName = (userMsgDark.preset || userMsgDark.shadow || 'none').toLowerCase();
+  const isDarkClay = globalTheme === 'clay';
 
-  const lightComponentVars = generatePresetComponentVars(lightPresetName, false) + generateStableChatContentVars(false);
+  const isLightSoft = globalTheme === 'soft';
 
-  const darkComponentVars = generatePresetComponentVars(darkPresetName, true) + generateStableChatContentVars(true);
+  const isDarkSoft = globalTheme === 'soft';
+
+  const isLight3D = false;
+
+  const isDark3D = false;
+
+  const isLightGlow = false;
+
+  const isDarkGlow = false;
 
 
 
-  const lightBg = isLightClay ? 'linear-gradient(145deg, #f0f6ff 0%, #e2ecfa 100%)' :
+  const lightPresetName = isThemeActive ? globalTheme : 'none';
+
+  const darkPresetName = isThemeActive ? globalTheme : 'none';
+
+  const lightComponentVars = (isThemeActive && themeSections.cards ? generatePresetComponentVars(lightPresetName, false) : '') + generateStableChatContentVars(false);
+
+  const darkComponentVars = (isThemeActive && themeSections.cards ? generatePresetComponentVars(darkPresetName, true) : '') + generateStableChatContentVars(true);
+
+
+
+  const lightBg = lightBubbleOverride ? lightBubbleOverride.bg :
+
+                  (isLightClay ? 'linear-gradient(145deg, #f0f6ff 0%, #e2ecfa 100%)' :
 
                   (isLightSoft ? 'linear-gradient(135deg, #eaf1fb 0%, #dfeaf8 100%)' :
 
                   (isLight3D ? 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)' :
 
-                  (isLightGlow ? '#ffffff' : userMsgLight.bg)));
+                  (isLightGlow ? '#ffffff' : userMsgLight.bg))));
 
 
 
-  const lightText = isLightClay ? '#0f172a' : (isLightSoft ? '#243a59' : (isLight3D ? '#0f172a' : userMsgLight.text));
+  const lightText = lightBubbleOverride ? lightBubbleOverride.text :
+
+                    (isLightClay ? '#0f172a' : (isLightSoft ? '#243a59' : (isLight3D ? '#0f172a' : userMsgLight.text)));
 
 
 
-  const lightBorder = isLightClay ? 'rgba(255, 255, 255, 0.95)' :
+  const lightBorder = lightBubbleOverride ? lightBubbleOverride.border :
+
+                      (isLightClay ? 'rgba(255, 255, 255, 0.95)' :
 
                       (isLightSoft ? '#c2d5ed' :
 
                       (isLight3D ? '#94a3b8' :
 
-                      (isLightGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgLight.border)));
+                      (isLightGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgLight.border))));
 
 
 
-  const lightBorderWidth = (isLightClay || isLight3D || isLightGlow) ? '1.5' : (userMsgLight.borderWidth || '1');
+  const lightBorderWidth = lightBubbleOverride ? lightBubbleOverride.borderWidth : ((isLightClay || isLight3D || isLightGlow) ? '1.5' : (userMsgLight.borderWidth || '1'));
 
-  const lightBorderRadius = (userMsgLight && userMsgLight.borderRadius) || '14';
+  const lightBorderRadius = lightBubbleOverride ? lightBubbleOverride.borderRadius : ((userMsgLight && userMsgLight.borderRadius) || '14');
 
 
 
-  const darkBg = isDarkClay ? 'linear-gradient(145deg, #1e2638 0%, #141b29 100%)' :
+  const darkBg = darkBubbleOverride ? darkBubbleOverride.bg :
+
+                 (isDarkClay ? 'linear-gradient(145deg, #1e2638 0%, #141b29 100%)' :
 
                  (isDarkSoft ? 'linear-gradient(112deg, rgba(30, 41, 59, 0.95) 0%, rgba(23, 32, 48, 0.93) 50%, rgba(15, 23, 42, 0.92) 100%)' :
 
                  (isDark3D ? 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)' :
 
-                 (isDarkGlow ? '#0b101b' : userMsgDark.bg)));
+                 (isDarkGlow ? '#0b101b' : userMsgDark.bg))));
 
 
 
-  const darkText = isDarkClay ? '#f8fafc' : (isDarkSoft ? '#e2e8f0' : (isDark3D ? '#f8fafc' : userMsgDark.text));
+  const darkText = darkBubbleOverride ? darkBubbleOverride.text :
+
+                   (isDarkClay ? '#f8fafc' : (isDarkSoft ? '#e2e8f0' : (isDark3D ? '#f8fafc' : userMsgDark.text)));
 
 
 
-  const darkBorder = isDarkClay ? 'rgba(147, 197, 253, 0.24)' :
+  const darkBorder = darkBubbleOverride ? darkBubbleOverride.border :
+
+                     (isDarkClay ? 'rgba(147, 197, 253, 0.24)' :
 
                      (isDarkSoft ? 'rgba(255, 255, 255, 0.16)' :
 
                      (isDark3D ? '#334155' :
 
-                     (isDarkGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgDark.border)));
+                     (isDarkGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgDark.border))));
 
 
 
-  const darkBorderWidth = (isDarkClay || isDark3D || isDarkGlow) ? '1.5' : (userMsgDark.borderWidth || '1');
+  const darkBorderWidth = darkBubbleOverride ? darkBubbleOverride.borderWidth : ((isDarkClay || isDark3D || isDarkGlow) ? '1.5' : (userMsgDark.borderWidth || '1'));
 
-  const darkBorderRadius = (userMsgDark && userMsgDark.borderRadius) || '14';
+  const darkBorderRadius = darkBubbleOverride ? darkBubbleOverride.borderRadius : ((userMsgDark && userMsgDark.borderRadius) || '14');
 
 
 
@@ -2031,9 +2068,9 @@ function generateScriptParts(c) {
 
 
 
-  const darkShadow = getShadowCSS(userMsgDark.shadow, darkBorder, 'dark');
+  const darkShadow = darkBubbleOverride ? darkBubbleOverride.shadow : getShadowCSS(globalTheme, darkBorder, 'dark');
 
-  const lightShadow = getShadowCSS(userMsgLight.shadow, lightBorder, 'light');
+  const lightShadow = lightBubbleOverride ? lightBubbleOverride.shadow : getShadowCSS(globalTheme, lightBorder, 'light');
 
 
 
@@ -4666,7 +4703,7 @@ function generateScriptParts(c) {
 
       ` : ''}
 
-
+      ${getGlobalThemesCss(globalTheme, themeSections)}
 
     `;
 
@@ -5081,6 +5118,8 @@ function generateScriptParts(c) {
 
     }
 
+    ${getGlobalThemeRuntimeJs(globalTheme, themeSections)}
+
   `;
 
   return { css: cssText, runtimeJs };
@@ -5284,43 +5323,81 @@ function getAntigravityExecutablePath() {
 
 function triggerAppRelaunch() {
   const exePath = getAntigravityExecutablePath();
-  const sidecarPid = process.pid;
+  const workDir = dirname(exePath);
   let helper;
   if (process.platform === 'win32') {
-    helper = [
-      "const { execSync, spawn } = require('child_process');",
-      `const exe = ${JSON.stringify(exePath)};`,
-      `const selfPid = ${Number(sidecarPid)};`,
-      'setTimeout(() => {',
-      '  try { execSync("taskkill /IM Antigravity.exe /T /F", { stdio: "ignore" }); } catch {}',
-      '  setTimeout(() => {',
-      '    try { spawn(exe, [], { detached: true, stdio: "ignore" }).unref(); } catch {}',
-      '    try { process.exit(0); } catch {}',
-      '  }, 600);',
-      '}, 200);',
-    ].join(' ');
-  } else {
-    const procName = process.platform === 'darwin' ? 'Antigravity' : 'antigravity';
-    helper = [
-      "const { execSync, spawn } = require('child_process');",
-      `const exe = ${JSON.stringify(exePath)};`,
-      `const proc = ${JSON.stringify(procName)};`,
-      'setTimeout(() => {',
-      '  try { execSync(`pkill -x "${proc}"`, { stdio: "ignore" }); } catch {}',
-      '  setTimeout(() => {',
-      '    try { spawn(exe, [], { detached: true, stdio: "ignore" }).unref(); } catch {}',
-      '    try { process.exit(0); } catch {}',
-      '  }, 600);',
-      '}, 200);',
-    ].join(' ');
+    // Portable equivalent of restart-antigravity.ps1 (no hardcoded desktop paths)
+    const lockFile = join(process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'), 'Antigravity', 'lockfile');
+    const psScript = [
+      "$ErrorActionPreference = 'Continue'",
+      `$exePath = ${JSON.stringify(exePath).replace(/"/g, "'")}`,
+      `$workDir = ${JSON.stringify(workDir).replace(/"/g, "'")}`,
+      `$lockFile = ${JSON.stringify(lockFile).replace(/"/g, "'")}`,
+      'function Get-TargetProcesses {',
+      '  $list = @()',
+      "  $ag = Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue",
+      '  if ($ag) { $list += $ag }',
+      '  try {',
+      "    $ls = Get-CimInstance Win32_Process -Filter \"Name='language_server.exe'\" -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($workDir, [StringComparison]::OrdinalIgnoreCase) }",
+      '    if ($ls) { foreach ($item in $ls) { $p = Get-Process -Id $item.ProcessId -ErrorAction SilentlyContinue; if ($p) { $list += $p } } }',
+      '  } catch {}',
+      '  return $list',
+      '}',
+      '# 1. Graceful close main windows',
+      'foreach ($p in @(Get-TargetProcesses)) {',
+      "  if ($p.ProcessName -eq 'Antigravity' -and $p.MainWindowHandle -ne [IntPtr]::Zero) {",
+      '    try { [void]$p.CloseMainWindow() } catch {}',
+      '  }',
+      '}',
+      '$grace = (Get-Date).AddSeconds(2.5)',
+      'while ((Get-Date) -lt $grace) { if (@(Get-TargetProcesses).Count -eq 0) { break }; Start-Sleep -Milliseconds 200 }',
+      '# 2. Force kill remaining Antigravity.exe tree + matching language_server.exe',
+      'if (@(Get-TargetProcesses).Count -gt 0) {',
+      '  try { $null = & taskkill.exe /F /IM Antigravity.exe /T 2>&1 } catch {}',
+      '  foreach ($p in @(Get-TargetProcesses)) { try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch {} }',
+      '}',
+      '$wait = (Get-Date).AddSeconds(6)',
+      'while ((Get-Date) -lt $wait) { if (@(Get-TargetProcesses).Count -eq 0) { break }; Start-Sleep -Milliseconds 250 }',
+      '# 3. Wait briefly for Electron lockfile release (never delete)',
+      '$lockDeadline = (Get-Date).AddSeconds(4)',
+      'while ((Get-Date) -lt $lockDeadline -and (Test-Path -LiteralPath $lockFile)) {',
+      '  try { $fs = [System.IO.File]::Open($lockFile, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None); $fs.Close(); break } catch { Start-Sleep -Milliseconds 200 }',
+      '}',
+      'Start-Sleep -Milliseconds 800',
+      '# 4. Relaunch Antigravity cleanly',
+      'Start-Process -FilePath $exePath -WorkingDirectory $workDir',
+    ].join('; ');
+    const child = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', psScript], {
+      detached: true,
+      stdio: 'ignore',
+    });
+    child.unref();
+    return { relaunching: true, platform: 'win32' };
   }
+  const procName = process.platform === 'darwin' ? 'Antigravity' : 'antigravity';
+  helper = [
+    "const { execSync, spawn } = require('child_process');",
+    `const exe = ${JSON.stringify(exePath)};`,
+    `const cwd = ${JSON.stringify(workDir)};`,
+    `const proc = ${JSON.stringify(procName)};`,
+    'setTimeout(() => {',
+    '  try { execSync(`pkill -TERM -x "${proc}"`, { stdio: "ignore" }); } catch {}',
+    '  setTimeout(() => {',
+    '    try { execSync(`pkill -KILL -x "${proc}"`, { stdio: "ignore" }); } catch {}',
+    '    setTimeout(() => {',
+    '      try { spawn(exe, [], { cwd, detached: true, stdio: "ignore" }).unref(); } catch {}',
+    '      try { process.exit(0); } catch {}',
+    '    }, 800);',
+    '  }, 2000);',
+    '}, 200);',
+  ].join(' ');
   const child = spawn(process.execPath, ['-e', helper], {
     detached: true,
     stdio: 'ignore',
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
   });
   child.unref();
-  return { relaunching: true };
+  return { relaunching: true, platform: process.platform };
 }
 
 
@@ -5763,6 +5840,8 @@ async function downloadAndApplyUpdate() {
       { name: 'agy-boot.js', rel: 'plugin/sidecars/studio/agy-boot.js', dest: join(HERE, 'agy-boot.js') },
 
       { name: 'popup-engine.js', rel: 'plugin/sidecars/studio/popup-engine.js', dest: join(HERE, 'popup-engine.js') },
+
+      { name: 'global-themes.mjs', rel: 'plugin/sidecars/studio/global-themes.mjs', dest: join(HERE, 'global-themes.mjs') },
 
       { name: 'main.mjs', rel: 'plugin/sidecars/studio/main.mjs', dest: join(HERE, 'main.mjs') },
 
@@ -6411,6 +6490,10 @@ function loadConfig() {
       narrowSidebarWidth: 185,
 
       floatingSidebar: true,
+
+      globalTheme: 'soft',
+
+      themeSections: { ...DEFAULT_THEME_SECTIONS },
 
       userMsgEnabled: true,
 

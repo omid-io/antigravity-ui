@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui5";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui9-g1";
 
 
 
@@ -6365,6 +6365,187 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+      .p-header-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .p-restart {
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        border: 1px solid var(--rtl-border);
+        background: var(--rtl-card-bg);
+        color: var(--rtl-text);
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .p-restart:hover {
+        border-color: var(--rtl-accent);
+        color: var(--rtl-accent);
+        transform: translateY(-1px);
+      }
+      .p-restart svg { transition: transform 0.35s ease; opacity: 0.85; }
+      .p-restart:hover svg { transform: rotate(90deg); opacity: 1; }
+      .p-restart.relaunching { opacity: 0.7; pointer-events: none; }
+      /* Unified Themes 2x3 Minimal Preview Cards (Light & Dark adaptive) */
+      .p-theme-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .p-gt-card {
+        position: relative;
+        height: 54px;
+        border-radius: 13px;
+        padding: 9px 11px;
+        cursor: pointer;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--rtl-border);
+        transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+        user-select: none;
+      }
+      .p-gt-card:hover { transform: translateY(-1.5px); }
+      .p-gt-card.active {
+        outline: 2px solid var(--rtl-accent);
+        outline-offset: -1px;
+      }
+      .p-gt-card[data-gt="default"].active {
+        border-style: solid;
+        border-color: var(--rtl-accent);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+      }
+      .p-gt-card::before, .p-gt-card::after {
+        content: '';
+        position: absolute;
+        pointer-events: none;
+      }
+      .p-gt-name {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .p-gt-check {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: var(--rtl-accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .p-gt-card.active .p-gt-check { display: inline-flex; }
+      .p-gt-card[data-gt="default"] {
+        background: #1a1d24;
+        border: 1px dashed rgba(255, 255, 255, 0.22);
+        color: #cbd5e1;
+      }
+      body.light .p-gt-card[data-gt="default"], body.theme-light .p-gt-card[data-gt="default"], html[data-ag-color-scheme="light"] .p-gt-card[data-gt="default"] {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        color: #475569;
+      }
+      .p-gt-card[data-gt="glassmorphism"] {
+        background: radial-gradient(circle at 82% 18%, rgba(129, 140, 248, 0.42), transparent 58%), radial-gradient(circle at 12% 92%, rgba(56, 189, 248, 0.26), transparent 52%), rgba(22, 30, 54, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(14px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(0, 0, 0, 0.28);
+        color: #f8fafc;
+      }
+      body.light .p-gt-card[data-gt="glassmorphism"], body.theme-light .p-gt-card[data-gt="glassmorphism"], html[data-ag-color-scheme="light"] .p-gt-card[data-gt="glassmorphism"] {
+        background: radial-gradient(circle at 84% 18%, rgba(129, 140, 248, 0.28), transparent 58%), radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.24), transparent 54%), rgba(255, 255, 255, 0.80);
+        border: 1px solid rgba(99, 102, 241, 0.22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 6px 16px rgba(99, 102, 241, 0.12);
+        color: #1e293b;
+      }
+      .p-gt-card[data-gt="apple"] {
+        background: linear-gradient(180deg, #2c2c30 0%, #1c1c1f 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        color: #f5f5f7;
+        padding-top: 18px;
+      }
+      body.light .p-gt-card[data-gt="apple"], body.theme-light .p-gt-card[data-gt="apple"], html[data-ag-color-scheme="light"] .p-gt-card[data-gt="apple"] {
+        background: linear-gradient(180deg, #ffffff 0%, #ececf1 100%);
+        border: 1px solid rgba(0, 0, 0, 0.11);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1);
+        color: #1d1d1f;
+      }
+      .p-gt-card[data-gt="apple"]::before {
+        left: 10px; top: 9px; width: 6.5px; height: 6.5px; border-radius: 999px;
+        background: #ff5f57; box-shadow: 10px 0 0 #febc2e, 20px 0 0 #28c840;
+      }
+      .p-gt-card[data-gt="apple"]::after {
+        right: 9px; top: 10px; width: 28px; height: 4px; border-radius: 999px;
+        background: rgba(10, 132, 255, 0.78);
+      }
+      .p-gt-card[data-gt="liquid-glass"] {
+        background: linear-gradient(145deg, rgba(125, 211, 252, 0.28) 0%, rgba(16, 26, 48, 0.78) 48%, rgba(56, 189, 248, 0.28) 100%);
+        border: 1px solid rgba(186, 230, 253, 0.42);
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.22), inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(56, 189, 248, 0.26);
+        color: #f8fafc;
+      }
+      body.light .p-gt-card[data-gt="liquid-glass"], body.theme-light .p-gt-card[data-gt="liquid-glass"], html[data-ag-color-scheme="light"] .p-gt-card[data-gt="liquid-glass"] {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(219, 240, 255, 0.92) 52%, rgba(236, 246, 255, 0.96) 100%);
+        border: 1px solid rgba(56, 189, 248, 0.40);
+        border-radius: 16px;
+        box-shadow: 0 8px 18px rgba(14, 165, 233, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(125, 211, 252, 0.38);
+        color: #0c4a6e;
+      }
+      .p-gt-card[data-gt="liquid-glass"]::before {
+        left: -18%; top: -55%; width: 72%; height: 170%; transform: rotate(22deg);
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+      }
+      .p-gt-card[data-gt="soft"] {
+        background: linear-gradient(145deg, #223047 0%, #192233 100%);
+        border: 1px solid rgba(147, 197, 253, 0.18);
+        border-radius: 14px;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: #dbeafe;
+      }
+      body.light .p-gt-card[data-gt="soft"], body.theme-light .p-gt-card[data-gt="soft"], html[data-ag-color-scheme="light"] .p-gt-card[data-gt="soft"] {
+        background: linear-gradient(145deg, #f3f7fe 0%, #e1ecfc 100%);
+        border: 1px solid #c9dbf5;
+        border-radius: 14px;
+        box-shadow: 0 6px 14px rgba(67, 105, 169, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+        color: #1e3a5f;
+      }
+      .p-gt-card[data-gt="clay"] {
+        background: linear-gradient(155deg, #2c3a57 0%, #1d273c 100%);
+        border: 1.5px solid rgba(147, 197, 253, 0.24);
+        border-radius: 16px;
+        box-shadow: 6px 8px 16px rgba(0, 0, 0, 0.42), inset -3px -3px 7px rgba(0, 0, 0, 0.34), inset 3px 3px 7px rgba(255, 255, 255, 0.12);
+        color: #f1f5f9;
+      }
+      body.light .p-gt-card[data-gt="clay"], body.theme-light .p-gt-card[data-gt="clay"], html[data-ag-color-scheme="light"] .p-gt-card[data-gt="clay"] {
+        background: linear-gradient(155deg, #f5f8ff 0%, #dde6f7 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.96);
+        border-radius: 16px;
+        box-shadow: 5px 7px 14px rgba(148, 163, 184, 0.36), inset -3px -3px 7px rgba(186, 202, 228, 0.56), inset 3px 3px 7px rgba(255, 255, 255, 0.98);
+        color: #1e293b;
+      }
       .rtl-main-nav {
 
 
@@ -9603,27 +9784,22 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          <button id="p-btn-close" type="button" style="background: none; border: none; cursor: pointer; color: var(--rtl-text-muted); width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease;" title="Close">
-
-
-
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-
-
-
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-
-
-
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-
-
-
-            </svg>
-
-
-
-          </button>
+          <div class="p-header-actions">
+            <button id="p-btn-check-update" type="button" class="rtl-version-capsule" title="v${currentVersion} - Click to check for updates">
+              <span id="p-version-text">v${currentVersion}</span>
+              <span id="p-capsule-icon-wrap" style="display: inline-flex; align-items: center; justify-content: center;">
+                <svg class="rtl-capsule-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                </svg>
+              </span>
+            </button>
+            <button id="p-btn-close" type="button" style="background: none; border: none; cursor: pointer; color: var(--rtl-text-muted); width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease;" title="Close">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
 
 
 
@@ -9635,62 +9811,24 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        <!-- 3 Tabs Switcher -->
-
-
-
+        <!-- 4 Tabs Switcher -->
         <div class="rtl-main-nav">
-
-
-
           <button type="button" class="rtl-main-nav-btn active" data-tab="ptab-typo">
-
-
-
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
-
-
-
-            <span>Typography</span>
-
-
-
+            <span>General</span>
           </button>
-
-
-
+          <button type="button" class="rtl-main-nav-btn" data-tab="ptab-global-themes">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+            <span>Themes</span>
+          </button>
           <button type="button" class="rtl-main-nav-btn" data-tab="ptab-theme">
-
-
-
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
-
-
-
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
             <span>Chat</span>
-
-
-
           </button>
-
-
-
           <button type="button" class="rtl-main-nav-btn" data-tab="ptab-sidebar">
-
-
-
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-
-
-
             <span>Sidebar</span>
-
-
-
           </button>
-
-
-
         </div>
 
 
@@ -10027,58 +10165,87 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        <!-- TAB 2: Themes & Bubbles -->
-
-
-
-        <div id="ptab-theme" class="rtl-tab-view">
-
-
+        <!-- TAB 2: Unified Themes -->
+        <div id="ptab-global-themes" class="rtl-tab-view">
+          <div class="rtl-card">
+            <div class="rtl-section-header">
+              <span>THEMES</span>
+            </div>
+            <div class="p-theme-grid" id="p-global-theme-grid">
+              <div class="p-gt-card" data-gt="default"><div class="p-gt-name"><span>Default</span><span class="p-gt-check">✓</span></div></div>
+              <div class="p-gt-card" data-gt="glassmorphism"><div class="p-gt-name"><span>Glassmorphism</span><span class="p-gt-check">✓</span></div></div>
+              <div class="p-gt-card" data-gt="apple"><div class="p-gt-name"><span>Apple Style</span><span class="p-gt-check">✓</span></div></div>
+              <div class="p-gt-card" data-gt="liquid-glass"><div class="p-gt-name"><span>Liquid Glass</span><span class="p-gt-check">✓</span></div></div>
+              <div class="p-gt-card" data-gt="soft"><div class="p-gt-name"><span>Soft</span><span class="p-gt-check">✓</span></div></div>
+              <div class="p-gt-card" data-gt="clay"><div class="p-gt-name"><span>Clay</span><span class="p-gt-check">✓</span></div></div>
+            </div>
+          </div>
 
           <div class="rtl-card">
-
-
-
             <div class="rtl-section-header">
-
-
-
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-
-
-
-              <span>User Bubble Theme</span>
-
-
-
+              <span>THEME SECTIONS</span>
             </div>
-
-
-
             <div class="rtl-control-row">
+              <span style="font-size: 11px;">Shell &amp; Menus</span>
+              <label class="rtl-switch"><input type="checkbox" id="p-ts-shell" checked><span class="rtl-slider"></span></label>
+            </div>
+            <div class="rtl-control-row">
+              <span style="font-size: 11px;">Sidebar</span>
+              <label class="rtl-switch"><input type="checkbox" id="p-ts-sidebar" checked><span class="rtl-slider"></span></label>
+            </div>
+            <div class="rtl-control-row">
+              <span style="font-size: 11px;">Composer</span>
+              <label class="rtl-switch"><input type="checkbox" id="p-ts-composer" checked><span class="rtl-slider"></span></label>
+            </div>
+            <div class="rtl-control-row">
+              <span style="font-size: 11px;">User Bubble</span>
+              <label class="rtl-switch"><input type="checkbox" id="p-ts-bubble" checked><span class="rtl-slider"></span></label>
+            </div>
+            <div class="rtl-control-row">
+              <span style="font-size: 11px;">Cards &amp; Settings</span>
+              <label class="rtl-switch"><input type="checkbox" id="p-ts-cards" checked><span class="rtl-slider"></span></label>
+            </div>
+          </div>
 
+          <div class="rtl-card">
+            <div class="rtl-section-header">
+              <span>COMPATIBILITY &amp; SEASONAL</span>
+            </div>
+            <div class="rtl-control-row">
+              <div>
+                <span style="font-size: 11px;">Browser Hole Guard</span>
+                <p style="margin: 1px 0 0 0; font-size: 9.5px; color: var(--rtl-text-muted);">Keeps WebContentsView transparent</p>
+              </div>
+              <label class="rtl-switch"><input type="checkbox" checked disabled><span class="rtl-slider"></span></label>
+            </div>
+            <div class="rtl-control-row">
+              <div>
+                <span style="font-size: 11px;">Seasonal Frost Priority</span>
+                <p style="margin: 1px 0 0 0; font-size: 9.5px; color: var(--rtl-text-muted);">Lets winter overlay win safely</p>
+              </div>
+              <label class="rtl-switch"><input type="checkbox" checked disabled><span class="rtl-slider"></span></label>
+            </div>
+          </div>
+        </div>
 
-
+        <!-- TAB 3: Chat -->
+        <div id="ptab-theme" class="rtl-tab-view">
+          <div class="rtl-card" style="padding: 8px 10px;">
+            <p style="margin: 0; font-size: 10.5px; color: var(--rtl-text-muted); line-height: 1.45;">
+              Theme injection and section toggles are unified inside the <strong>Themes</strong> tab to prevent style conflicts.
+            </p>
+          </div>
+          <div class="rtl-card">
+            <div class="rtl-section-header">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              <span>User Bubble Theme</span>
+            </div>
+            <div class="rtl-control-row" style="display: none;">
               <span>Custom User Bubble Style</span>
-
-
-
               <label class="rtl-switch">
-
-
-
                 <input type="checkbox" id="p-userMsgEnabled">
-
-
-
                 <span class="rtl-slider"></span>
-
-
-
               </label>
-
-
-
             </div>
 
 
@@ -10139,7 +10306,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-              <div class="rtl-shadow-group" id="p-dark-shadow-group">
+              <div class="rtl-shadow-group" id="p-dark-shadow-group" style="display: none;">
 
 
 
@@ -10327,7 +10494,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-              <div class="rtl-shadow-group" id="p-light-shadow-group">
+              <div class="rtl-shadow-group" id="p-light-shadow-group" style="display: none;">
 
 
 
@@ -10515,7 +10682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-            <div class="rtl-control-row">
+            <div class="rtl-control-row" style="display: none;">
 
 
 
@@ -10741,34 +10908,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        <button id="p-btn-check-update" type="button" class="rtl-version-capsule" title="v${currentVersion} - Click to check for updates">
-
-
-
-          <span id="p-version-text">v${currentVersion}</span>
-
-
-
-          <span id="p-capsule-icon-wrap" style="display: inline-flex; align-items: center; justify-content: center;">
-
-
-
-            <svg class="rtl-capsule-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-
-
-
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-
-
-
-            </svg>
-
-
-
-          </span>
-
-
-
+        <button id="p-btn-restart-agy" type="button" class="p-restart" title="Restart Antigravity">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span id="p-restart-text">Restart AGY</span>
         </button>
 
 
@@ -11052,11 +11194,21 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-    $('p-userMsgEnabled').checked = cfg.userMsgEnabled !== false;
+    const activeGt = cfg.globalTheme || 'soft';
+    document.querySelectorAll('.p-gt-card').forEach(card => {
+      card.classList.toggle('active', card.dataset.gt === activeGt);
+    });
+    const ts = cfg.themeSections || {};
+    ['shell', 'sidebar', 'composer', 'bubble', 'cards'].forEach(k => {
+      const el = $('p-ts-' + k);
+      if (el) el.checked = ts[k] !== false;
+    });
+
+    if ($('p-userMsgEnabled')) $('p-userMsgEnabled').checked = cfg.userMsgEnabled !== false;
 
 
 
-    $('p-inputBoxEnabled').checked = Boolean(cfg.inputBoxEnabled);
+    if ($('p-inputBoxEnabled')) $('p-inputBoxEnabled').checked = Boolean(cfg.inputBoxEnabled);
 
 
 
@@ -11414,11 +11566,20 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-      userMsgEnabled: $('p-userMsgEnabled').checked,
+      globalTheme: (document.querySelector('.p-gt-card.active') && document.querySelector('.p-gt-card.active').dataset.gt) || currentConfig.globalTheme || 'soft',
+      themeSections: {
+        shell: $('p-ts-shell') ? $('p-ts-shell').checked : true,
+        sidebar: $('p-ts-sidebar') ? $('p-ts-sidebar').checked : true,
+        composer: $('p-ts-composer') ? $('p-ts-composer').checked : true,
+        bubble: $('p-ts-bubble') ? $('p-ts-bubble').checked : true,
+        cards: $('p-ts-cards') ? $('p-ts-cards').checked : true,
+      },
+
+      userMsgEnabled: $('p-userMsgEnabled') ? $('p-userMsgEnabled').checked : true,
 
 
 
-      inputBoxEnabled: $('p-inputBoxEnabled').checked,
+      inputBoxEnabled: $('p-inputBoxEnabled') ? $('p-inputBoxEnabled').checked : false,
 
 
 
@@ -11539,6 +11700,38 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
+
+  document.querySelectorAll('.p-gt-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.p-gt-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      syncConfigFromUI(10);
+    });
+  });
+
+  ['p-ts-shell', 'p-ts-sidebar', 'p-ts-composer', 'p-ts-bubble', 'p-ts-cards'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('change', () => syncConfigFromUI(10));
+  });
+
+  const restartBtn = $('p-btn-restart-agy');
+  if (restartBtn) {
+    restartBtn.addEventListener('click', async () => {
+      restartBtn.classList.add('relaunching');
+      const lbl = $('p-restart-text');
+      if (lbl) lbl.textContent = 'Restarting...';
+      for (const port of [58888, 58889]) {
+        try {
+          const r = await fetch('http://127.0.0.1:' + port + '/api/relaunch', { method: 'POST', signal: AbortSignal.timeout(4000) });
+          if (r.ok) return;
+        } catch (_) {}
+      }
+      setTimeout(() => {
+        restartBtn.classList.remove('relaunching');
+        if (lbl) lbl.textContent = 'Restart AGY';
+      }, 2500);
+    });
+  }
 
   // Live Listeners with null safety
 
