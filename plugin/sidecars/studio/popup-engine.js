@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4d";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4e";
 
 
 
@@ -5520,14 +5520,17 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         const h2Fs = Math.round(effFs * 1.28 * 10) / 10;
         const h3Fs = Math.round(effFs * 1.14 * 10) / 10;
         const codeFs = Math.round(effFs * 0.9 * 10) / 10;
-        const m = '[data-testid="conversation-view"] [data-testid="planner-response-text"]';
-        const u = '[data-testid="conversation-view"] [data-testid="user-message-content"]';
+        const cv = '[data-testid="conversation-view"] ';
+        const excl = ':not([data-testid="agent-input-box"] *):not(.agy-turn-nav *)';
         out += '.agy-home{zoom:' + chatSc + ' !important;}' +
-          m + ',' + m + ' p,' + m + ' li,' + m + ' td,' + m + ' th,' + m + ' blockquote,' + m + ' span,' + u + ',' + u + ' p,' + u + ' li,' + u + ' span{font-size:' + effFs + 'px !important;}' +
-          m + ' h1{font-size:' + h1Fs + 'px !important;}' +
-          m + ' h2{font-size:' + h2Fs + 'px !important;}' +
-          m + ' h3,' + m + ' h4{font-size:' + h3Fs + 'px !important;}' +
-          m + ' code,' + m + ' pre,' + u + ' code,' + u + ' pre{font-size:' + codeFs + 'px !important;}';
+          cv + ':is(p,li,td,th,blockquote)' + excl + ',' +
+          cv + '[data-testid="planner-response-text"],' +
+          cv + '[data-testid="user-message-content"],' +
+          cv + '[data-testid="user-message-content"] *{font-size:' + effFs + 'px !important;}' +
+          cv + 'h1:not(.sr-only):not([data-testid="agent-input-box"] *){font-size:' + h1Fs + 'px !important;}' +
+          cv + 'h2:not([data-testid="agent-input-box"] *){font-size:' + h2Fs + 'px !important;}' +
+          cv + ':is(h3,h4)' + excl + '{font-size:' + h3Fs + 'px !important;}' +
+          cv + ':is(code,pre)' + excl + '{font-size:' + codeFs + 'px !important;}';
       }
       if (setSc !== 1) {
         out += '[data-testid="settings-sidebar"],[data-testid="settings-main-scroller"]{zoom:' + setSc + ' !important;}';

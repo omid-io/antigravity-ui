@@ -2021,27 +2021,16 @@ function generateScriptParts(c) {
       .agy-home {
         zoom: ${chatUiScale} !important;
       }
+      [data-testid="conversation-view"] :is(p, li, td, th, blockquote):not([data-testid="agent-input-box"] *):not(.agy-turn-nav *),
       [data-testid="conversation-view"] [data-testid="planner-response-text"],
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] p,
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] li,
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] td,
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] th,
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] blockquote,
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] span,
       [data-testid="conversation-view"] [data-testid="user-message-content"],
-      [data-testid="conversation-view"] [data-testid="user-message-content"] p,
-      [data-testid="conversation-view"] [data-testid="user-message-content"] li,
-      [data-testid="conversation-view"] [data-testid="user-message-content"] span {
+      [data-testid="conversation-view"] [data-testid="user-message-content"] * {
         font-size: ${effectiveChatFs}px !important;
       }
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] h1 { font-size: ${h1Fs}px !important; }
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] h2 { font-size: ${h2Fs}px !important; }
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] h3,
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] h4 { font-size: ${h3Fs}px !important; }
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] code,
-      [data-testid="conversation-view"] [data-testid="planner-response-text"] pre,
-      [data-testid="conversation-view"] [data-testid="user-message-content"] code,
-      [data-testid="conversation-view"] [data-testid="user-message-content"] pre { font-size: ${codeFs}px !important; }
+      [data-testid="conversation-view"] h1:not(.sr-only):not([data-testid="agent-input-box"] *) { font-size: ${h1Fs}px !important; }
+      [data-testid="conversation-view"] h2:not([data-testid="agent-input-box"] *) { font-size: ${h2Fs}px !important; }
+      [data-testid="conversation-view"] :is(h3, h4):not([data-testid="agent-input-box"] *) { font-size: ${h3Fs}px !important; }
+      [data-testid="conversation-view"] :is(code, pre):not([data-testid="agent-input-box"] *) { font-size: ${codeFs}px !important; }
     `;
   }
   if (settingsUiScale !== 1) {
