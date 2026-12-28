@@ -12,34 +12,36 @@
     --stage-text: #e2e8f0;
     --stage-muted: #94a3b8;
 
-    --pop-bg: rgba(18, 22, 31, 0.96);
-    --pop-card: rgba(255, 255, 255, 0.04);
-    --pop-card-hover: rgba(255, 255, 255, 0.07);
-    --pop-border: rgba(255, 255, 255, 0.09);
-    --pop-text: #f1f5f9;
+    --pop-bg: rgba(18, 24, 38, 0.96);
+    --pop-card: rgba(24, 32, 48, 0.78);
+    --pop-card-hover: rgba(30, 41, 59, 0.9);
+    --pop-border: rgba(255, 255, 255, 0.11);
+    --pop-text: #f8fafc;
     --pop-muted: #94a3b8;
-    --pop-accent: #6366f1;
-    --pop-accent-2: #818cf8;
-    --pop-accent-soft: rgba(99, 102, 241, 0.18);
+    --pop-accent: #3b82f6;
+    --pop-accent-2: #60a5fa;
+    --pop-accent-soft: rgba(59, 130, 246, 0.2);
     --pop-green: #10b981;
     --pop-amber: #f59e0b;
     --pop-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   }
   html[data-scheme="light"] {
-    --stage-bg: #e8edf5;
+    --stage-bg: #e2e8f2;
     --stage-panel: #ffffff;
-    --stage-border: rgba(15,23,42,.1);
+    --stage-border: #cbd5e1;
     --stage-text: #0f172a;
     --stage-muted: #475569;
 
     --pop-bg: rgba(255, 255, 255, 0.97);
-    --pop-card: rgba(15, 23, 42, 0.035);
-    --pop-card-hover: rgba(15, 23, 42, 0.06);
-    --pop-border: rgba(15, 23, 42, 0.1);
+    --pop-card: #f4f7fb;
+    --pop-card-hover: #e8eef6;
+    --pop-border: #cbd5e1;
     --pop-text: #0f172a;
-    --pop-muted: #64748b;
-    --pop-accent-soft: rgba(99, 102, 241, 0.12);
-    --pop-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    --pop-muted: #475569;
+    --pop-accent: #2563eb;
+    --pop-accent-2: #3b82f6;
+    --pop-accent-soft: rgba(37, 99, 235, 0.12);
+    --pop-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
   }
 
   * { box-sizing: border-box; }
@@ -406,55 +408,94 @@
   .btn-row { display: flex; gap: 6px; margin-top: 6px; }
   .btn-row .btn-sm { flex: 1; }
 
-  /* Theme Cards Grid */
+  /* Theme Cards Grid (Synced with popup-engine.js 54px minimal cards) */
   .theme-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
   .theme-card {
-    border: 1.5px solid var(--pop-border);
-    border-radius: 11px;
-    padding: 7px;
-    cursor: pointer;
-    background: var(--pop-card);
-    transition: .16s;
-  }
-  .theme-card:hover { transform: translateY(-1px); }
-  .theme-card.active {
-    border-color: var(--pop-accent);
-    box-shadow: 0 0 0 2px rgba(99,102,241,.22);
-  }
-  .theme-preview {
-    height: 44px;
-    border-radius: 7px;
-    margin-bottom: 6px;
     position: relative;
+    height: 54px;
+    border-radius: 13px;
+    padding: 9px 11px;
+    cursor: pointer;
     overflow: hidden;
-    border: 1px solid rgba(255,255,255,.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--pop-border);
+    transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    user-select: none;
   }
-  .tp-default { background: #181a20; }
-  .tp-soft { background: linear-gradient(145deg, #2b3446 0%, #1e2433 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
-  .tp-glass { background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #1e1b4b 100%); }
-  .tp-apple { background: linear-gradient(180deg, #27272a 0%, #18181b 100%); }
-  .tp-liquid { background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 50%, #312e81 100%); }
-  .tp-clay { background: linear-gradient(145deg, #e0e7ff 0%, #c7d2fe 100%); box-shadow: inset 0 2px 4px rgba(255,255,255,.7), inset 0 -2px 4px rgba(99,102,241,.25); }
-  .theme-preview::after {
-    content: '';
-    position: absolute;
-    left: 6px; top: 7px; right: 6px; height: 9px;
-    border-radius: 3px;
-    background: rgba(255,255,255,.14);
+  .theme-card:hover { transform: translateY(-1.5px); }
+  .theme-card.active {
+    outline: 2px solid var(--pop-accent);
+    outline-offset: -1px;
   }
-  .theme-preview::before {
-    content: '';
-    position: absolute;
-    left: 6px; bottom: 6px; width: 52%; height: 14px;
-    border-radius: 4px;
-    background: rgba(255,255,255,.22);
+  .theme-card::before, .theme-card::after { content: ''; position: absolute; pointer-events: none; }
+  .theme-name {
+    position: relative; z-index: 2; width: 100%;
+    font-size: 11.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .theme-name { font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
-  .theme-desc { font-size: 9.5px; color: var(--pop-muted); margin-top: 1px; }
+  .gt-check {
+    display: none; width: 16px; height: 16px; border-radius: 9999px;
+    background: var(--pop-accent); color: #fff; font-size: 10px;
+    align-items: center; justify-content: center;
+  }
+  .theme-card.active .gt-check { display: inline-flex; }
+  .theme-card[data-t="default"] { background: #1a1d24; border: 1px dashed rgba(255,255,255,.24); color: #cbd5e1; }
+  html[data-scheme="light"] .theme-card[data-t="default"] { background: #f8fafc; border: 1px dashed #94a3b8; color: #334155; }
+  .theme-card[data-t="glass"] {
+    background: radial-gradient(circle at 82% 18%, rgba(129,140,248,.42), transparent 58%), radial-gradient(circle at 12% 92%, rgba(56,189,248,.26), transparent 52%), rgba(22,30,54,.72);
+    border: 1px solid rgba(255,255,255,.22); color: #f8fafc;
+  }
+  html[data-scheme="light"] .theme-card[data-t="glass"] {
+    background: radial-gradient(circle at 84% 18%, rgba(129,140,248,.28), transparent 58%), radial-gradient(circle at 12% 90%, rgba(56,189,248,.26), transparent 56%), rgba(246,249,255,.94);
+    border: 1px solid #cbd5e1; color: #0f172a;
+  }
+  .theme-card[data-t="apple"] {
+    background: linear-gradient(180deg, #27272c 0%, #1c1c20 100%);
+    border: 1px solid rgba(255,255,255,.14); color: #f5f5f7;
+  }
+  html[data-scheme="light"] .theme-card[data-t="apple"] {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border: 1px solid #cbd5e1; color: #0f172a;
+  }
+  .theme-card[data-t="apple"]::before {
+    top: 8px; left: 10px; width: 6px; height: 6px; border-radius: 50%;
+    background: #ff5f57; box-shadow: 10px 0 0 #febc2e, 20px 0 0 #28c840;
+  }
+  .theme-card[data-t="apple"]::after {
+    top: 9px; right: 10px; width: 22px; height: 4px; border-radius: 99px; background: #007aff;
+  }
+  .theme-card[data-t="liquid"] {
+    background: radial-gradient(circle at 18% 12%, rgba(56,189,248,.48), transparent 56%), radial-gradient(circle at 90% 88%, rgba(99,102,241,.36), transparent 55%), rgba(12,18,32,.86);
+    border: 1px solid rgba(186,230,253,.32); color: #f0f9ff;
+  }
+  html[data-scheme="light"] .theme-card[data-t="liquid"] {
+    background: radial-gradient(circle at 18% 12%, rgba(125,211,252,.52), transparent 56%), radial-gradient(circle at 90% 88%, rgba(165,180,252,.36), transparent 55%), #f2f9ff;
+    border: 1px solid #93c5fd; color: #0c4a6e;
+  }
+  .theme-card[data-t="soft"] {
+    background: linear-gradient(145deg, #253047 0%, #192132 100%);
+    border: 1px solid rgba(147,197,253,.18); border-radius: 14px; color: #e2e8f0;
+  }
+  html[data-scheme="light"] .theme-card[data-t="soft"] {
+    background: linear-gradient(145deg, #ffffff 0%, #e5eefb 100%);
+    border: 1px solid #b8cceb; border-radius: 14px; color: #1e3a5f;
+  }
+  .theme-card[data-t="clay"] {
+    background: linear-gradient(155deg, #2c3a57 0%, #1d273c 100%);
+    border: 1.5px solid rgba(147,197,253,.24); border-radius: 16px; color: #f1f5f9;
+    box-shadow: 6px 8px 16px rgba(0,0,0,.42), inset -3px -3px 7px rgba(0,0,0,.34), inset 3px 3px 7px rgba(255,255,255,.12);
+  }
+  html[data-scheme="light"] .theme-card[data-t="clay"] {
+    background: linear-gradient(155deg, #f5f8ff 0%, #dce6f7 100%);
+    border: 1.5px solid #cbd5e1; border-radius: 16px; color: #1e293b;
+    box-shadow: 5px 7px 14px rgba(148,163,184,.36), inset -3px -3px 7px rgba(186,202,228,.56), inset 3px 3px 7px rgba(255,255,255,.98);
+  }
 
   /* Color Swatches */
   .swatches { display: flex; gap: 5px; align-items: center; }
@@ -514,8 +555,8 @@
   .ts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .ts-item {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 5px 8px; border-radius: 9px; background: rgba(128,128,128,.08);
-    border: 1px solid var(--pop-border); font-size: 10.5px; font-weight: 500; min-height: 28px;
+    padding: 5px 8px; border-radius: 9px; background: rgba(148,163,184,.14);
+    border: 1px solid var(--pop-border); font-size: 10.5px; font-weight: 600; min-height: 28px;
   }
   .ts-item.ts-wide { grid-column: 1 / -1; }
   .ts-item .sw { transform: scale(.84); transform-origin: center; }
@@ -583,11 +624,8 @@
     <div id="popup" data-dir="ltr">
       <header class="p-header">
         <div class="p-brand">
-          <div class="p-logo">A</div>
-          <div>
-            <div class="p-title" data-i18n="title">Antigravity UI</div>
-            <div class="p-ver">Studio v3.8.5 · Mockup</div>
-          </div>
+          <div class="p-logo" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);border-radius:7px">✦</div>
+          <div class="p-title" data-i18n="title" style="font-size:12.5px;font-weight:700">Antigravity UI Studio</div>
         </div>
         <div class="p-header-actions">
           <button type="button" class="rtl-version-capsule" title="v3.8.5 - Check for updates">
@@ -714,36 +752,12 @@
               <span data-i18n="secGlobalTheme">GLOBAL THEMES</span>
             </div>
             <div class="theme-grid" id="theme-grid">
-              <div class="theme-card active" data-t="default">
-                <div class="theme-preview tp-default"></div>
-                <div class="theme-name"><span>Default</span><span>✓</span></div>
-                <div class="theme-desc">Stock Antigravity</div>
-              </div>
-              <div class="theme-card" data-t="soft">
-                <div class="theme-preview tp-soft"></div>
-                <div class="theme-name"><span>Soft</span></div>
-                <div class="theme-desc">Subtle rounded depth</div>
-              </div>
-              <div class="theme-card" data-t="glass">
-                <div class="theme-preview tp-glass"></div>
-                <div class="theme-name"><span>Glassmorphism</span></div>
-                <div class="theme-desc">Frosted shell + bubbles</div>
-              </div>
-              <div class="theme-card" data-t="apple">
-                <div class="theme-preview tp-apple"></div>
-                <div class="theme-name"><span>Apple Style</span></div>
-                <div class="theme-desc">Clean hairline UI</div>
-              </div>
-              <div class="theme-card" data-t="liquid">
-                <div class="theme-preview tp-liquid"></div>
-                <div class="theme-name"><span>Liquid Glass</span></div>
-                <div class="theme-desc">Refractive glass UI</div>
-              </div>
-              <div class="theme-card" data-t="clay">
-                <div class="theme-preview tp-clay"></div>
-                <div class="theme-name"><span>Clay</span></div>
-                <div class="theme-desc">Tactile soft 3D</div>
-              </div>
+              <div class="theme-card" data-t="default"><div class="theme-name"><span>Default</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="glass"><div class="theme-name"><span>Glassmorphism</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card active" data-t="apple"><div class="theme-name"><span>Apple Style</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="liquid"><div class="theme-name"><span>Liquid Glass</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="soft"><div class="theme-name"><span>Soft</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="clay"><div class="theme-name"><span>Clay</span><span class="gt-check">✓</span></div></div>
             </div>
           </div>
 

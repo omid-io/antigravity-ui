@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui12-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui13-g1";
 
 
 
@@ -5585,27 +5585,27 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        --rtl-bg: rgba(255, 255, 255, 0.94);
+        --rtl-bg: rgba(255, 255, 255, 0.97);
 
 
 
-        --rtl-surface: #f1f5f9;
+        --rtl-surface: #e8eef6;
 
 
 
-        --rtl-surface-hover: #e2e8f0;
+        --rtl-surface-hover: #dbe4ef;
 
 
 
-        --rtl-card-bg: #f8fafc;
+        --rtl-card-bg: #f4f7fb;
 
 
 
-        --rtl-card-border: #e2e8f0;
+        --rtl-card-border: #cbd5e1;
 
 
 
-        --rtl-card-border-hover: rgba(147, 197, 253, 0.6);
+        --rtl-card-border-hover: rgba(37, 99, 235, 0.55);
 
 
 
@@ -5613,19 +5613,19 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        --rtl-text-secondary: #334155;
+        --rtl-text-secondary: #1e293b;
 
 
 
-        --rtl-text-muted: #64748b;
+        --rtl-text-muted: #475569;
 
 
 
-        --rtl-border: #e2e8f0;
+        --rtl-border: #cbd5e1;
 
 
 
-        --rtl-border-subtle: #f1f5f9;
+        --rtl-border-subtle: #d6e0ec;
 
 
 
@@ -6579,10 +6579,10 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         gap: 6px;
         padding: 5px 8px;
         border-radius: 9px;
-        background: rgba(128, 128, 128, 0.08);
-        border: 1px solid var(--rtl-border-subtle, var(--rtl-border));
+        background: rgba(148, 163, 184, 0.14);
+        border: 1px solid var(--rtl-border);
         font-size: 10.5px;
-        font-weight: 500;
+        font-weight: 600;
         color: var(--rtl-text);
         min-height: 28px;
       }
