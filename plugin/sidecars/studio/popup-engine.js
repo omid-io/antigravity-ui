@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g3";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4";
 
 
 
