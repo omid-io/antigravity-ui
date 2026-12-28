@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.9.0] - 2026-12-28
+
+### Added (with thanks to @sadeghimahdi — Issue #1)
+- **Unified 6-Theme Engine (`plugin/sidecars/studio/global-themes.mjs`):** `Default`, `Glassmorphism`, `Apple Style`, `Liquid Glass`, `Soft`, and `Clay` with independent section toggles (`Shell & Menus`, `Floating Sidebar`, `Composer`, `User Bubble`, `Cards & Settings`), floating island sidebar, portable `Restart AGY` confirmation modal, and instant hot-reload (`POST /api/reload`).
+- **Modular Font System (`plugin/sidecars/studio/fonts-manager.mjs`):** System font catalogs, local `+ Upload Font` / `Remove` endpoints (`/api/fonts*`), and independent `Persian`, `English`, `Code`, and `Panel` font selectors.
+- **Per-Pane Smart Turn Navigator (`↑/↓`) & Response End Sound (`plugin/sidecars/studio/chat-tools.mjs`):** Turn stepping anchored to official `[data-testid="conversation-navigator-turn"]` selectors and notification chime (`assets/notify.mp3`) with `[Test]` button.
+- **Granular UI Scales:** Independent `Chat`, `Settings`, `Model`, and `Sidebar Font Size` pill steppers targeting full live surfaces.
+- **Opt-In Persian Localization (`fa-dict.json`, `fa-translator.js`, `agy-boot.js` Menu hook):** Strict English default (zero dictionary overhead when off), live SSE toggle, localized popup, native OS menu translation, slash actions, restart/update modals, light-mode submenu surfaces, and Smart RTL in `agent-input-box`.
+- **Independent Mirrored RTL Shell (`uiLayout: "ltr" | "rtl"`):** Decoupled completely from `uiLang === 'fa'` using official Antigravity `2.40+` selectors (single-row `46px` titlebar, Tailwind v4 switch knob RTL offset fix, unclipped floating sidebar shadow, top-left Settings close `×` button).
+- **Unified 3-Tab Studio Popup (`popup-engine.js`, `338×575px`):** Reorganized into `Themes` (default), `Workspace`, and `Text & RTL` with zero scrollbar and crisp icon-badge tiles in both English and Persian.
+
+### Fixed
+- **Response End Sound False Triggers (`chat-tools.mjs` v12):** Removed overly broad `[aria-label*="Stop" i]` / `[aria-label*="Cancel" i]` / `[data-testid*="stop"]` selectors that fired during voice/upload/menu actions, added conversation-route reset (`location.pathname`), visible-element filtering, `1.2s` sustained-busy threshold, `1.8s` idle debounce, and `6s` cooldown.
+- **Popup Label Truncation at `338px`:** Compacted 2-column tile spacing and tightened Persian `Smart RTL` / `Force RTL` labels (`راست‌چین هوشمند` / `راست‌چین اجباری`) so zero labels truncate in either EN or FA.
+
+---
+
 ## [3.8.4] - 2026-12-14
 
 ### Fixed

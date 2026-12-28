@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en" data-scheme="light" data-mode="4tabs" data-lang="en" data-dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Antigravity UI Studio — Popup Mockup (Issue #1)</title>
+<style>
+  :root {
+    --stage-bg: #0b0e14;
+    --stage-panel: #131823;
+    --stage-border: rgba(255,255,255,.08);
+    --stage-text: #e2e8f0;
+    --stage-muted: #94a3b8;
+
+    --pop-bg: rgba(18, 24, 38, 0.96);
+    --pop-card: rgba(24, 32, 48, 0.78);
+    --pop-card-hover: rgba(30, 41, 59, 0.9);
+    --pop-border: rgba(255, 255, 255, 0.11);
+    --pop-text: #f8fafc;
+    --pop-muted: #94a3b8;
+    --pop-accent: #3b82f6;
+    --pop-accent-2: #60a5fa;
+    --pop-accent-soft: rgba(59, 130, 246, 0.2);
+    --pop-green: #10b981;
+    --pop-amber: #f59e0b;
+    --pop-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  html[data-scheme="light"] {
+    --stage-bg: #e2e8f2;
+    --stage-panel: #ffffff;
+    --stage-border: #cbd5e1;
+    --stage-text: #0f172a;
+    --stage-muted: #475569;
+
+    --pop-bg: rgba(255, 255, 255, 0.97);
+    --pop-card: #f4f7fb;
+    --pop-card-hover: #e8eef6;
+    --pop-border: #cbd5e1;
+    --pop-text: #0f172a;
+    --pop-muted: #475569;
+    --pop-accent: #2563eb;
+    --pop-accent-2: #3b82f6;
+    --pop-accent-soft: rgba(37, 99, 235, 0.12);
+    --pop-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 20%, rgba(99,102,241,.14), transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(16,185,129,.08), transparent 40%),
+                var(--stage-bg);
+    color: var(--stage-text);
+    font-family: Inter, 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px 28px 340px;
+  }
+
+  /* Left Control Panel (Pinned to far left) */
+  .inspector {
+    position: fixed;
+    left: 20px;
+    top: 20px;
+    bottom: 20px;
+    width: 296px;
+    overflow-y: auto;
+    background: var(--stage-panel);
+    border: 1px solid var(--stage-border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.22);
+    direction: rtl;
+    scrollbar-width: thin;
+  }
+  .inspector h1 {
+    font-size: 15px;
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+  .inspector p.sub {
+    font-size: 12px;
+    color: var(--stage-muted);
+    margin: 0 0 14px;
+    line-height: 1.55;
+  }
+  .insp-group {
+    margin-bottom: 13px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--stage-border);
+  }
+  .insp-group:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+  .insp-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--stage-muted);
+    margin-bottom: 7px;
+    display: block;
+  }
+  .seg {
+    display: flex;
+    background: rgba(128,128,128,.12);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--stage-text);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .seg button.active {
+    background: var(--pop-accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(99,102,241,.35);
+  }
+
+  .legend-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(128,128,128,.08);
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: .15s;
+  }
+  .legend-item:hover { background: rgba(128,128,128,.15); }
+  .legend-item.active {
+    border-color: var(--pop-accent);
+    background: var(--pop-accent-soft);
+  }
+  .badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(99,102,241,.18);
+    color: #a5b4fc;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  html[data-scheme="light"] .badge { color: #4338ca; }
+  .badge.core { background: rgba(148,163,184,.18); color: var(--stage-muted); }
+  .badge.opt { background: rgba(16,185,129,.18); color: #34d399; }
+  html[data-scheme="light"] .badge.opt { color: #047857; }
+  .badge.warn { background: rgba(245,158,11,.18); color: #fbbf24; }
+  html[data-scheme="light"] .badge.warn { color: #b45309; }
+
+  .metrics {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .metric-box {
+    flex: 1;
+    background: rgba(128,128,128,.08);
+    border-radius: 9px;
+    padding: 7px 9px;
+    text-align: center;
+  }
+  .metric-box .num { font-size: 14px; font-weight: 700; color: var(--pop-accent-2); }
+  .metric-box .lbl { font-size: 10px; color: var(--stage-muted); margin-top: 2px; }
+
+  /* Authentic Popup Frame: EXACTLY 338px x 558px */
+  .popup-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .dim-note {
+    font-size: 11px;
+    color: var(--stage-muted);
+    background: rgba(128,128,128,.12);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  #popup {
+    width: 338px;
+    height: 558px;
+    border-radius: 20px;
+    background: var(--pop-bg);
+    border: 1px solid var(--pop-border);
+    box-shadow: var(--pop-shadow);
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--pop-text);
+    transition: background .2s, border-color .2s;
+  }
+  #popup[data-dir="rtl"] { direction: rtl; }
+  #popup[data-dir="ltr"] { direction: ltr; }
+
+  /* Header */
+  .p-header {
+    padding: 12px 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--pop-border);
+  }
+  .p-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .p-logo {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 12px;
+    box-shadow: 0 4px 12px rgba(99,102,241,.4);
+  }
+  .p-title { font-size: 13px; font-weight: 700; line-height: 1.1; }
+  .p-ver { font-size: 10px; color: var(--pop-muted); }
+  .p-close {
+    width: 24px; height: 24px; border-radius: 8px;
+    border: 0; background: var(--pop-card); color: var(--pop-muted);
+    cursor: pointer; font-size: 13px;
+  }
+  .p-close:hover { background: var(--pop-card-hover); color: var(--pop-text); }
+
+  /* Tabs */
+  .p-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid var(--pop-border);
+  }
+  .p-tab {
+    flex: 1;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--pop-muted);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: .15s;
+  }
+  .p-tab:hover { background: var(--pop-card); color: var(--pop-text); }
+  .p-tab.active {
+    background: var(--pop-accent-soft);
+    border-color: rgba(99,102,241,.35);
+    color: var(--pop-text);
+  }
+
+  /* Scrollable Body */
+  .p-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    scrollbar-width: thin;
+  }
+  .p-body::-webkit-scrollbar { width: 4px; }
+  .p-body::-webkit-scrollbar-thumb { background: rgba(148,163,184,.35); border-radius: 999px; }
+
+  .tab-pane { display: none; flex-direction: column; gap: 9px; }
+  .tab-pane.active { display: flex; }
+
+  /* Cards */
+  .card {
+    background: var(--pop-card);
+    border: 1px solid var(--pop-border);
+    border-radius: 12px;
+    padding: 9px 10px;
+    transition: .18s;
+  }
+  .card.dimmed { opacity: 0.25; }
+  .card.highlighted {
+    border-color: var(--pop-accent);
+    box-shadow: 0 0 0 2px rgba(99,102,241,.22);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--pop-muted);
+    letter-spacing: .02em;
+  }
+  .card-head:last-child { margin-bottom: 0; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+    padding: 2px 0;
+  }
+  .row + .row { border-top: 1px solid rgba(128,128,128,.08); padding-top: 5px; margin-top: 3px; }
+  .row-title { font-size: 11.5px; font-weight: 500; }
+  .row-sub { font-size: 9.8px; color: var(--pop-muted); }
+
+  /* Toggle Switch */
+  .sw {
+    position: relative;
+    width: 34px; height: 19px;
+    flex-shrink: 0;
+  }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw span {
+    position: absolute; inset: 0;
+    background: rgba(148,163,184,.28);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: .18s;
+  }
+  .sw span::before {
+    content: '';
+    position: absolute;
+    width: 15px; height: 15px;
+    left: 2px; top: 2px;
+    border-radius: 50%;
+    background: #fff;
+    transition: .18s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .sw input:checked + span { background: var(--pop-accent); }
+  .sw input:checked + span::before { transform: translateX(15px); }
+
+  /* Inputs & Mini Segs */
+  .mini-seg {
+    display: flex;
+    background: rgba(128,128,128,.12);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mini-seg button {
+    border: 0;
+    background: transparent;
+    color: var(--pop-muted);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .mini-seg button.active { background: var(--pop-accent); color: #fff; }
+
+  select, input[type="text"] {
+    background: rgba(128,128,128,.12);
+    border: 1px solid var(--pop-border);
+    color: var(--pop-text);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 11px;
+    padding: 4px 7px;
+    outline: none;
+  }
+  select { max-width: 145px; }
+  input[type="text"] { width: 100%; }
+
+  .slider-wrap {
+    display: flex; align-items: center; gap: 6px;
+  }
+  input[type="range"] { width: 88px; accent-color: var(--pop-accent); }
+  .val { font-size: 10.5px; color: var(--pop-muted); min-width: 30px; text-align: end; font-variant-numeric: tabular-nums; }
+
+  .btn-sm {
+    border: 1px solid var(--pop-border);
+    background: var(--pop-card-hover);
+    color: var(--pop-text);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--pop-accent); }
+  .btn-row { display: flex; gap: 6px; margin-top: 6px; }
+  .btn-row .btn-sm { flex: 1; }
+
+  /* Theme Cards Grid (Synced with popup-engine.js 54px minimal cards) */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .theme-card {
+    position: relative;
+    height: 54px;
+    border-radius: 13px;
+    padding: 9px 11px;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--pop-border);
+    transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    user-select: none;
+  }
+  .theme-card:hover { transform: translateY(-1.5px); }
+  .theme-card.active {
+    outline: 2px solid var(--pop-accent);
+    outline-offset: -1px;
+  }
+  .theme-card::before, .theme-card::after { content: ''; position: absolute; pointer-events: none; }
+  .theme-name {
+    position: relative; z-index: 2; width: 100%;
+    font-size: 11.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .gt-check {
+    display: none; width: 16px; height: 16px; border-radius: 9999px;
+    background: var(--pop-accent); color: #fff; font-size: 10px;
+    align-items: center; justify-content: center;
+  }
+  .theme-card.active .gt-check { display: inline-flex; }
+  .theme-card[data-t="default"] { background: #1a1d24; border: 1px dashed rgba(255,255,255,.24); color: #cbd5e1; }
+  html[data-scheme="light"] .theme-card[data-t="default"] { background: #f8fafc; border: 1px dashed #94a3b8; color: #334155; }
+  .theme-card[data-t="glass"] {
+    background: radial-gradient(circle at 82% 18%, rgba(129,140,248,.42), transparent 58%), radial-gradient(circle at 12% 92%, rgba(56,189,248,.26), transparent 52%), rgba(22,30,54,.72);
+    border: 1px solid rgba(255,255,255,.22); color: #f8fafc;
+  }
+  html[data-scheme="light"] .theme-card[data-t="glass"] {
+    background: radial-gradient(circle at 84% 18%, rgba(129,140,248,.28), transparent 58%), radial-gradient(circle at 12% 90%, rgba(56,189,248,.26), transparent 56%), rgba(246,249,255,.94);
+    border: 1px solid #cbd5e1; color: #0f172a;
+  }
+  .theme-card[data-t="apple"] {
+    background: linear-gradient(180deg, #27272c 0%, #1c1c20 100%);
+    border: 1px solid rgba(255,255,255,.14); color: #f5f5f7;
+  }
+  html[data-scheme="light"] .theme-card[data-t="apple"] {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border: 1px solid #cbd5e1; color: #0f172a;
+  }
+  .theme-card[data-t="apple"]::before {
+    top: 8px; left: 10px; width: 6px; height: 6px; border-radius: 50%;
+    background: #ff5f57; box-shadow: 10px 0 0 #febc2e, 20px 0 0 #28c840;
+  }
+  .theme-card[data-t="apple"]::after {
+    top: 9px; right: 10px; width: 22px; height: 4px; border-radius: 99px; background: #007aff;
+  }
+  .theme-card[data-t="liquid"] {
+    background: radial-gradient(circle at 18% 12%, rgba(56,189,248,.48), transparent 56%), radial-gradient(circle at 90% 88%, rgba(99,102,241,.36), transparent 55%), rgba(12,18,32,.86);
+    border: 1px solid rgba(186,230,253,.32); color: #f0f9ff;
+  }
+  html[data-scheme="light"] .theme-card[data-t="liquid"] {
+    background: radial-gradient(circle at 18% 12%, rgba(125,211,252,.52), transparent 56%), radial-gradient(circle at 90% 88%, rgba(165,180,252,.36), transparent 55%), #f2f9ff;
+    border: 1px solid #93c5fd; color: #0c4a6e;
+  }
+  .theme-card[data-t="soft"] {
+    background: linear-gradient(145deg, #253047 0%, #192132 100%);
+    border: 1px solid rgba(147,197,253,.18); border-radius: 14px; color: #e2e8f0;
+  }
+  html[data-scheme="light"] .theme-card[data-t="soft"] {
+    background: linear-gradient(145deg, #ffffff 0%, #e5eefb 100%);
+    border: 1px solid #b8cceb; border-radius: 14px; color: #1e3a5f;
+  }
+  .theme-card[data-t="clay"] {
+    background: linear-gradient(155deg, #2c3a57 0%, #1d273c 100%);
+    border: 1.5px solid rgba(147,197,253,.24); border-radius: 16px; color: #f1f5f9;
+    box-shadow: 6px 8px 16px rgba(0,0,0,.42), inset -3px -3px 7px rgba(0,0,0,.34), inset 3px 3px 7px rgba(255,255,255,.12);
+  }
+  html[data-scheme="light"] .theme-card[data-t="clay"] {
+    background: linear-gradient(155deg, #f5f8ff 0%, #dce6f7 100%);
+    border: 1.5px solid #cbd5e1; border-radius: 16px; color: #1e293b;
+    box-shadow: 5px 7px 14px rgba(148,163,184,.36), inset -3px -3px 7px rgba(186,202,228,.56), inset 3px 3px 7px rgba(255,255,255,.98);
+  }
+
+  /* Color Swatches */
+  .swatches { display: flex; gap: 5px; align-items: center; }
+  .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.25);
+    cursor: pointer;
+  }
+
+  /* Divider label inside merged Chat+Sidebar mode */
+  .merge-sep {
+    display: none;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--pop-accent-2);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 4px 2px 0;
+  }
+  html[data-mode="3tabs"] .merge-sep { display: block; }
+
+  /* Footer */
+  .p-footer {
+    padding: 9px 12px;
+    border-top: 1px solid var(--pop-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--pop-muted);
+  }
+  .status-dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--pop-green); margin-inline-end: 5px;
+  }
+  .p-header-actions { display: flex; align-items: center; gap: 6px; }
+  .rtl-version-capsule {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px; font-weight: 500; color: var(--pop-muted);
+    background: var(--pop-card); padding: 3px 10px; border-radius: 9999px;
+    border: 1px solid var(--pop-border); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .p-restart {
+    height: 24px; padding: 0 10px; border-radius: 9999px;
+    border: 1px solid var(--pop-border); background: var(--pop-card);
+    color: var(--pop-text); cursor: pointer; font-size: 11px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .p-restart:hover { border-color: var(--pop-accent); color: var(--pop-accent); }
+  .p-confirm-overlay {
+    position: absolute; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px); border-radius: inherit; direction: ltr;
+  }
+  .p-confirm-overlay.open { display: flex; }
+  .p-confirm-card {
+    width: 100%; max-width: 274px; padding: 16px; border-radius: 16px;
+    background: var(--pop-bg); border: 1px solid var(--pop-border);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28); color: var(--pop-text);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .p-confirm-head { display: flex; align-items: center; gap: 9px; }
+  .p-confirm-icon {
+    width: 30px; height: 30px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(59, 130, 246, 0.14); color: var(--pop-accent); flex-shrink: 0;
+  }
+  .p-confirm-title { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .p-confirm-desc { font-size: 11.5px; line-height: 1.45; color: var(--pop-muted); margin: 0; }
+  .p-confirm-check {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; color: var(--pop-muted); cursor: pointer; user-select: none;
+  }
+  .p-confirm-check input { width: 14px; height: 14px; margin: 0; accent-color: var(--pop-accent); cursor: pointer; }
+  .p-confirm-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+  .p-confirm-btn {
+    height: 28px; padding: 0 13px; border-radius: 9999px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--pop-border); background: var(--pop-card); color: var(--pop-text);
+  }
+  .p-confirm-btn.primary { background: var(--pop-accent); border-color: var(--pop-accent); color: #fff; }
+  .rtl-star-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 9999px; background: var(--pop-card);
+    border: 1px solid var(--pop-border); font-size: 11px; font-weight: 500;
+    color: var(--pop-text); text-decoration: none;
+  }
+  .ts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ts-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 8px; border-radius: 9px; background: rgba(148,163,184,.14);
+    border: 1px solid var(--pop-border); font-size: 10.5px; font-weight: 600; min-height: 28px;
+  }
+  .ts-item.ts-wide { grid-column: 1 / -1; }
+  .ts-item .sw { transform: scale(.84); transform-origin: center; }
+</style>
+</head>
+<body>
+
+  <!-- Inspector Sidebar -->
+  <aside class="inspector">
+    <h1>پیش‌نمایش پاپ‌آپ — Issue #1</h1>
+    <p class="sub">ابعاد پاپ‌آپ دقیقاً برابر نسخه واقعی (<code>338×558</code>) است تا چیدمان ۳ تب و ۴ تب و حجم اسکرول را واقعی مقایسه کنید.</p>
+
+    <div class="insp-group">
+      <span class="insp-label">حالت تب‌ها</span>
+      <div class="seg" id="mode-seg">
+        <button data-mode="4tabs" class="active">۴ تب (پیشنهادی)</button>
+        <button data-mode="3tabs">۳ تب (ادغام چت و ساید)</button>
+      </div>
+    </div>
+
+    <div class="insp-group">
+      <span class="insp-label">ظاهر و زبان پیش‌نمایش</span>
+      <div class="seg" id="scheme-seg" style="margin-bottom:6px">
+        <button data-scheme="dark">Dark</button>
+        <button data-scheme="light" class="active">Light</button>
+      </div>
+      <div class="seg" id="lang-seg">
+        <button data-lang="en" class="active">English (پیش‌فرض)</button>
+        <button data-lang="fa">فارسی + RTL</button>
+      </div>
+    </div>
+
+    <div class="insp-group">
+      <span class="insp-label">متریک واقعی تب فعلی</span>
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="num" id="m-height">0px</div>
+          <div class="lbl">ارتفاع محتوا</div>
+        </div>
+        <div class="metric-box">
+          <div class="num" id="m-scroll">0px</div>
+          <div class="lbl">میزان اسکرول</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insp-group">
+      <span class="insp-label">فیلتر گروه‌های جدید (ترتیب اصلاح‌شده)</span>
+      <div class="legend-list" id="group-filter">
+        <div class="legend-item active" data-g="all"><span>همه بخش‌ها</span><span class="badge core">All</span></div>
+        <div class="legend-item" data-g="g1"><span>گروه ۱: تم‌های سراسری</span><span class="badge opt">G1 · ✓ Done</span></div>
+        <div class="legend-item" data-g="g2"><span>گروه ۲: فونت و آپلود</span><span class="badge">G2</span></div>
+        <div class="legend-item" data-g="g3"><span>گروه ۳: ابزارهای چت و صدا</span><span class="badge">G3</span></div>
+        <div class="legend-item" data-g="g4"><span>گروه ۴: مقیاس‌ها و فیکس‌ها</span><span class="badge">G4</span></div>
+        <div class="legend-item" data-g="g5"><span>گروه ۵: فارسی‌سازی</span><span class="badge opt">G5 · Opt-in</span></div>
+        <div class="legend-item" data-g="g6"><span>گروه ۶: چیدمان آینه‌ای</span><span class="badge opt">G6 · Opt-in</span></div>
+        <div class="legend-item" data-g="g7"><span>گروه ۷: languages.mjs</span><span class="badge warn">G7 · Optional</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Authentic 338x558 Popup Mockup -->
+  <main class="popup-wrap">
+    <div class="dim-note">Exact popup size: <strong>338 × 558 px</strong></div>
+    <div id="popup" data-dir="ltr">
+      <header class="p-header">
+        <div class="p-brand">
+          <div class="p-logo" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);border-radius:7px">✦</div>
+          <div class="p-title" data-i18n="title" style="font-size:12.5px;font-weight:700">Antigravity UI Studio</div>
+        </div>
+        <div class="p-header-actions">
+          <button type="button" class="rtl-version-capsule" title="v3.8.5 - Check for updates">
+            <span>v3.8.5</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          </button>
+          <button class="p-close" title="Close">✕</button>
+        </div>
+      </header>
+
+      <nav class="p-tabs" id="p-tabs"></nav>
+
+      <div class="p-body" id="p-body">
+        <!-- TAB 1: GENERAL -->
+        <section class="tab-pane active" data-pane="general">
+          <div class="card" data-groups="g5 g7">
+            <div class="card-head">
+              <span data-i18n="secLang">LANGUAGE & LOCALIZATION</span>
+              <span class="badge opt">G5 · G7</span>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="uiLang">Interface Language</div>
+                <div class="row-sub" data-i18n="uiLangSub">Default: English (opt-in)</div>
+              </div>
+              <select id="ui-lang-select">
+                <option value="en">English (Default)</option>
+                <option value="fa">فارسی (FA · G5)</option>
+                <option disabled>──────────</option>
+                <option>العربية (G7)</option>
+                <option>Español (G7)</option>
+                <option>Français (G7)</option>
+                <option>Deutsch / 14 total</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card" data-groups="g6 core">
+            <div class="card-head">
+              <span data-i18n="secDir">DIRECTION & LAYOUT</span>
+              <span class="badge opt">G6 · Core</span>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="smartRtl">Smart Text RTL</div>
+                <div class="row-sub" data-i18n="smartRtlSub">Auto BiDi · Code stays LTR</div>
+              </div>
+              <label class="sw"><input type="checkbox" checked><span></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="uiLayout">Workspace Layout</div>
+                <div class="row-sub" data-i18n="uiLayoutSub">Independent mirror toggle</div>
+              </div>
+              <div class="mini-seg">
+                <button class="active" data-dirbtn="ltr">LTR</button>
+                <button data-dirbtn="rtl">RTL</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" data-groups="g2 core">
+            <div class="card-head">
+              <span data-i18n="secFonts">FONTS & TYPOGRAPHY</span>
+              <span class="badge">G2 · B3/B5/B8</span>
+            </div>
+            <div class="row" style="padding-bottom:6px">
+              <input type="text" id="font-search" placeholder="Search fonts..." />
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="faFont">Persian Font</span>
+              <select><option>Vazirmatn (Bundled)</option><option>IRANSansX (System)</option><option>Yekan Bakh (System)</option></select>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="enFont">English Font</span>
+              <select><option>Inter (Bundled)</option><option>Plus Jakarta Sans</option></select>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="codeFont">Code Font</span>
+              <select><option>JetBrains Mono</option><option>Fira Code</option></select>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="panelFont">Panel Font</span>
+              <select><option>Default</option><option>Vazirmatn</option></select>
+            </div>
+            <div class="btn-row">
+              <button class="btn-sm" data-i18n="addFont">+ Upload Font</button>
+              <button class="btn-sm" data-i18n="remFont">Remove</button>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <span class="row-title" data-i18n="fontSize">Font Size</span>
+              <div class="slider-wrap"><input type="range" min="12" max="22" value="16"><span class="val">16px</span></div>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="lineHeight">Line Height</span>
+              <div class="slider-wrap"><input type="range" min="1.2" max="2.2" step="0.1" value="1.6"><span class="val">1.6</span></div>
+            </div>
+          </div>
+
+          <div class="card" data-groups="g4">
+            <div class="card-head">
+              <span data-i18n="secScales">UI SCALES</span>
+              <span class="badge">G4</span>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="chatScale">Chat UI Scale</span>
+              <div class="slider-wrap"><input type="range" min="80" max="130" value="100"><span class="val">100%</span></div>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="settingsScale">Settings Scale</span>
+              <div class="slider-wrap"><input type="range" min="80" max="130" value="100"><span class="val">100%</span></div>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="modelScale">Model Menu Scale</span>
+              <div class="slider-wrap"><input type="range" min="80" max="130" value="100"><span class="val">100%</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: THEMES -->
+        <section class="tab-pane" data-pane="themes">
+          <div class="card" data-groups="g1">
+            <div class="card-head">
+              <span data-i18n="secGlobalTheme">GLOBAL THEMES</span>
+            </div>
+            <div class="theme-grid" id="theme-grid">
+              <div class="theme-card" data-t="default"><div class="theme-name"><span>Default</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="glass"><div class="theme-name"><span>Glassmorphism</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card active" data-t="apple"><div class="theme-name"><span>Apple Style</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="liquid"><div class="theme-name"><span>Liquid Glass</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="soft"><div class="theme-name"><span>Soft</span><span class="gt-check">✓</span></div></div>
+              <div class="theme-card" data-t="clay"><div class="theme-name"><span>Clay</span><span class="gt-check">✓</span></div></div>
+            </div>
+          </div>
+
+          <div class="card" data-groups="g1" style="padding:8px 10px">
+            <div class="card-head" style="margin-bottom:6px">
+              <span>THEME SECTIONS</span>
+            </div>
+            <div class="ts-grid">
+              <div class="ts-item"><span>Shell &amp; Menus</span><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="ts-item"><span>Floating Sidebar</span><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="ts-item"><span>Composer</span><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="ts-item"><span>User Bubble</span><label class="sw"><input type="checkbox" checked><span></span></label></div>
+              <div class="ts-item ts-wide"><span>Cards &amp; Settings</span><label class="sw"><input type="checkbox" checked><span></span></label></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: CHAT -->
+        <section class="tab-pane" data-pane="chat">
+          <div class="merge-sep" data-i18n="sepChat">CHAT</div>
+          <div class="card" data-groups="core">
+            <div class="card-head">
+              <span data-i18n="secUserMsg">USER MESSAGE STYLE</span>
+              <span class="badge core">Core</span>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="enableMsgStyle">Custom Bubble Theme</span>
+              <label class="sw"><input type="checkbox" checked><span></span></label>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="bubbleColors">Bubble / Border</span>
+              <div class="swatches">
+                <span class="dot" style="background:#1e2433"></span>
+                <span class="dot" style="background:#384c6e"></span>
+                <span class="dot" style="background:#312e81"></span>
+                <span class="dot" style="background:#064e3b"></span>
+              </div>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="inputBox">Composer Box Theme</span>
+              <label class="sw"><input type="checkbox"><span></span></label>
+            </div>
+            <div class="row">
+              <span class="row-sub" style="opacity:.8">Theme preset is now unified inside the <strong>Themes</strong> tab.</span>
+            </div>
+          </div>
+
+          <div class="card" data-groups="g3">
+            <div class="card-head">
+              <span data-i18n="secChatTools">CHAT TOOLS & SOUND</span>
+              <span class="badge">G3 · B7</span>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="navBar">Quick Nav Bar</div>
+                <div class="row-sub">Jump top / prev / next / bottom</div>
+              </div>
+              <label class="sw"><input type="checkbox"><span></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="quickEdit">Quick Edit Button</div>
+                <div class="row-sub">Edit without Undo dialog</div>
+              </div>
+              <label class="sw"><input type="checkbox"><span></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="quickReply">Quick Reply / Quote</div>
+                <div class="row-sub">Quote selected snippet</div>
+              </div>
+              <label class="sw"><input type="checkbox"><span></span></label>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="respSound">Response End Sound</div>
+                <div class="row-sub">notify.mp3 chime</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button class="btn-sm">Test</button>
+                <label class="sw"><input type="checkbox"><span></span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SIDEBAR -->
+        <section class="tab-pane" data-pane="sidebar">
+          <div class="merge-sep" data-i18n="sepSidebar">SIDEBAR</div>
+          <div class="card" data-groups="core">
+            <div class="card-head">
+              <span data-i18n="secSidebar">SIDEBAR LAYOUT</span>
+              <span class="badge core">Core</span>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="compactSb">Compact Density</span>
+              <label class="sw"><input type="checkbox"><span></span></label>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="narrowSb">Narrow Sidebar</span>
+              <label class="sw"><input type="checkbox"><span></span></label>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="sbWidth">Width</span>
+              <div class="slider-wrap"><input type="range" min="150" max="280" value="185"><span class="val">185px</span></div>
+            </div>
+          </div>
+
+          <div class="card" data-groups="g4">
+            <div class="card-head">
+              <span data-i18n="secSbFont">SIDEBAR FONT & FIXES</span>
+              <span class="badge">G4</span>
+            </div>
+            <div class="row">
+              <span class="row-title" data-i18n="sbFontSize">Sidebar Font Size</span>
+              <div class="slider-wrap"><input type="range" min="11" max="17" value="13"><span class="val">13px</span></div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="row-title" data-i18n="visFixes">Visual Overlap Fixes</div>
+                <div class="row-sub">Subtitle clipping & seasonal hat</div>
+              </div>
+              <span class="badge opt">Always On</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="p-footer" style="direction:ltr">
+        <a href="https://github.com/omid-io/antigravity-ui" target="_blank" class="rtl-star-badge">★ Star on GitHub</a>
+        <button class="p-restart" id="mock-restart-btn" type="button" data-i18n="relaunch">Restart AGY</button>
+      </footer>
+      <div id="mock-restart-confirm" class="p-confirm-overlay" role="dialog" aria-modal="true">
+        <div class="p-confirm-card">
+          <div class="p-confirm-head">
+            <span class="p-confirm-icon">↻</span>
+            <div class="p-confirm-title" data-i18n="confirmRestartTitle">Restart Antigravity?</div>
+          </div>
+          <p class="p-confirm-desc" data-i18n="confirmRestartDesc">All open windows and active sessions will close and reopen automatically.</p>
+          <label class="p-confirm-check">
+            <input id="mock-dont-ask" type="checkbox" />
+            <span data-i18n="dontAskAgain">Don't ask again</span>
+          </label>
+          <div class="p-confirm-actions">
+            <button id="mock-restart-cancel" type="button" class="p-confirm-btn" data-i18n="cancel">Cancel</button>
+            <button id="mock-restart-ok" type="button" class="p-confirm-btn primary" data-i18n="restart">Restart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const I18N = {
+    en: {
+      title: 'Antigravity UI',
+      tabs4: [['general','General'],['themes','Themes'],['chat','Chat'],['sidebar','Sidebar']],
+      tabs3: [['general','General'],['themes','Themes'],['chatsb','Chat & Sidebar']],
+      secLang: 'LANGUAGE & LOCALIZATION', uiLang: 'Interface Language', uiLangSub: 'Default: English (opt-in)',
+      secDir: 'DIRECTION & LAYOUT', smartRtl: 'Smart Text RTL', smartRtlSub: 'Auto BiDi · Code stays LTR',
+      uiLayout: 'Workspace Layout', uiLayoutSub: 'Independent mirror toggle',
+      secFonts: 'FONTS & TYPOGRAPHY', fontPh: 'Search fonts...',
+      faFont: 'Persian Font', enFont: 'English Font', codeFont: 'Code Font', panelFont: 'Panel Font',
+      addFont: '+ Upload Font', remFont: 'Remove', fontSize: 'Font Size', lineHeight: 'Line Height',
+      secScales: 'UI SCALES', chatScale: 'Chat UI Scale', settingsScale: 'Settings Scale', modelScale: 'Model Menu Scale',
+      secGlobalTheme: 'GLOBAL THEMES', secThemeGuards: 'COMPATIBILITY & SEASONAL',
+      browserGuard: 'Browser Hole Guard', seasonalPrio: 'Seasonal Frost Priority',
+      sepChat: 'CHAT', secUserMsg: 'USER MESSAGE STYLE', enableMsgStyle: 'Custom Bubble Theme',
+      bubbleColors: 'Bubble / Border', borderShadow: 'Shadow', inputBox: 'Composer Box Theme',
+      secChatTools: 'CHAT TOOLS & SOUND', navBar: 'Quick Nav Bar', quickEdit: 'Quick Edit Button',
+      quickReply: 'Quick Reply / Quote', respSound: 'Response End Sound',
+      sepSidebar: 'SIDEBAR', secSidebar: 'SIDEBAR LAYOUT', floatingSb: 'Floating Sidebar',
+      compactSb: 'Compact Density', narrowSb: 'Narrow Sidebar', sbWidth: 'Width',
+      secSbFont: 'SIDEBAR FONT & FIXES', sbFontSize: 'Sidebar Font Size', visFixes: 'Visual Overlap Fixes',
+      saved: 'Live synced · EN default', relaunch: 'Relaunch',
+      confirmRestartTitle: 'Restart Antigravity?',
+      confirmRestartDesc: 'All open windows and active sessions will close and reopen automatically.',
+      dontAskAgain: "Don't ask again", cancel: 'Cancel', restart: 'Restart'
+    },
+    fa: {
+      title: 'استودیوی ظاهر آنتی‌گرویتی',
+      tabs4: [['general','عمومی'],['themes','تم‌ها'],['chat','چت'],['sidebar','سایدبار']],
+      tabs3: [['general','عمومی'],['themes','تم‌ها'],['chatsb','چت و سایدبار']],
+      secLang: 'زبان و فارسی‌سازی', uiLang: 'زبان رابط کاربری', uiLangSub: 'پیش‌فرض: انگلیسی (اختیاری)',
+      secDir: 'جهت متن و چیدمان', smartRtl: 'راست‌چین هوشمند متن', smartRtlSub: 'BiDi خودکار · کدها LTR',
+      uiLayout: 'چیدمان محیط کار', uiLayoutSub: 'سوئیچ مستقل آینه‌ای',
+      secFonts: 'فونت و تایپوگرافی', fontPh: 'جستجو در فونت‌ها...',
+      faFont: 'فونت فارسی', enFont: 'فونت انگلیسی', codeFont: 'فونت کد', panelFont: 'فونت پنل',
+      addFont: '+ آپلود فونت', remFont: 'حذف', fontSize: 'اندازه فونت', lineHeight: 'فاصله خطوط',
+      secScales: 'مقیاس رابط کاربری', chatScale: 'مقیاس چت', settingsScale: 'مقیاس تنظیمات', modelScale: 'مقیاس منوی مدل',
+      secGlobalTheme: 'تم‌های سراسری', secThemeGuards: 'سازگاری و تم فصلی',
+      browserGuard: 'محافظ مرورگر داخلی', seasonalPrio: 'اولویت تم فصلی زمستانی',
+      sepChat: 'تنظیمات چت', secUserMsg: 'استایل پیام کاربر', enableMsgStyle: 'تم حباب پیام',
+      bubbleColors: 'رنگ / حاشیه', borderShadow: 'سایه', inputBox: 'تم کادر تایپ',
+      secChatTools: 'ابزارهای چت و صدا', navBar: 'نوار ناوبری سریع', quickEdit: 'دکمه ویرایش سریع',
+      quickReply: 'دکمه پاسخ / نقل‌قول', respSound: 'صدای پایان پاسخ',
+      sepSidebar: 'سایدبار', secSidebar: 'چیدمان سایدبار', floatingSb: 'سایدبار شناور',
+      compactSb: 'حالت فشرده', narrowSb: 'سایدبار باریک', sbWidth: 'عرض',
+      secSbFont: 'فونت سایدبار و اصلاحات', sbFontSize: 'اندازه فونت سایدبار', visFixes: 'رفع تداخل‌های بصری',
+      saved: 'همگام‌سازی زنده', relaunch: 'ری‌لانچ',
+      confirmRestartTitle: 'ریستارت آنتی‌گرویتی؟',
+      confirmRestartDesc: 'همه پنجره‌ها و نشست‌های فعال بسته و دوباره باز می‌شوند.',
+      dontAskAgain: 'دیگه نپرس', cancel: 'انصراف', restart: 'ریستارت'
+    }
+  };
+
+  let state = { mode: '4tabs', lang: 'en', scheme: 'light', activeTab: 'general', group: 'all' };
+
+  function renderTabs() {
+    const nav = document.getElementById('p-tabs');
+    const defs = state.mode === '4tabs' ? I18N[state.lang].tabs4 : I18N[state.lang].tabs3;
+    if (!defs.some(([id]) => id === state.activeTab)) state.activeTab = defs[0][0];
+    nav.innerHTML = defs.map(([id, label]) =>
+      `<button class="p-tab ${id === state.activeTab ? 'active' : ''}" data-tab="${id}">${label}</button>`
+    ).join('');
+    nav.querySelectorAll('.p-tab').forEach(btn => {
+      btn.onclick = () => { state.activeTab = btn.dataset.tab; renderTabs(); renderPanes(); };
+    });
+  }
+
+  function renderPanes() {
+    document.querySelectorAll('.tab-pane').forEach(p => {
+      const id = p.dataset.pane;
+      const show = state.mode === '4tabs'
+        ? id === state.activeTab
+        : (state.activeTab === 'chatsb' ? (id === 'chat' || id === 'sidebar') : id === state.activeTab);
+      p.classList.toggle('active', show);
+    });
+    updateMetrics();
+  }
+
+  function applyLang() {
+    const dict = I18N[state.lang];
+    document.documentElement.dataset.lang = state.lang;
+    const pop = document.getElementById('popup');
+    pop.dataset.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.dataset.i18n;
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.getElementById('font-search').placeholder = dict.fontPh;
+    document.getElementById('ui-lang-select').value = state.lang;
+    renderTabs();
+    renderPanes();
+  }
+
+  function applyGroupFilter() {
+    document.querySelectorAll('.card[data-groups]').forEach(c => {
+      if (state.group === 'all') {
+        c.classList.remove('dimmed', 'highlighted');
+      } else {
+        const gs = c.dataset.groups.split(' ');
+        const match = gs.includes(state.group);
+        c.classList.toggle('highlighted', match);
+        c.classList.toggle('dimmed', !match);
+      }
+    });
+  }
+
+  function updateMetrics() {
+    const body = document.getElementById('p-body');
+    const sh = body.scrollHeight;
+    const ch = body.clientHeight;
+    document.getElementById('m-height').textContent = sh + 'px';
+    document.getElementById('m-scroll').textContent = Math.max(0, sh - ch) + 'px';
+  }
+
+  // Bind Inspector controls
+  document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#mode-seg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.mode = b.dataset.mode;
+    document.documentElement.dataset.mode = state.mode;
+    renderTabs(); renderPanes();
+  });
+  document.querySelectorAll('#scheme-seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#scheme-seg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.scheme = b.dataset.scheme;
+    document.documentElement.dataset.scheme = state.scheme;
+  });
+  document.querySelectorAll('#lang-seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#lang-seg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.lang = b.dataset.lang;
+    applyLang();
+  });
+  document.getElementById('ui-lang-select').onchange = (e) => {
+    if (e.target.value === 'en' || e.target.value === 'fa') {
+      state.lang = e.target.value;
+      document.querySelectorAll('#lang-seg button').forEach(x => x.classList.toggle('active', x.dataset.lang === state.lang));
+      applyLang();
+    }
+  };
+  document.querySelectorAll('#group-filter .legend-item').forEach(it => it.onclick = () => {
+    document.querySelectorAll('#group-filter .legend-item').forEach(x => x.classList.remove('active'));
+    it.classList.add('active');
+    state.group = it.dataset.g;
+    applyGroupFilter();
+  });
+  document.querySelectorAll('.theme-card').forEach(tc => tc.onclick = () => {
+    document.querySelectorAll('.theme-card').forEach(x => {
+      x.classList.remove('active');
+      const sp = x.querySelector('.theme-name span:last-child');
+      if (sp && sp.textContent === '✓') sp.remove();
+    });
+    tc.classList.add('active');
+    const ck = document.createElement('span'); ck.textContent = '✓';
+    tc.querySelector('.theme-name').appendChild(ck);
+  });
+  document.querySelectorAll('[data-dirbtn]').forEach(btn => btn.onclick = () => {
+    document.querySelectorAll('[data-dirbtn]').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+  });
+
+  const mockRestartBtn = document.getElementById('mock-restart-btn');
+  const mockRestartConfirm = document.getElementById('mock-restart-confirm');
+  const mockDontAsk = document.getElementById('mock-dont-ask');
+  let mockSkipRestartConfirm = false;
+  if (mockRestartBtn && mockRestartConfirm) {
+    mockRestartBtn.onclick = () => {
+      if (mockSkipRestartConfirm) return;
+      mockDontAsk.checked = false;
+      mockRestartConfirm.classList.add('open');
+    };
+    document.getElementById('mock-restart-cancel').onclick = () => mockRestartConfirm.classList.remove('open');
+    document.getElementById('mock-restart-ok').onclick = () => {
+      if (mockDontAsk.checked) mockSkipRestartConfirm = true;
+      mockRestartConfirm.classList.remove('open');
+    };
+    mockRestartConfirm.onclick = (e) => { if (e.target === mockRestartConfirm) mockRestartConfirm.classList.remove('open'); };
+  }
+
+  renderTabs();
+  renderPanes();
+</script>
+</body>
+</html>

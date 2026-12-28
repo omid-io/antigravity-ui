@@ -30,12 +30,16 @@
    ├── plugin/
    │    ├── plugin.json       ──> Native Antigravity Plugin manifest (1.1.0 compliant)
    │    └── sidecars/studio/
-   │         ├── sidecar.json ──> has_web_ui: true (SIDECAR_UI_ENTRYPOINT_AUX_PANE)
-   │         ├── agy-boot.js  ──> ~180-line Electron entrypoint wrapper (web-contents-created)
-   │         ├── asar-healer.mjs ──> Zero-dependency ASAR reader/writer & self-healer
-   │         ├── main.mjs     ──> Sidecar server (SSE /api/events, /api/runtime-bundle, /api/config, /api/relaunch)
-   │         ├── popup-engine.js ──> Left Sidebar Galaxy button + floating popup modal
-   │         └── index.html / app.js / styles.css ──> Native Aux Pane Studio UI
+   │         ├── sidecar.json      ──> has_web_ui: false (Sidebar popup only)
+   │         ├── agy-boot.js       ──> Electron entrypoint wrapper (web-contents-created + Menu hook)
+   │         ├── asar-healer.mjs   ──> Zero-dependency ASAR reader/writer & self-healer
+   │         ├── main.mjs          ──> Sidecar server (SSE /api/events, /api/reload, /api/fonts*, /api/relaunch)
+   │         ├── global-themes.mjs ──> Unified 6-theme engine + shared CSS guards (hot-reloadable)
+   │         ├── fonts-manager.mjs ──> System font catalog & custom font upload/remove
+   │         ├── chat-tools.mjs    ──> Turn Navigator (↑/↓) & Response End Sound (hot-reloadable)
+   │         ├── fa-translator.js  ──> Opt-in Persian translator + independent Mirrored RTL marker engine
+   │         ├── fa-dict.json      ──> Persian UI & slash-action dictionary (loaded only when uiLang === 'fa')
+   │         └── popup-engine.js   ──> 3-tab unified popup (`Themes`, `Workspace`, `Text & RTL`, `575px`, hot-reloadable)
    │
    ├── scripts/
    │    └── antigravity-diff-tree.mjs ──> Automated Update Change Tree & Blast-Radius Scanner
@@ -53,7 +57,10 @@
 | **Live Config & SSE Sync** | `GET /api/events` (SSE) & `POST /api/config` on `127.0.0.1:58888/58889` | Instant CSS/JS re-apply without window reload | `~/.antigravity-ui.json` |
 | **Self-Healing Watchdog** | Sidecar startup (`runSelfHealingCheck()` in `main.mjs`) | Re-installs `agy-boot.js` if Antigravity update overwrote `app.asar` | `app.asar.bak` + `app.asar.meta.json` |
 | **Native Aux Pane UI** | `sidecar.json` (`has_web_ui: true`, `SIDECAR_UI_ENTRYPOINT_AUX_PANE`) | `SidecarApp` + `window.sidecar` + Bootloader status banner | `~/.antigravity-ui.json` |
-| **Sidebar Button & Popup** | `popup-engine.js` DOM mount | `[role="navigation"][aria-label="Sidebar"]`, `button[data-testid="settings-button"]` -> `#antigravity-ui-sidebar-btn` (compact `UI` pill after `⚙️` in horizontal footer) + `#antigravity-ui-popup` | `localStorage` + `/api/config` |
+| **Hot-Reload Endpoint** | `POST http://127.0.0.1:58888/api/reload` | Reloads `global-themes.mjs`, `popup-engine.js`, `chat-tools.mjs` without restarting Antigravity (`main.mjs` & `fa-translator.js` require restart) | In-memory sidecar modules |
+| **Mirrored RTL Shell (`uiLayout`)** | `fa-translator.js` + `mirroredLayoutCSS` + `getSharedGuardsCss()` | `.agy-inset-shell`, `[data-testid="sidebar-split"]`, `[data-testid="aux-pane-split"]`, `[data-testid="window-controls-reserve"]`, `button[data-testid="toggle-aux-sidebar"]`, `[data-testid="custom-window-controls"]`, `div[class*="@container/titlebar"]`, `[data-testid="settings-search-input"]`, `[role="switch"].h-6.w-11`, `[role="switch"].h-4.w-7` | `data-ag-layout="rtl"` (decoupled from `uiLang`) |
+| **Turn Navigator & Sound** | `chat-tools.mjs` | `[data-testid="conversation-view"]`, `[data-testid="conversation-navigator-turn"]`, `[data-testid="agent-input-box"]`, `assets/notify.mp3` | `~/.antigravity-ui.json` |
+| **Sidebar Button & Popup** | `popup-engine.js` DOM mount | `[role="navigation"][aria-label="Sidebar"]`, `button[data-testid="settings-button"]` -> `#antigravity-ui-sidebar-btn` + `#antigravity-ui-popup` (`338×575px`, `.rtl-is-light` light mode class, 3 tabs: `ptab-global-themes`, `ptab-theme`, `ptab-typo`) | `localStorage` + `/api/config` |
 | **2.38.0 Conflict Guards** | Scoped CSS + rAF coalesced `MutationObserver` | Excludes `customWindowControls` min/max/close, `floating-composer`, quota indicator, seasonal snow/`Hide snow`, `.monaco-editor`, `agy-mcp-app://` | Dynamic CSS via `insertCSS` |
 
 ---

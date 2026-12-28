@@ -61,6 +61,9 @@ function generatePresetComponentVars(preset, isDark) {
 
   const p = (preset || 'none').toLowerCase();
 
+  const globalVars = getGlobalThemePresetVars(p, isDark);
+  if (globalVars) return globalVars;
+
 
 
   if (p === 'clay') {
@@ -1399,13 +1402,76 @@ import { homedir, tmpdir } from 'node:os';
 
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 import http from 'node:http';
 
-import { generatePopupBundle } from './popup-engine.js';
+import { generatePopupBundle as _staticGeneratePopupBundle } from './popup-engine.js';
 
 import { installBootloaderToAsar, inspectBootloaderState, resolveDefaultAsarPath } from './asar-healer.mjs';
+import { createCustomFontStore, getCuratedInstalledFonts } from './fonts-manager.mjs';
+import {
+  getChatToolsCss as _staticGetChatToolsCss,
+  getChatToolsRuntimeJs as _staticGetChatToolsRuntimeJs,
+} from './chat-tools.mjs';
+import {
+  normalizeGlobalTheme as _staticNormalizeGlobalTheme,
+  normalizeThemeSections as _staticNormalizeThemeSections,
+  getGlobalThemesCss as _staticGetGlobalThemesCss,
+  getGlobalThemeRuntimeJs as _staticGetGlobalThemeRuntimeJs,
+  getGlobalThemePresetVars as _staticGetGlobalThemePresetVars,
+  getThemeBubbleStyle as _staticGetThemeBubbleStyle,
+  DEFAULT_THEME_SECTIONS,
+} from './global-themes.mjs';
+
+let generatePopupBundle = _staticGeneratePopupBundle;
+let normalizeGlobalTheme = _staticNormalizeGlobalTheme;
+let normalizeThemeSections = _staticNormalizeThemeSections;
+let getGlobalThemesCss = _staticGetGlobalThemesCss;
+let getGlobalThemeRuntimeJs = _staticGetGlobalThemeRuntimeJs;
+let getGlobalThemePresetVars = _staticGetGlobalThemePresetVars;
+let getThemeBubbleStyle = _staticGetThemeBubbleStyle;
+let getChatToolsCss = _staticGetChatToolsCss;
+let getChatToolsRuntimeJs = _staticGetChatToolsRuntimeJs;
+
+async function hotReloadModules() {
+  const bust = `?t=${Date.now()}`;
+  const reloaded = [];
+  try {
+    const gt = await import(`./global-themes.mjs${bust}`);
+    if (gt.getGlobalThemesCss) {
+      normalizeGlobalTheme = gt.normalizeGlobalTheme;
+      normalizeThemeSections = gt.normalizeThemeSections;
+      getGlobalThemesCss = gt.getGlobalThemesCss;
+      getGlobalThemeRuntimeJs = gt.getGlobalThemeRuntimeJs;
+      getGlobalThemePresetVars = gt.getGlobalThemePresetVars;
+      getThemeBubbleStyle = gt.getThemeBubbleStyle;
+      reloaded.push('global-themes.mjs');
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] hot-reload global-themes.mjs failed:', e?.message || e);
+  }
+  try {
+    const pe = await import(`./popup-engine.js${bust}`);
+    if (pe.generatePopupBundle) {
+      generatePopupBundle = pe.generatePopupBundle;
+      reloaded.push('popup-engine.js');
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] hot-reload popup-engine.js failed:', e?.message || e);
+  }
+  try {
+    const ct = await import(`./chat-tools.mjs${bust}`);
+    if (ct.getChatToolsCss && ct.getChatToolsRuntimeJs) {
+      getChatToolsCss = ct.getChatToolsCss;
+      getChatToolsRuntimeJs = ct.getChatToolsRuntimeJs;
+      reloaded.push('chat-tools.mjs');
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] hot-reload chat-tools.mjs failed:', e?.message || e);
+  }
+  return reloaded;
+}
 
 let SidecarApp;
 let Response;
@@ -1482,6 +1548,16 @@ if (isDirectRun) {
 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const customFontStore = createCustomFontStore(HERE);
+let notifySoundBuf = null;
+let notifySoundDataUrl = '';
+try {
+  const np = join(HERE, 'assets', 'notify.mp3');
+  if (existsSync(np)) {
+    notifySoundBuf = readFileSync(np);
+    notifySoundDataUrl = `data:audio/mpeg;base64,${notifySoundBuf.toString('base64')}`;
+  }
+} catch (_) {}
 
 const CONFIG_PATH = join(homedir(), '.antigravity-ui.json');
 
@@ -1647,9 +1723,16 @@ function generateScriptParts(c) {
 
   const codeFont = c.codeFont ? c.codeFont.trim() : '';
 
-  const userMsgEnabled = c.userMsgEnabled !== false;
+  const globalTheme = normalizeGlobalTheme(c.globalTheme);
 
-  const inputBoxEnabled = Boolean(c.inputBoxEnabled);
+  const themeSections = normalizeThemeSections(c.themeSections);
+
+  const isThemeActive = globalTheme !== 'default';
+
+  /* Single Source of Truth: only Themes tab controls theme injection */
+  const userMsgEnabled = isThemeActive && themeSections.bubble;
+
+  const inputBoxEnabled = isThemeActive && themeSections.composer;
 
 
 
@@ -1665,7 +1748,7 @@ function generateScriptParts(c) {
 
     borderRadius: '14',
 
-    shadow: 'clay',
+    shadow: isThemeActive ? globalTheme : 'none',
 
     ...(c.userMsgDark || {})
 
@@ -1685,7 +1768,7 @@ function generateScriptParts(c) {
 
     borderRadius: '14',
 
-    shadow: 'clay',
+    shadow: isThemeActive ? globalTheme : 'none',
 
     ...(c.userMsgLight || {})
 
@@ -1693,91 +1776,109 @@ function generateScriptParts(c) {
 
 
 
-  const isLightClay = userMsgLight.shadow === 'clay';
+  const lightBubbleOverride = getThemeBubbleStyle(globalTheme, false);
 
-  const isDarkClay = userMsgDark.shadow === 'clay';
-
-  const isLightSoft = userMsgLight.shadow === 'soft';
-
-  const isDarkSoft = userMsgDark.shadow === 'soft';
-
-  const isLight3D = userMsgLight.shadow === '3d';
-
-  const isDark3D = userMsgDark.shadow === '3d';
-
-  const isLightGlow = userMsgLight.shadow === 'glow';
-
-  const isDarkGlow = userMsgDark.shadow === 'glow';
+  const darkBubbleOverride = getThemeBubbleStyle(globalTheme, true);
 
 
 
-  const lightPresetName = (userMsgLight.preset || userMsgLight.shadow || 'none').toLowerCase();
+  const isLightClay = globalTheme === 'clay';
 
-  const darkPresetName = (userMsgDark.preset || userMsgDark.shadow || 'none').toLowerCase();
+  const isDarkClay = globalTheme === 'clay';
 
-  const lightComponentVars = generatePresetComponentVars(lightPresetName, false) + generateStableChatContentVars(false);
+  const isLightSoft = globalTheme === 'soft';
 
-  const darkComponentVars = generatePresetComponentVars(darkPresetName, true) + generateStableChatContentVars(true);
+  const isDarkSoft = globalTheme === 'soft';
+
+  const isLight3D = false;
+
+  const isDark3D = false;
+
+  const isLightGlow = false;
+
+  const isDarkGlow = false;
 
 
 
-  const lightBg = isLightClay ? 'linear-gradient(145deg, #f0f6ff 0%, #e2ecfa 100%)' :
+  const lightPresetName = isThemeActive ? globalTheme : 'none';
+
+  const darkPresetName = isThemeActive ? globalTheme : 'none';
+
+  const lightComponentVars = (isThemeActive && themeSections.cards ? generatePresetComponentVars(lightPresetName, false) : '') + generateStableChatContentVars(false);
+
+  const darkComponentVars = (isThemeActive && themeSections.cards ? generatePresetComponentVars(darkPresetName, true) : '') + generateStableChatContentVars(true);
+
+
+
+  const lightBg = lightBubbleOverride ? lightBubbleOverride.bg :
+
+                  (isLightClay ? 'linear-gradient(145deg, #f0f6ff 0%, #e2ecfa 100%)' :
 
                   (isLightSoft ? 'linear-gradient(135deg, #eaf1fb 0%, #dfeaf8 100%)' :
 
                   (isLight3D ? 'linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)' :
 
-                  (isLightGlow ? '#ffffff' : userMsgLight.bg)));
+                  (isLightGlow ? '#ffffff' : userMsgLight.bg))));
 
 
 
-  const lightText = isLightClay ? '#0f172a' : (isLightSoft ? '#243a59' : (isLight3D ? '#0f172a' : userMsgLight.text));
+  const lightText = lightBubbleOverride ? lightBubbleOverride.text :
+
+                    (isLightClay ? '#0f172a' : (isLightSoft ? '#243a59' : (isLight3D ? '#0f172a' : userMsgLight.text)));
 
 
 
-  const lightBorder = isLightClay ? 'rgba(255, 255, 255, 0.95)' :
+  const lightBorder = lightBubbleOverride ? lightBubbleOverride.border :
+
+                      (isLightClay ? 'rgba(255, 255, 255, 0.95)' :
 
                       (isLightSoft ? '#c2d5ed' :
 
                       (isLight3D ? '#94a3b8' :
 
-                      (isLightGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgLight.border)));
+                      (isLightGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgLight.border))));
 
 
 
-  const lightBorderWidth = (isLightClay || isLight3D || isLightGlow) ? '1.5' : (userMsgLight.borderWidth || '1');
+  const lightBorderWidth = lightBubbleOverride ? lightBubbleOverride.borderWidth : ((isLightClay || isLight3D || isLightGlow) ? '1.5' : (userMsgLight.borderWidth || '1'));
 
-  const lightBorderRadius = (userMsgLight && userMsgLight.borderRadius) || '14';
+  const lightBorderRadius = lightBubbleOverride ? lightBubbleOverride.borderRadius : ((userMsgLight && userMsgLight.borderRadius) || '14');
 
 
 
-  const darkBg = isDarkClay ? 'linear-gradient(145deg, #1e2638 0%, #141b29 100%)' :
+  const darkBg = darkBubbleOverride ? darkBubbleOverride.bg :
+
+                 (isDarkClay ? 'linear-gradient(145deg, #1e2638 0%, #141b29 100%)' :
 
                  (isDarkSoft ? 'linear-gradient(112deg, rgba(30, 41, 59, 0.95) 0%, rgba(23, 32, 48, 0.93) 50%, rgba(15, 23, 42, 0.92) 100%)' :
 
                  (isDark3D ? 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)' :
 
-                 (isDarkGlow ? '#0b101b' : userMsgDark.bg)));
+                 (isDarkGlow ? '#0b101b' : userMsgDark.bg))));
 
 
 
-  const darkText = isDarkClay ? '#f8fafc' : (isDarkSoft ? '#e2e8f0' : (isDark3D ? '#f8fafc' : userMsgDark.text));
+  const darkText = darkBubbleOverride ? darkBubbleOverride.text :
+
+                   (isDarkClay ? '#f8fafc' : (isDarkSoft ? '#e2e8f0' : (isDark3D ? '#f8fafc' : userMsgDark.text)));
 
 
 
-  const darkBorder = isDarkClay ? 'rgba(147, 197, 253, 0.24)' :
+  const darkBorder = darkBubbleOverride ? darkBubbleOverride.border :
+
+                     (isDarkClay ? 'rgba(147, 197, 253, 0.24)' :
 
                      (isDarkSoft ? 'rgba(255, 255, 255, 0.16)' :
 
                      (isDark3D ? '#334155' :
 
-                     (isDarkGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgDark.border)));
+                     (isDarkGlow ? 'rgba(56, 189, 248, 0.8)' : userMsgDark.border))));
 
 
 
-  const darkBorderWidth = (isDarkClay || isDark3D || isDarkGlow) ? '1.5' : (userMsgDark.borderWidth || '1');
+  const darkBorderWidth = darkBubbleOverride ? darkBubbleOverride.borderWidth : ((isDarkClay || isDark3D || isDarkGlow) ? '1.5' : (userMsgDark.borderWidth || '1'));
 
-  const darkBorderRadius = (userMsgDark && userMsgDark.borderRadius) || '14';
+  const darkBorderRadius = darkBubbleOverride ? darkBubbleOverride.borderRadius : ((userMsgDark && userMsgDark.borderRadius) || '14');
 
 
 
@@ -1800,10 +1901,23 @@ function generateScriptParts(c) {
   // 1. Virtual Persian Font: Strictly scoped to Arabic/Persian Unicode Range
 
   const targetFaName = faFont || 'Vazirmatn';
+  const customFa = customFontStore.get(targetFaName);
+  const faIsSystem = !bundledFonts[targetFaName] && !customFa && Boolean(faFont);
+  const targetFaB64 = customFa ? customFa.b64 : (bundledFonts[targetFaName] || (!faIsSystem ? (bundledFonts['Vazirmatn'] || fontBase64) : ''));
+  const targetFaMime = customFa ? customFa.mime : 'font/woff2';
+  const targetFaFmt = customFa ? customFa.format : 'woff2';
 
-  const targetFaB64 = bundledFonts[targetFaName] || bundledFonts['Vazirmatn'] || fontBase64;
-
-  if (targetFaB64) {
+  if (faIsSystem) {
+    const safeFa = targetFaName.replace(/'/g, '');
+    extraFontRules += `
+      @font-face {
+        font-family: 'AppPersianFont';
+        src: local('${safeFa}'), local('${safeFa} Regular'), local('${safeFa}-Regular'), local('${safeFa} Medium'), local('${safeFa}-Medium');
+        font-display: swap;
+        unicode-range: ${ARABIC_UNICODE_RANGE};
+      }
+    `;
+  } else if (targetFaB64) {
 
     extraFontRules += `
 
@@ -1811,7 +1925,7 @@ function generateScriptParts(c) {
 
         font-family: 'AppPersianFont';
 
-        src: url('data:font/woff2;base64,${targetFaB64}') format('woff2');
+        src: url('data:${targetFaMime};base64,${targetFaB64}') format('${targetFaFmt}');
 
         font-weight: 100 900;
 
@@ -1829,7 +1943,8 @@ function generateScriptParts(c) {
 
   // 2. Virtual English Font: Dedicated to Latin characters
 
-  if (enFont && bundledFonts[enFont]) {
+  const customEn = enFont ? customFontStore.get(enFont) : null;
+  if (enFont && (customEn || bundledFonts[enFont])) {
 
     extraFontRules += `
 
@@ -1837,7 +1952,7 @@ function generateScriptParts(c) {
 
         font-family: 'AppEnglishFont';
 
-        src: url('data:font/woff2;base64,${bundledFonts[enFont]}') format('woff2');
+        src: url('data:${customEn ? customEn.mime : 'font/woff2'};base64,${customEn ? customEn.b64 : bundledFonts[enFont]}') format('${customEn ? customEn.format : 'woff2'}');
 
         font-weight: 100 900;
 
@@ -1855,7 +1970,8 @@ function generateScriptParts(c) {
 
   // 3. Virtual Code Monospace Font
 
-  if (codeFont && bundledFonts[codeFont]) {
+  const customCode = codeFont ? customFontStore.get(codeFont) : null;
+  if (codeFont && (customCode || bundledFonts[codeFont])) {
 
     extraFontRules += `
 
@@ -1863,7 +1979,7 @@ function generateScriptParts(c) {
 
         font-family: 'AppCodeFont';
 
-        src: url('data:font/woff2;base64,${bundledFonts[codeFont]}') format('woff2');
+        src: url('data:${customCode ? customCode.mime : 'font/woff2'};base64,${customCode ? customCode.b64 : bundledFonts[codeFont]}') format('${customCode ? customCode.format : 'woff2'}');
 
         font-weight: 100 900;
 
@@ -1875,27 +1991,87 @@ function generateScriptParts(c) {
 
   }
 
+  // 4. Granular UI Scales (Group 4 — neutral defaults emit zero extra CSS)
+  const sidebarFontSize = Math.min(24, Math.max(10, parseInt(c.sidebarFontSize, 10) || 13));
+  const chatUiScale = Math.min(160, Math.max(80, parseInt(c.chatUiScale, 10) || 100)) / 100;
+  const settingsUiScale = Math.min(160, Math.max(80, parseInt(c.settingsUiScale, 10) || 100)) / 100;
+  const modelUiScale = Math.min(160, Math.max(80, parseInt(c.modelUiScale, 10) || 100)) / 100;
+
+  if (sidebarFontSize !== 13) {
+    extraFontRules += `
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] span,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"] span,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-name"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-label"] {
+        font-size: ${sidebarFontSize}px !important;
+      }
+    `;
+  }
+  if (chatUiScale !== 1) {
+    const effectiveChatFs = Math.round(Math.min(28, Math.max(11, (parseFloat(fs) || 14) * chatUiScale)) * 10) / 10;
+    const h1Fs = Math.round(effectiveChatFs * 1.45 * 10) / 10;
+    const h2Fs = Math.round(effectiveChatFs * 1.28 * 10) / 10;
+    const h3Fs = Math.round(effectiveChatFs * 1.14 * 10) / 10;
+    const codeFs = Math.round(effectiveChatFs * 0.9 * 10) / 10;
+    extraFontRules += `
+      /* Keep zoom strictly on static home screen; avoid zoom on virtualized conversation-view */
+      .agy-home {
+        zoom: ${chatUiScale} !important;
+      }
+      [data-testid="conversation-view"] :is(p, li, td, th, blockquote):not([data-testid="agent-input-box"] *):not(.agy-turn-nav *),
+      [data-testid="conversation-view"] [data-testid="planner-response-text"],
+      [data-testid="conversation-view"] [data-testid="user-message-content"],
+      [data-testid="conversation-view"] [data-testid="user-message-content"] * {
+        font-size: ${effectiveChatFs}px !important;
+      }
+      [data-testid="conversation-view"] h1:not(.sr-only):not([data-testid="agent-input-box"] *) { font-size: ${h1Fs}px !important; }
+      [data-testid="conversation-view"] h2:not([data-testid="agent-input-box"] *) { font-size: ${h2Fs}px !important; }
+      [data-testid="conversation-view"] :is(h3, h4):not([data-testid="agent-input-box"] *) { font-size: ${h3Fs}px !important; }
+      [data-testid="conversation-view"] :is(code, pre):not([data-testid="agent-input-box"] *) { font-size: ${codeFs}px !important; }
+    `;
+  }
+  if (settingsUiScale !== 1) {
+    extraFontRules += `
+      [data-testid="settings-sidebar"],
+      [data-testid="settings-main-scroller"] {
+        zoom: ${settingsUiScale} !important;
+      }
+    `;
+  }
+  if (modelUiScale !== 1) {
+    extraFontRules += `
+      [data-testid="model-selector-panel"],
+      [data-testid="model-quota-panel"],
+      [data-testid="context-usage-panel"] {
+        zoom: ${modelUiScale} !important;
+      }
+    `;
+  }
 
 
-  const appFontStack = enFont && bundledFonts[enFont] 
+
+  const appFontStack = enFont && (bundledFonts[enFont] || customEn)
 
     ? "'AppPersianFont', 'AppEnglishFont', ui-sans-serif, system-ui, sans-serif"
 
     : (enFont 
 
-        ? `'AppPersianFont', '${enFont}', ui-sans-serif, system-ui, sans-serif` 
+        ? `'AppPersianFont', '${enFont.replace(/'/g, '')}', ui-sans-serif, system-ui, sans-serif` 
 
         : "'AppPersianFont', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif");
 
 
 
-  const appCodeStack = codeFont && bundledFonts[codeFont]
+  const appCodeStack = codeFont && (bundledFonts[codeFont] || customCode)
 
     ? "'AppCodeFont', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
 
     : (codeFont
 
-        ? `'${codeFont}', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
+        ? `'${codeFont.replace(/'/g, '')}', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
 
         : "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace");
 
@@ -1944,6 +2120,1117 @@ function generateScriptParts(c) {
   ` : '';
 
 
+
+  const mirroredLayoutCSS = c.uiLayout === 'rtl' ? `
+      /* === MIRRORED FULL-RTL LAYOUT MODE (only when user picks "راست‌چین (آینه)") ===
+         DEDICATED 40px TITLEBAR ARCHITECTURE:
+         Reserves a clean 40px top titlebar band above [data-ag-app-shell="1"] so ALL window
+         controls, Cleaner, [◨ sidebar] [←] [→] [🔍] [A ⌄] and [◧ browser] [⛶] live permanently
+         in their own row above the 3 panes — ZERO overlap, ZERO transition fights, ZERO jitter
+         during sidebar collapse/expand, resize, or streaming! */
+      /* Keep main chat header in the single 46px top row (zero double-bar waste on narrow/vertical monitors!).
+         Only the Sidebar gets 46px top clearance so New Conversation sits cleanly below top-right controls. */
+      html[data-ag-layout="rtl"] .agy-inset-shell {
+        padding-top: 0 !important;
+        box-sizing: border-box !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] div[class*="@container/titlebar"] {
+        padding-left: 44px !important;
+        padding-right: var(--ag-title-pr, 124px) !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Top-left logo + [sidebar-toggle, back, forward, search] cluster moved cleanly right next to window controls */
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"]) {
+        position: fixed !important;
+        left: auto !important;
+        right: 108px !important;
+        top: 0 !important;
+        height: 46px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        direction: ltr !important;
+        z-index: 60 !important;
+        display: flex !important;
+        align-items: center !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"]) > div {
+        flex-direction: row-reverse !important;
+        padding-left: 0 !important;
+        padding-right: 4px !important;
+        gap: 2px !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"]) > div > div {
+        flex-direction: row-reverse !important;
+      }
+      html[data-ag-layout="rtl"] button[data-testid="sidebar-toggle"] svg,
+      html[data-ag-layout="rtl"] button[data-testid="sidebar-toggle"] .material-symbols-outlined,
+      html[data-ag-layout="rtl"] button[data-testid="toggle-aux-sidebar"] svg,
+      html[data-ag-layout="rtl"] button[data-testid="toggle-aux-sidebar"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Top-right controls wrapper: remove opaque canvas box over New Conversation; pin aux toggle to top-left */
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 {
+        background: transparent !important;
+        background-color: transparent !important;
+        pointer-events: none !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 [data-testid="window-controls-reserve"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        pointer-events: none !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 > div:has(> button[data-testid="toggle-aux-sidebar"]) {
+        position: fixed !important;
+        top: 0 !important;
+        left: 10px !important;
+        right: auto !important;
+        height: 46px !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        z-index: 60 !important;
+        -webkit-app-region: no-drag !important;
+      }
+
+      /* Swap Chat & Browser/Overview/Side Panel in mirrored RTL mode so RIGHT -> LEFT order is:
+         [Sidebar] | [Chat] | [Browser / Overview / Auxiliary Panel] */
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] {
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+      }
+
+      /* Dedicated fixed top-bar action clusters (pinned cleanly inside the 40px band above app-shell) */
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] {
+        position: fixed !important;
+        top: 0 !important;
+        height: 40px !important;
+        left: auto !important;
+        right: var(--ag-tb-right-offset, 148px) !important;
+        direction: ltr !important;
+        z-index: 60 !important;
+        display: flex !important;
+        align-items: center !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] > div {
+        flex-direction: row-reverse !important;
+        gap: 2px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] button[data-testid="sidebar-toggle"] svg,
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] button[data-testid="sidebar-toggle"] .material-symbols-outlined,
+      html[data-ag-layout="rtl"] button[data-ag-tb-aux="1"] svg,
+      html[data-ag-layout="rtl"] button[data-ag-tb-aux="1"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] button[data-ag-tb-aux="1"] {
+        position: fixed !important;
+        top: 0 !important;
+        left: 8px !important;
+        height: 46px !important;
+        width: 30px !important;
+        z-index: 60 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        -webkit-app-region: no-drag !important;
+      }
+      html[data-ag-layout="rtl"] button[data-ag-tb-max="1"] {
+        position: fixed !important;
+        top: 0 !important;
+        left: 42px !important;
+        height: 40px !important;
+        width: 30px !important;
+        z-index: 60 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        -webkit-app-region: no-drag !important;
+      }
+
+      /* Chat header sits cleanly BELOW the 40px titlebar band — fixed 12px padding, ZERO dynamic transition! */
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        box-sizing: border-box !important;
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+        overflow: hidden !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] > * {
+        min-width: 0 !important;
+      }
+      /* Neutralize ALL conflicting native LTR titlebar padding animations inside Chat & Browser headers */
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] .agy-layout-vars,
+      html[data-ag-layout="rtl"] [data-ag-left-header="1"] .agy-layout-vars,
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] [data-testid="pane-titlebar-toolbar"] {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        transition: none !important;
+      }
+      /* Keep top-right window controls container transparent */
+      html[data-ag-layout="rtl"] [data-ag-right-controls="1"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      /* Browser/Side Panel tab bar sits cleanly BELOW the 46px titlebar band (scoped to avoid colliding with top-left header!) */
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        box-sizing: border-box !important;
+        direction: ltr !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        overflow: hidden !important;
+        min-width: 0 !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] > div {
+        direction: ltr !important;
+        justify-content: flex-start !important;
+        min-width: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] [role="tab"],
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] button {
+        flex-shrink: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] [role="tablist"],
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] .overflow-x-auto {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] > div:first-child {
+        justify-content: flex-end !important;
+        direction: ltr !important;
+        text-align: right !important;
+      }
+
+      /* Explicit native LTR guard for FA-LTR mode so no stale direction leaks */
+      html[data-ag-fa="1"][data-ag-layout="ltr"],
+      html[data-ag-fa="1"][data-ag-layout="ltr"] body {
+        direction: ltr;
+        text-align: left;
+      }
+
+      /* Keep file paths, breadcrumbs & video player controls strictly LTR even in mirrored RTL mode */
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"],
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"] * {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"] {
+        justify-content: flex-start !important;
+        text-align: left !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-keep-ltr="1"] svg {
+        transform: none !important;
+      }
+
+      /* Mirrored menus (Filter/Sort/Grouping AND composer "+" Add Context menu):
+         keep icon + label grouped tightly on the RIGHT, pushing trailing toggles/badges/chevrons to the LEFT */
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+        min-width: 240px !important;
+        width: max-content !important;
+        max-width: 350px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemcheckbox"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemradio"] {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 10px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > span:not(:has(svg)):not([role="switch"]):not(.rounded-full),
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemcheckbox"] > span:not(:has(svg)):not([role="switch"]):not(.rounded-full),
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemradio"] > span:not(:has(svg)):not([role="switch"]):not(.rounded-full) {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > .flex-1,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemcheckbox"] > .flex-1,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitemradio"] > .flex-1 {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] .ml-4 {
+        margin-left: 0 !important;
+        margin-right: 12px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > [role="switch"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > span.rounded-full.h-4.w-7,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"][aria-haspopup="menu"] > svg:last-child,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"][aria-haspopup="menu"] > .material-symbols-outlined:last-child,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > :last-child:nth-child(n+3):not(.flex-1) {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      /* Keep label tightly beside leading icon in 2-child or 3-child RTL menu rows */
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > svg:first-child + span,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > span:first-child:has(svg) + span,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > .material-symbols-outlined:first-child + span,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [role="menuitem"] > :nth-child(2):not([role="switch"]):not(.rounded-full) {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        text-align: right !important;
+      }
+      /* Prevent white switch knobs from ever popping out of the track in RTL mode */
+      html[data-ag-layout="rtl"] [role="switch"],
+      html[data-ag-layout="rtl"] button[aria-checked],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7 {
+        direction: ltr !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7 > span,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] span[aria-hidden="true"].rounded-full.h-4.w-7 > span,
+      html[data-ag-layout="rtl"] [role="switch"] > span {
+        direction: ltr !important;
+      }
+      /* Fix Tailwind v4 :where([dir="rtl"], [dir="rtl"] *) negative translate ejecting switch knobs outside track */
+      html[data-ag-layout="rtl"] [role="switch"].h-6.w-11 > span,
+      html[data-ag-layout="rtl"] button[aria-checked].h-6.w-11 > span {
+        --tw-translate-x: 4px !important;
+        translate: 4px 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="switch"].h-6.w-11[aria-checked="true"] > span,
+      html[data-ag-layout="rtl"] button[aria-checked="true"].h-6.w-11 > span {
+        --tw-translate-x: 24px !important;
+        translate: 24px 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="switch"].h-4.w-7 > span,
+      html[data-ag-layout="rtl"] button[aria-checked].h-4.w-7 > span {
+        --tw-translate-x: 2px !important;
+        translate: 2px 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="switch"].h-4.w-7[aria-checked="true"] > span,
+      html[data-ag-layout="rtl"] button[aria-checked="true"].h-4.w-7 > span {
+        --tw-translate-x: 14px !important;
+        translate: 14px 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [data-ag-flip-chevron="1"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-ag-flip-chevron="1"],
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] svg.lucide-chevron-right,
+      html[data-ag-layout="rtl"] [data-ag-menu-rtl="1"] [aria-haspopup="menu"] > svg:last-child {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Keep submenus that flip LEFT of Model Picker clickable with an invisible hover bridge across the 4px gap */
+      html[data-ag-layout="rtl"] [data-ag-submenu-flip-left="1"],
+      html[data-ag-layout="rtl"] [data-ag-submenu-flip-left="1"] > .agy-overlay {
+        pointer-events: auto !important;
+        transition-property: opacity !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-submenu-flip-left="1"]::after {
+        content: "" !important;
+        position: absolute !important;
+        top: -4px !important;
+        bottom: -4px !important;
+        right: -8px !important;
+        width: 10px !important;
+        background: transparent !important;
+        pointer-events: auto !important;
+      }
+
+      /* Full native RTL layout for Model Picker & Usage Quota panels (keeps model names LTR) */
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-header"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-locked-header"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-item"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-locked-item"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-view-usage"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-row-label"] {
+        direction: rtl !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-row-label"] > span:first-child {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] .text-left {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] .ml-4 {
+        margin-left: 0 !important;
+        margin-right: 12px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="quota-progress-circle"] {
+        direction: ltr !important;
+      }
+      /* Keep "Google AI Pro" plan title right-aligned above Persian subtitle inside mirrored Model Picker footer */
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-footer"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-name"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-ag-fa-ltr="1"] {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"] [data-testid="model-selector-plan-subtitle"] {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+
+      /* Smart RIGHT-side submenu override (higher specificity + later in cascade):
+         when Model Picker opens near the LEFT edge of the window, submenus open natively to the RIGHT,
+         so › chevrons move to the RIGHT edge pointing RIGHT and Base UI handles hover/click natively! */
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-ag-flip-chevron="1"] {
+        transform: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-item"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-view-usage"],
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-orchestrator"] {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-row-label"] {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-row-label"] > span,
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-view-usage"] > span {
+        unicode-bidi: plaintext !important;
+        text-align: left !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-item"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-ag-model-rtl="1"][data-ag-model-sub-side="right"] [data-testid="model-selector-view-usage"] .ml-auto {
+        margin-left: auto !important;
+        margin-right: 0 !important;
+      }
+
+      /* === NATIVE RTL FOR CHAT STEP PLAN, TOOL EXECUTION BARS, THINKING, WORKING STATUS & AI TURN FOOTER === */
+      html[data-ag-layout="rtl"] [data-testid="step-plan"],
+      html[data-ag-layout="rtl"] [data-testid="step-plan"] ol,
+      html[data-ag-layout="rtl"] [data-testid="step-plan-item"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="step-plan-item"] > span:nth-child(2) {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+
+      /* Tool step rows, single-command L0 cards ("... اجرا شد <"), and J0 collapsible triggers */
+      html[data-ag-layout="rtl"] [data-step-rows],
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-trigger"],
+      html[data-ag-layout="rtl"] [data-testid="progress-updates-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="subagent-group-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none .ml-1 {
+        margin-left: 0 !important;
+        margin-right: 0.25rem !important;
+      }
+      /* Flip collapsed chevron_right (>) to point LEFT (<), while preserving rotate-90 (v) when expanded! */
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"] svg:last-child:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] svg:last-child:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-trigger"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-trigger"] svg:last-child:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="progress-updates-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="subagent-group-collapsible"] .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none .material-symbols-outlined:not(.rotate-90),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.group.flex.w-full.min-w-0.items-center.min-h-8.py-1.px-2.select-none > div.shrink-0 svg:not(.rotate-90) {
+        transform: scaleX(-1) !important;
+      }
+      /* Indent expanded thinking & tool group content from the RIGHT instead of the left */
+      html[data-ag-layout="rtl"] [data-testid="thinking-collapsible-content"] {
+        direction: rtl !important;
+        text-align: right !important;
+        padding-left: 0 !important;
+        padding-right: 0.5rem !important;
+      }
+
+      /* Bottom live working indicators ("در حال انجام کار" / typing dots / ephemeral status) aligned RIGHT */
+      html[data-ag-layout="rtl"] [data-testid="agent-loading"],
+      html[data-ag-layout="rtl"] [data-testid="ephemeral-tool-status"],
+      html[data-ag-layout="rtl"] [data-testid="live-status-row"],
+      html[data-ag-layout="rtl"] [data-testid="transcript-work-line"],
+      html[data-ag-layout="rtl"] [data-testid="running-status"],
+      html[data-ag-layout="rtl"] [data-ag-working-row="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        align-self: stretch !important;
+      }
+
+      /* Clean zero-transform right-to-left shimmer sweep for Persian tool summaries & working labels:
+         disables the native 400%-width translateX(±50%) mask/track pair so text NEVER clips, jumps, or disappears,
+         and smoothly sweeps mask-position from +125% (RIGHT start of Persian text) to -25% (LEFT end). */
+      @keyframes ag-shimmer-sweep-rtl {
+        0% {
+          -webkit-mask-position: 0% 0;
+          mask-position: 0% 0;
+        }
+        68.1818%, 100% {
+          -webkit-mask-position: 100% 0;
+          mask-position: 100% 0;
+        }
+      }
+      html[data-ag-layout="rtl"] .animate-shimmer-text {
+        display: inline-block !important;
+        max-width: 100% !important;
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.50) 38%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.50) 62%, rgba(0, 0, 0, 0.50) 100%) !important;
+        mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.50) 38%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0.50) 62%, rgba(0, 0, 0, 0.50) 100%) !important;
+        -webkit-mask-size: 250% 100% !important;
+        mask-size: 250% 100% !important;
+        -webkit-mask-repeat: no-repeat !important;
+        mask-repeat: no-repeat !important;
+        animation: ag-shimmer-sweep-rtl 1.925s linear infinite !important;
+      }
+      html[data-ag-layout="rtl"] .animate-shimmer-text > .shimmer-text-mask,
+      html[data-ag-layout="rtl"] .animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track,
+      html[data-ag-layout="rtl"] .animate-shimmer-text > .shimmer-text-mask > .shimmer-text-track > .shimmer-text-content,
+      html[data-ag-layout="rtl"] .animate-shimmer-text .shimmer-text-content {
+        display: contents !important;
+        animation: none !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+        transform: none !important;
+        width: auto !important;
+        max-width: none !important;
+      }
+      /* Anchor VFb animated text-transition slots (data-slot-out) on the RIGHT edge in RTL */
+      html[data-ag-layout="rtl"] [data-slot] > [data-slot-out] {
+        left: auto !important;
+        right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"],
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] {
+        gap: 6px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        flex: 0 1 auto !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        direction: rtl !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div:has(> [data-testid="worked-for-collapsible"]),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div:has(> [data-testid="tool-group-collapsible"]),
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div:has(> [data-ag-duration-row="1"]) {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+        align-self: stretch !important;
+        width: 100% !important;
+        gap: 8px !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.flex:has(> [data-testid="worked-for-collapsible"]) > *,
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.flex:has(> [data-testid="tool-group-collapsible"]) > *,
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] div.flex:has(> [data-ag-duration-row="1"]) > * {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      /* Keep solo duration toggles ("۵ دقیقه و ۰ ثانیه ‹") pinned flush RIGHT without pushing sibling step counters */
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [data-ag-duration-solo="1"] {
+        width: 100% !important;
+        align-self: stretch !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        justify-content: flex-start !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="tool-group-collapsible"] > .truncate,
+      html[data-ag-layout="rtl"] [data-testid="worked-for-collapsible"] > .truncate {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="tool-group-elapsed"] {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        padding-left: 0 !important;
+        padding-right: 0.375rem !important;
+      }
+
+      /* Full native RTL layout for interactive ask-question card & keep Santa hat/snow behind it */
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+        position: relative !important;
+        z-index: 35 !important;
+        isolation: isolate !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-progress"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-option"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-option-text"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-writein"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] label[for*="__write_in__"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] label[for*="__write_in__"] span {
+        direction: rtl !important;
+        unicode-bidi: plaintext !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-writein"]::placeholder {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-shortcut-badge"],
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-writein-shortcut-badge"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+      }
+      html[data-ag-layout="rtl"] body:has([data-ag-ask-card="1"]) [data-testid="holiday-hat-button"],
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"]:has([data-testid="ask-question-header-text"]) [data-testid="holiday-hat-button"],
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"]:has([data-testid="ask-question-header-text"]) [data-testid="holiday-hat-button"] {
+        opacity: 0.14 !important;
+        pointer-events: none !important;
+        z-index: 10 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-snow-overlay"] {
+        z-index: 2 !important;
+        pointer-events: none !important;
+      }
+
+      /* AI message bottom feedback & timestamp toolbar (Copy / Fork / Like / Dislike / "۲ دقیقه پیش") aligned RIGHT */
+      html[data-ag-layout="rtl"] [data-testid$="system-message-toolbar"],
+      html[data-ag-layout="rtl"] [data-testid$="system-message-toolbar"] > div {
+        direction: rtl !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+      }
+
+      /* Align Persian step/checklist rows so check icons sit on the RIGHT and text flows RTL */
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        gap: 8px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] > * {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] > span:not(:has(svg)),
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] > div:not(:has(svg)),
+      html[data-ag-layout="rtl"] [data-ag-step-row="1"] *:not(svg):not(code):not([data-ag-fa-ltr="1"]) {
+        direction: rtl !important;
+        unicode-bidi: isolate !important;
+        text-align: right !important;
+      }
+
+      /* === COMPOSER TEXT EDITOR: Always keep RTL typing, caret & lines right-aligned in Persian RTL mode ===
+         (while keeping the bottom action bar below strictly LTR) */
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [contenteditable="true"],
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [contenteditable="true"],
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"],
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [data-lexical-editor="true"],
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] textarea,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] textarea,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] div.cursor-text,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] div.cursor-text {
+        direction: rtl !important;
+        text-align: right !important;
+        unicode-bidi: normal !important;
+      }
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [contenteditable="true"] p,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [contenteditable="true"] p,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [contenteditable="true"] li,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [contenteditable="true"] li,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"] p,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [data-lexical-editor="true"] p,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"] li,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] [data-lexical-editor="true"] li {
+        direction: rtl !important;
+        text-align: right !important;
+        unicode-bidi: normal !important;
+      }
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-lexical-editor="true"]::placeholder,
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] textarea::placeholder,
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] textarea::placeholder {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      /* Keep composer placeholder overlay right-aligned (never touches holiday overlays) */
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] div:has(> [contenteditable="true"]) > div.pointer-events-none:not([data-testid*="holiday"]),
+      html[data-ag-layout="rtl"] [data-testid="agent-input-box"] div:has(> [contenteditable="true"]) > div.pointer-events-none:not([data-testid*="holiday"]) {
+        direction: rtl !important;
+        text-align: right !important;
+        left: 0 !important;
+        right: 0 !important;
+      }
+
+      /* === COMPOSER BOTTOM ACTION BAR: Match native LTR layout order even in RTL mode ===
+         Left: [+] [✨ Model Effort ⌄]  |  Right: [🎤] [🛡 Turbo ⌄] [◌] [■/→] [🎙] (exact LTR order) */
+      html[data-ag-layout="rtl"] .agy-composer-footer,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"],
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] {
+        direction: ltr !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+      }
+      html[data-ag-layout="rtl"] .agy-composer-footer > div:first-child,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] > div:first-child,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] > div:first-child {
+        direction: ltr !important;
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+        flex: 0 1 auto !important;
+      }
+      html[data-ag-layout="rtl"] .agy-composer-footer > div:last-child,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] > div:last-child,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] > div:last-child,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] .ml-auto {
+        direction: ltr !important;
+        flex-direction: row !important;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] button[aria-label*="Send" i] svg,
+      html[data-ag-layout="rtl"] [data-ag-composer-bar="1"] button[aria-label*="ارسال"] svg,
+      html[data-ag-layout="rtl"] [data-testid="chat-composer-send"] svg,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] button[aria-label*="Send" i] svg,
+      html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] button[aria-label*="ارسال"] svg {
+        transform: none !important;
+      }
+      /* Model selector trigger pill matches native LTR order */
+      html[data-ag-layout="rtl"] [data-testid="model-selector-trigger"],
+      html[data-ag-layout="rtl"] button:has([data-testid="model-selector-trigger-label"]) {
+        direction: ltr !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="model-selector-trigger-label"] {
+        direction: ltr !important;
+        unicode-bidi: plaintext !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] svg.lucide-chevron-right,
+      html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] svg[class*="chevron"] {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Mirror duration summary toggle row & flip its chevron left */
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        gap: 6px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] > svg,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] > span > svg,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] .material-symbols-outlined,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] svg.lucide-chevron-right,
+      html[data-ag-layout="rtl"] [data-ag-duration-row="1"] svg[class*="chevron"] {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Mirror holiday snow overlay & move Santa hat button to the RIGHT corner of the composer in RTL */
+      html[data-ag-layout="rtl"] [id*="agentSidePanelInputBox"] [data-testid="holiday-snow-overlay"] {
+        transform: scaleX(-1) !important;
+        transform-origin: center center !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-hat-button"] {
+        left: auto !important;
+        right: 0 !important;
+        z-index: 25 !important;
+        transform: translate(34px, -42px) scaleX(-1) !important;
+        transform-origin: 38% 88% !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-hat-button"][aria-expanded="true"] {
+        transform: translate(10px, -36px) scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="holiday-frost-dismiss-button"] {
+        right: auto !important;
+        left: -12px !important;
+      }
+
+      /* Full native RTL alignment for Queued Messages card */
+      html[data-ag-layout="rtl"] [data-testid="queued-messages-card"],
+      html[data-ag-layout="rtl"] [data-ag-queue-rtl="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="queued-messages-card"] [data-testid="queued-messages-status"] {
+        text-align: right !important;
+      }
+
+      /* === FULL NATIVE RTL SETTINGS SCREEN & DIALOGS ===
+         Sidebar on the RIGHT, Main scroller on the LEFT, Back button & breadcrumbs on the RIGHT,
+         every card/label/description/select/nav item right-aligned; switches/sliders/kbd stay LTR. */
+      html[data-ag-layout="rtl"] [data-ag-settings-split="1"] {
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-sidebar"] {
+        direction: rtl !important;
+        text-align: right !important;
+        border-right: none !important;
+        border-left: 1px solid var(--border, rgba(255, 255, 255, 0.09)) !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-sidebar"] button,
+      html[data-ag-layout="rtl"] [data-testid="settings-sidebar"] [data-testid^="settings-nav-item-"] {
+        direction: rtl !important;
+        text-align: right !important;
+        justify-content: flex-start !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-main-scroller"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-topbar="1"] {
+        direction: rtl !important;
+        justify-content: flex-start !important;
+        padding-right: 56px !important;
+        padding-left: 20px !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-fullscreen-breadcrumbs"] {
+        direction: rtl !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="settings-fullscreen-breadcrumbs"] svg,
+      html[data-ag-layout="rtl"] [data-testid="settings-fullscreen-breadcrumbs"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-back="1"] {
+        left: auto !important;
+        right: 16px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-back="1"] svg,
+      html[data-ag-layout="rtl"] [data-ag-settings-back="1"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] .text-left {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h1,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h2,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h3,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] h4,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] p,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] label,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] span.min-w-0 {
+        text-align: right !important;
+        unicode-bidi: plaintext !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] select {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      /* Keep action buttons (like "باز کردن تنظیمات سیستم") crisp & unclipped */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      /* Keep nav items full width and right-aligned */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[data-testid^="settings-nav-item-"] {
+        text-align: right !important;
+        justify-content: flex-start !important;
+      }
+      /* Flip Settings search input icon to the right side */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [data-testid="settings-search-input"] {
+        direction: rtl !important;
+        text-align: right !important;
+        padding-right: 32px !important;
+        padding-left: 32px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg:first-of-type {
+        left: auto !important;
+        right: 10px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > svg:last-of-type:not(:first-of-type),
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-search-input"]) > button {
+        right: auto !important;
+        left: 10px !important;
+      }
+      /* Move Settings modal Close (×) button from top-right to top-left in mirrored RTL mode */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] > button[aria-label*="Close" i],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] > button[aria-label="بستن"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[data-testid="settings-close-button"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[aria-label="Close settings" i],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-sidebar"]) > button,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [class*="absolute"][class*="top-"][class*="right-"]:has(svg),
+      html[data-ag-layout="rtl"] [role="dialog"]:has([data-testid="settings-sidebar"]) > button[aria-label*="Close" i],
+      html[data-ag-layout="rtl"] [role="dialog"]:has([data-testid="settings-sidebar"]) > button[aria-label="بستن"] {
+        right: auto !important;
+        left: 14px !important;
+      }
+      /* Keep switches, range sliders, kbd shortcuts, hex colors, code & numeric controls strictly LTR */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [role="switch"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[aria-checked],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] input[type="range"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] input[type="number"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] input[type="color"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] kbd,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] code,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] pre {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+
+      /* Harmonized mirrored Sidebar in RTL mode (aligned cleanly below the dedicated 40px titlebar band) */
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] {
+        direction: rtl !important;
+        text-align: right !important;
+        margin: 46px 10px 10px 8px !important;
+        width: calc(100% - 18px) !important;
+        max-width: calc(100% - 18px) !important;
+        height: calc(100% - 56px) !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+      /* Only add a subtle divider line in default (non-floating-theme) mode */
+      html[data-ag-layout="rtl"]:not([data-ag-global-theme]) [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"],
+      html[data-ag-layout="rtl"][data-ag-global-theme="default"] [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"] {
+        border-right: none !important;
+        border-left: 1px solid var(--sidebar-border, rgba(255, 255, 255, 0.1)) !important;
+      }
+      /* Prevent hard shadow clipping on the floating sidebar's left edge in mirrored mode */
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has(> [role="navigation"][aria-label="Sidebar"]),
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has([role="navigation"][aria-label="Sidebar"]) {
+        overflow: visible !important;
+      }
+      /* Force top & bottom sidebar action buttons to align icon-right, label-right in RTL */
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] a[href="/"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="new-conversation-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="automations-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="plugins-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="sidebar-navigation-items"] a,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="sidebar-navigation-items"] button,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="settings-button"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] button[aria-label="Settings"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] button[aria-label="تنظیمات"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] > div:last-child button,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] > div:last-child a {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        gap: 8px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[class*="pl-5"]:has([data-testid="conversation-row-sidebar"]) {
+        padding-left: 0 !important;
+        padding-right: 4px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] {
+        direction: rtl !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        padding-right: 8px !important;
+        padding-left: 6px !important;
+        gap: 4px !important;
+        box-sizing: border-box !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] > a {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 5px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] span.truncate,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .truncate,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] [data-ag-row-title="1"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"] span.truncate,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] button[class*="group/headerbtn"] span.truncate {
+        display: block !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        text-align: right !important;
+        unicode-bidi: plaintext !important;
+        text-overflow: ellipsis !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] [data-ag-row-title="1"][dir="rtl"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] [data-ag-row-title="1"][dir="ltr"] {
+        direction: ltr !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.grow {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        overflow: hidden !important;
+        padding-left: 2px !important;
+        padding-right: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        gap: 1px !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.grow > * {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.grow > div {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 4px !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"]:hover div.grow {
+        max-width: calc(100% - 70px) !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] > div.shrink-0,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] > span.shrink-0 {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        margin-right: auto !important;
+        margin-left: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-ag-row-time="1"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: inline-block !important;
+        width: auto !important;
+        min-width: 22px !important;
+        margin-right: 4px !important;
+        margin-left: 2px !important;
+        padding: 0 !important;
+        flex: 0 0 auto !important;
+        text-align: left !important;
+        font-size: 11px !important;
+        opacity: 0.65 !important;
+        white-space: nowrap !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-ag-row-time-fa="1"] {
+        direction: rtl !important;
+        font-size: 10px !important;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+        opacity: 0.78 !important;
+      }
+      /* Flip hover action boxes & gradients to the LEFT edge of sidebar rows in RTL */
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-actions"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div.absolute.right-1,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] > div[class*="absolute"][class*="right-"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"] {
+        right: auto !important;
+        left: 4px !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"] {
+        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 7%, var(--sb-bg, #ffffff)) 25%, color-mix(in srgb, var(--primary) 7%, var(--sb-bg, #ffffff)) 100%) !important;
+      }
+      html[data-ag-layout="rtl"].theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"].dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"] .dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions {
+        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 14%, #18181b) 25%, color-mix(in srgb, var(--primary) 14%, #18181b) 100%) !important;
+      }
+      /* Clean RTL bullet list indentation in chat */
+      html[data-ag-layout="rtl"] ul:not([role="tablist"]):not([role="menu"]):not([class*="flex"]),
+      html[data-ag-layout="rtl"] ol:not([role="tablist"]):not([role="menu"]):not([class*="flex"]) {
+        direction: rtl !important;
+        padding-right: 1.45rem !important;
+        padding-left: 0 !important;
+      }
+      html[data-ag-layout="rtl"] #antigravity-ui-sidebar-btn {
+        direction: rtl !important;
+        justify-content: flex-start !important;
+        text-align: right !important;
+        width: 100% !important;
+      }
+
+
+      /* Group 6 verified 2.40+ selectors */
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"],
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] {
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+      }
+      html[data-ag-layout="rtl"] .agy-turn-nav {
+        right: auto !important;
+        left: 4px !important;
+      }
+` : '';
 
   const forceRtlCSS = forceRTL ? `
 
@@ -2031,9 +3318,9 @@ function generateScriptParts(c) {
 
 
 
-  const darkShadow = getShadowCSS(userMsgDark.shadow, darkBorder, 'dark');
+  const darkShadow = darkBubbleOverride ? darkBubbleOverride.shadow : getShadowCSS(globalTheme, darkBorder, 'dark');
 
-  const lightShadow = getShadowCSS(userMsgLight.shadow, lightBorder, 'light');
+  const lightShadow = lightBubbleOverride ? lightBubbleOverride.shadow : getShadowCSS(globalTheme, lightBorder, 'light');
 
 
 
@@ -2407,10 +3694,21 @@ function generateScriptParts(c) {
     }
 
     /* Smart BiDi Alignment for User Message Text (Zero artificial right-padding gap) */
-    [data-testid="user-input-step"] [data-testid="user-message-content"],
-    [data-testid="user-input-step"] [data-quotable="true"],
-    [data-testid="user-input-step"] .whitespace-pre-wrap {
+    [data-testid="user-input-step"] [data-testid="user-message-content"]:not([dir="rtl"]):not([dir="ltr"]),
+    [data-testid="user-input-step"] [data-quotable="true"]:not([dir="rtl"]):not([dir="ltr"]),
+    [data-testid="user-input-step"] .whitespace-pre-wrap:not([dir="rtl"]):not([dir="ltr"]) {
       unicode-bidi: plaintext !important;
+      padding-right: 0 !important;
+    }
+    [data-testid="user-input-step"][dir="rtl"] [data-testid="user-message-content"],
+    [data-testid="user-input-step"] [dir="rtl"][data-testid="user-message-content"],
+    [data-testid="user-input-step"] [dir="rtl"] [data-quotable="true"],
+    [data-testid="user-input-step"] [data-quotable="true"][dir="rtl"],
+    [data-testid="user-input-step"] [dir="rtl"] .whitespace-pre-wrap,
+    [data-testid="user-input-step"] .whitespace-pre-wrap[dir="rtl"] {
+      direction: rtl !important;
+      text-align: right !important;
+      unicode-bidi: isolate !important;
       padding-right: 0 !important;
     }
 
@@ -2545,7 +3843,6 @@ function generateScriptParts(c) {
       transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
     }
 
-    [id*="agentSidePanelInputBox"] [data-testid="holiday-snow-overlay"],
     [id*="agentSidePanelInputBox"] [data-testid="holiday-frost-dismiss-button"],
     [id*="agentSidePanelInputBox"] [data-testid*="quota"] {
       z-index: 20 !important;
@@ -2649,6 +3946,7 @@ function generateScriptParts(c) {
       ${smartRtlCSS}
 
       ${forceRtlCSS}
+      ${mirroredLayoutCSS}
 
 /* Multi-Choice Questions (ask_question) BiDi & RTL Support */
 
@@ -3771,9 +5069,9 @@ function generateScriptParts(c) {
 
 
 
-      /* --- 9. FLOATING ISLAND SIDEBAR & INNER COMPONENTS ARCHITECTURE --- */
+      /* --- 9. FLOATING ISLAND SIDEBAR & INNER COMPONENTS ARCHITECTURE (Unified with Themes Tab) --- */
 
-      ${c.floatingSidebar !== false ? `
+      ${isThemeActive && themeSections.sidebar ? `
 
         /* Sidebar Navigation & Chat Titles: Left-Aligned LTR Mandate */
 
@@ -4666,7 +5964,8 @@ function generateScriptParts(c) {
 
       ` : ''}
 
-
+      ${getGlobalThemesCss(globalTheme, themeSections)}
+${getChatToolsCss()}
 
     `;
 
@@ -4944,26 +6243,35 @@ function generateScriptParts(c) {
 
 
 
-      // 7. Chat Input Box
-
-      const inputBox = document.querySelector('[id*="agentSidePanelInputBox"] textarea, [id*="agentSidePanelInputBox"] [contenteditable="true"]');
-
-      if (inputBox) {
-
+      // 7. Chat Input Box (Smart RTL across official 2.40+ and legacy selectors)
+      const inputBoxes = document.querySelectorAll(
+        '[data-testid="agent-input-box"] textarea, [data-testid="agent-input-box"] [contenteditable="true"], ' +
+        '[id*="agentSidePanelInputBox"] textarea, [id*="agentSidePanelInputBox"] [contenteditable="true"]'
+      );
+      inputBoxes.forEach((inputBox) => {
         const val = inputBox.value || inputBox.textContent || '';
-
         if (isForceRTL || hasPersian(val)) {
-
           if (inputBox.getAttribute('dir') !== 'rtl') inputBox.setAttribute('dir', 'rtl');
-
+          if (inputBox.style.direction !== 'rtl') inputBox.style.direction = 'rtl';
+          if (inputBox.style.textAlign !== 'right') inputBox.style.textAlign = 'right';
         } else {
-
           if (inputBox.getAttribute('dir') === 'rtl') inputBox.removeAttribute('dir');
-
+          if (inputBox.style.direction === 'rtl') inputBox.style.removeProperty('direction');
+          if (inputBox.style.textAlign === 'right') inputBox.style.removeProperty('text-align');
         }
+      });
 
-      }
+    }
 
+    if (!window.__ANTIGRAVITY_RTL_INPUT_BOUND__) {
+      window.__ANTIGRAVITY_RTL_INPUT_BOUND__ = true;
+      document.addEventListener('input', (e) => {
+        const t = e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        if (t.closest('[data-testid="agent-input-box"], [id*="agentSidePanelInputBox"]')) {
+          scanSmartRTL();
+        }
+      }, true);
     }
 
 
@@ -5081,6 +6389,16 @@ function generateScriptParts(c) {
 
     }
 
+    /* Keep data-ag-layout synced on <html> unconditionally (works with Persian UI ON or OFF) */
+    try {
+      const __agLay = ${JSON.stringify(c.uiLayout === 'rtl' ? 'rtl' : 'ltr')};
+      if (document.documentElement.getAttribute('data-ag-layout') !== __agLay) {
+        document.documentElement.setAttribute('data-ag-layout', __agLay);
+      }
+    } catch (_) {}
+    ${getGlobalThemeRuntimeJs(globalTheme, themeSections)}
+    ${getChatToolsRuntimeJs(notifySoundDataUrl)}
+
   `;
 
   return { css: cssText, runtimeJs };
@@ -5091,8 +6409,74 @@ function generateCss(c) {
   return generateScriptParts(c).css;
 }
 
+function generatePersianUiBundle(c) {
+  try {
+    // Strict opt-in (B1/B4): only inject translator & dictionary when uiLang === 'fa'.
+    // In English mode emit only a lightweight teardown if a previous instance exists.
+    const enabled = Boolean(c && c.uiLang === 'fa');
+    const layout = (c && c.uiLayout === 'rtl') ? 'rtl' : 'ltr';
+    if (!enabled && layout !== 'rtl') {
+      return `
+;(function(){
+  try {
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
+      window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(false, 'ltr');
+    }
+  } catch (_) {}
+})();
+`;
+    }
+    const dictPath = join(HERE, 'fa-dict.json');
+    const enginePath = join(HERE, 'fa-translator.js');
+    if (!existsSync(enginePath)) return '';
+    if (enabled && !existsSync(dictPath)) return '';
+    const dictRaw = enabled ? readFileSync(dictPath, 'utf8') : '{}';
+    const engineRaw = readFileSync(enginePath, 'utf8');
+    const sig = `${enabled ? 'fa' : 'en'}:${dictRaw.length}:${engineRaw.length}:${enabled ? (JSON.parse(dictRaw).meta?.version || '1') : 'none'}`;
+    // Group 5 keeps shell layout decoupled from translation (B10: LTR only; RTL mirroring is Group 6).
+    // uiLayout is resolved above, decoupled from uiLang (translation only).
+    return `
+;(function(){
+  try {
+    var __sig = ${JSON.stringify(sig)};
+    var __enabled = ${JSON.stringify(enabled)};
+    var __layout = ${JSON.stringify(layout)};
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__ && window.__ANTIGRAVITY_FA_SIG__ === __sig) {
+      window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(__enabled, __layout);
+      return;
+    }
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
+      try { window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.destroy(); } catch (_) {}
+      delete window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__;
+    }
+    window.__ANTIGRAVITY_FA_DICT__ = ${dictRaw};
+    ${engineRaw}
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR__ && document.body) {
+      var inst = window.__ANTIGRAVITY_FA_TRANSLATOR__.createDOMTranslator(window.__ANTIGRAVITY_FA_DICT__, { enabled: __enabled, layout: __layout });
+      window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__ = inst;
+      window.__ANTIGRAVITY_FA_SIG__ = __sig;
+      window.__ANTIGRAVITY_FA_SYNC__ = function(cfg) {
+        if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
+          var isFa = Boolean(cfg && cfg.uiLang === 'fa');
+          var lay = (cfg && cfg.uiLayout === 'rtl') ? 'rtl' : 'ltr';
+          window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(isFa, lay);
+        }
+      };
+      inst.start();
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] fa-translator error:', e);
+  }
+})();
+`;
+  } catch (_) {
+    return '';
+  }
+}
+
 function generateRuntimeJs(c) {
   const { runtimeJs } = generateScriptParts(c);
+  const faBundle = generatePersianUiBundle(c);
   return `
 (() => {
   window.__AGY_BOOTLOADER_ACTIVE__ = true;
@@ -5100,6 +6484,7 @@ function generateRuntimeJs(c) {
     const legacyGFonts = document.getElementById('antigravity-gfonts-link');
     if (legacyGFonts) legacyGFonts.remove();
     ${runtimeJs}
+    ${faBundle}
   } catch (err) {
     return err.message;
   }
@@ -5109,6 +6494,7 @@ function generateRuntimeJs(c) {
 
 function generateScript(c) {
   const { css, runtimeJs } = generateScriptParts(c);
+  const faBundle = generatePersianUiBundle(c);
   return `
 (() => {
   try {
@@ -5124,6 +6510,7 @@ function generateScript(c) {
 
     uiStyle.textContent = ${JSON.stringify(css)};
     ${runtimeJs}
+    ${faBundle}
   } catch (err) {
     return err.message;
   }
@@ -5284,43 +6671,224 @@ function getAntigravityExecutablePath() {
 
 function triggerAppRelaunch() {
   const exePath = getAntigravityExecutablePath();
-  const sidecarPid = process.pid;
-  let helper;
+  const workDir = dirname(exePath);
   if (process.platform === 'win32') {
-    helper = [
-      "const { execSync, spawn } = require('child_process');",
-      `const exe = ${JSON.stringify(exePath)};`,
-      `const selfPid = ${Number(sidecarPid)};`,
-      'setTimeout(() => {',
-      '  try { execSync("taskkill /IM Antigravity.exe /T /F", { stdio: "ignore" }); } catch {}',
-      '  setTimeout(() => {',
-      '    try { spawn(exe, [], { detached: true, stdio: "ignore" }).unref(); } catch {}',
-      '    try { process.exit(0); } catch {}',
-      '  }, 600);',
-      '}, 200);',
-    ].join(' ');
-  } else {
-    const procName = process.platform === 'darwin' ? 'Antigravity' : 'antigravity';
-    helper = [
-      "const { execSync, spawn } = require('child_process');",
-      `const exe = ${JSON.stringify(exePath)};`,
-      `const proc = ${JSON.stringify(procName)};`,
-      'setTimeout(() => {',
-      '  try { execSync(`pkill -x "${proc}"`, { stdio: "ignore" }); } catch {}',
-      '  setTimeout(() => {',
-      '    try { spawn(exe, [], { detached: true, stdio: "ignore" }).unref(); } catch {}',
-      '    try { process.exit(0); } catch {}',
-      '  }, 600);',
-      '}, 200);',
-    ].join(' ');
+    // Portable equivalent of restart-antigravity.ps1 (no hardcoded desktop paths)
+    // Launched out-of-tree via WMI Win32_Process.Create so killing Antigravity never kills the helper.
+    // Intelligently honors Antigravity.exe's own "Run as administrator" compatibility flag.
+    const lockFile = join(process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'), 'Antigravity', 'lockfile');
+    const logFile = join(tmpdir(), 'antigravity-ui-relaunch.log');
+    const escapePsSingle = (s) => String(s).replace(/'/g, "''");
+    const psScriptPath = join(tmpdir(), `antigravity-ui-relaunch-${process.pid}.ps1`);
+    const psScript = [
+      "$ErrorActionPreference = 'Continue'",
+      `$exePath  = '${escapePsSingle(exePath)}'`,
+      `$workDir  = '${escapePsSingle(workDir)}'`,
+      `$lockFile = '${escapePsSingle(lockFile)}'`,
+      `$logFile  = '${escapePsSingle(logFile)}'`,
+      '',
+      'function Write-Log {',
+      '  param([string]$Msg)',
+      '  try {',
+      "    $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss.fff')",
+      '    Add-Content -LiteralPath $logFile -Value "[$ts] $Msg" -Encoding UTF8 -ErrorAction SilentlyContinue',
+      '  } catch {}',
+      '}',
+      '',
+      "\"=== Restart AGY helper started (PID=$PID) ===\" | Add-Content -LiteralPath $logFile -Encoding UTF8 -ErrorAction SilentlyContinue",
+      'Write-Log ("exePath=" + $exePath)',
+      '',
+      'function Test-IsAdmin {',
+      '  $id = [Security.Principal.WindowsIdentity]::GetCurrent()',
+      '  $pr = [Security.Principal.WindowsPrincipal]$id',
+      '  return $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)',
+      '}',
+      '',
+      'function Test-ExeRunAsAdmin {',
+      '  param([string]$TargetPath)',
+      '  $keys = @(',
+      "    'HKCU:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers',",
+      "    'HKLM:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers'",
+      '  )',
+      '  foreach ($key in $keys) {',
+      '    try {',
+      '      if (-not (Test-Path -LiteralPath $key)) { continue }',
+      '      $props = Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue',
+      '      if (-not $props) { continue }',
+      '      foreach ($p in $props.PSObject.Properties) {',
+      '        if ($p.Name -and [string]::Equals($p.Name, $TargetPath, [StringComparison]::OrdinalIgnoreCase)) {',
+      "          if ([string]$p.Value -match '(?i)\\bRUNASADMIN\\b') { return $true }",
+      '        }',
+      '      }',
+      '    } catch {}',
+      '  }',
+      '  return $false',
+      '}',
+      '',
+      'function Get-TargetProcesses {',
+      '  $list = @()',
+      "  $ag = Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue",
+      '  if ($ag) { $list += $ag }',
+      '  try {',
+      "    $ls = Get-CimInstance Win32_Process -Filter \"Name='language_server.exe'\" -ErrorAction SilentlyContinue |",
+      '          Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($workDir, [StringComparison]::OrdinalIgnoreCase) }',
+      '    if ($ls) {',
+      '      foreach ($item in $ls) {',
+      '        $p = Get-Process -Id $item.ProcessId -ErrorAction SilentlyContinue',
+      '        if ($p) { $list += $p }',
+      '      }',
+      '    }',
+      '  } catch {}',
+      '  return $list',
+      '}',
+      '',
+      '# Step 1: Close main windows gracefully',
+      '$initial = @(Get-TargetProcesses)',
+      'Write-Log ("Initial target processes: " + $initial.Count)',
+      'foreach ($p in $initial) {',
+      "  if ($p.ProcessName -eq 'Antigravity' -and $p.MainWindowHandle -ne [IntPtr]::Zero) {",
+      '    try { [void]$p.CloseMainWindow(); Write-Log ("CloseMainWindow PID=" + $p.Id) } catch { Write-Log ("CloseMainWindow err: " + $_.Exception.Message) }',
+      '  }',
+      '}',
+      '$grace = (Get-Date).AddSeconds(2.5)',
+      'while ((Get-Date) -lt $grace) {',
+      '  if (@(Get-TargetProcesses).Count -eq 0) { break }',
+      '  Start-Sleep -Milliseconds 200',
+      '}',
+      '',
+      '# Step 2: Force-stop remaining Antigravity.exe and matching language_server.exe processes',
+      '$rem = @(Get-TargetProcesses)',
+      'if ($rem.Count -gt 0) {',
+      '  Write-Log ("Force-stopping " + $rem.Count + " process(es)")',
+      '  foreach ($p in $rem) {',
+      '    if ($p.Id -eq $PID) { continue }',
+      '    try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch {}',
+      '  }',
+      '}',
+      '$wait = (Get-Date).AddSeconds(6)',
+      'while ((Get-Date) -lt $wait) {',
+      '  if (@(Get-TargetProcesses).Count -eq 0) { break }',
+      '  Start-Sleep -Milliseconds 250',
+      '}',
+      '',
+      '# Step 3: Wait briefly for Electron lockfile release (never delete)',
+      '$lockDeadline = (Get-Date).AddSeconds(4)',
+      'while ((Get-Date) -lt $lockDeadline -and (Test-Path -LiteralPath $lockFile)) {',
+      '  try {',
+      '    $fs = [System.IO.File]::Open($lockFile, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)',
+      '    $fs.Close()',
+      '    Write-Log "Lockfile released"',
+      '    break',
+      '  } catch {',
+      '    Start-Sleep -Milliseconds 200',
+      '  }',
+      '}',
+      'Start-Sleep -Milliseconds 800',
+      '',
+      '# Step 4: Smart relaunch honoring Antigravity.exe Run as administrator setting',
+      '$wantAdmin = Test-ExeRunAsAdmin -TargetPath $exePath',
+      '$isAdmin = Test-IsAdmin',
+      'Write-Log ("wantAdmin=" + $wantAdmin + " isAdmin=" + $isAdmin)',
+      'try {',
+      '  if ($wantAdmin) {',
+      '    if ($isAdmin) {',
+      '      Start-Process -FilePath $exePath -WorkingDirectory $workDir',
+      '    } else {',
+      "      Start-Process -FilePath $exePath -WorkingDirectory $workDir -Verb 'RunAs'",
+      '    }',
+      '  } else {',
+      '    if ($isAdmin) {',
+      '      # De-escalate cleanly via Explorer desktop shell token so we do not blindly inherit Admin',
+      "      Start-Process -FilePath 'explorer.exe' -ArgumentList ('\"' + $exePath + '\"')",
+      '    } else {',
+      '      Start-Process -FilePath $exePath -WorkingDirectory $workDir',
+      '    }',
+      '  }',
+      '  Write-Log "Relaunch issued successfully"',
+      '} catch {',
+      '  Write-Log ("Relaunch ERROR: " + $_.Exception.Message)',
+      '}',
+      '',
+      '# Self-cleanup temp helper script',
+      'try { Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue } catch {}',
+    ].join('\r\n');
+    writeFileSync(psScriptPath, psScript, 'utf8');
+
+    // Launch completely out-of-tree via WMI Win32_Process.Create (fallback to direct detached spawn)
+    // IMPORTANT: Do NOT set `detached: true` on the short-lived WMI bootstrap launcher on Windows,
+    // because DETACHED_PROCESS + stdio:'ignore' silently breaks Win32_Process.Create launching PowerShell.
+    const psExe = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    const psCmdLine = `"${psExe}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${psScriptPath}"`;
+    const wmiBootstrap = `$r = ([wmiclass]'Win32_Process').Create('${escapePsSingle(psCmdLine)}'); Write-Output ("RET=" + $r.ReturnValue + ";PID=" + $r.ProcessId)`;
+    const appendJsLog = (msg) => {
+      try {
+        writeFileSync(logFile, `[${new Date().toISOString()}] [js] ${msg}\r\n`, { flag: 'a', encoding: 'utf8' });
+      } catch (_) {}
+    };
+    appendJsLog(`triggerAppRelaunch called (pid=${process.pid}) psScript=${psScriptPath}`);
+    let launchMethod = 'wmi';
+    let launchOk = false;
+    let wmiOutput = '';
+    let wmiError = '';
+    try {
+      const r = spawnSync(psExe, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', wmiBootstrap], {
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 8000,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      wmiOutput = (r.stdout || '').trim();
+      wmiError = (r.stderr || (r.error ? r.error.message : '') || '').trim();
+      appendJsLog(`wmi status=${r.status} out="${wmiOutput}" err="${wmiError}"`);
+      if (r.status === 0 && /RET=0\b/.test(wmiOutput)) {
+        launchOk = true;
+      }
+    } catch (e) {
+      wmiError = e?.message || String(e);
+      appendJsLog(`wmi exception: ${wmiError}`);
+    }
+    if (!launchOk) {
+      launchMethod = 'spawn-fallback';
+      try {
+        const fallback = spawn(psExe, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', psScriptPath], {
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+        });
+        fallback.on('error', (err) => appendJsLog(`fallback spawn error: ${err?.message || err}`));
+        fallback.unref();
+        launchOk = true;
+        appendJsLog('fallback detached spawn issued');
+      } catch (e) {
+        appendJsLog(`fallback exception: ${e?.message || e}`);
+      }
+    }
+    return { relaunching: launchOk, platform: 'win32', method: launchMethod, wmiOutput, wmiError, logFile };
   }
+  const procName = process.platform === 'darwin' ? 'Antigravity' : 'antigravity';
+  const helper = [
+    "const { execSync, spawn } = require('child_process');",
+    `const exe = ${JSON.stringify(exePath)};`,
+    `const cwd = ${JSON.stringify(workDir)};`,
+    `const proc = ${JSON.stringify(procName)};`,
+    'setTimeout(() => {',
+    '  try { execSync(`pkill -TERM -x "${proc}"`, { stdio: "ignore" }); } catch {}',
+    '  setTimeout(() => {',
+    '    try { execSync(`pkill -KILL -x "${proc}"`, { stdio: "ignore" }); } catch {}',
+    '    setTimeout(() => {',
+    '      try { spawn(exe, [], { cwd, detached: true, stdio: "ignore" }).unref(); } catch {}',
+    '      try { process.exit(0); } catch {}',
+    '    }, 800);',
+    '  }, 2000);',
+    '}, 200);',
+  ].join(' ');
   const child = spawn(process.execPath, ['-e', helper], {
     detached: true,
     stdio: 'ignore',
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
   });
   child.unref();
-  return { relaunching: true };
+  return { relaunching: true, platform: process.platform };
 }
 
 
@@ -5764,6 +7332,18 @@ async function downloadAndApplyUpdate() {
 
       { name: 'popup-engine.js', rel: 'plugin/sidecars/studio/popup-engine.js', dest: join(HERE, 'popup-engine.js') },
 
+      { name: 'global-themes.mjs', rel: 'plugin/sidecars/studio/global-themes.mjs', dest: join(HERE, 'global-themes.mjs') },
+
+      { name: 'fonts-manager.mjs', rel: 'plugin/sidecars/studio/fonts-manager.mjs', dest: join(HERE, 'fonts-manager.mjs') },
+
+      { name: 'chat-tools.mjs', rel: 'plugin/sidecars/studio/chat-tools.mjs', dest: join(HERE, 'chat-tools.mjs') },
+
+      { name: 'fa-dict.json', rel: 'plugin/sidecars/studio/fa-dict.json', dest: join(HERE, 'fa-dict.json') },
+
+      { name: 'fa-translator.js', rel: 'plugin/sidecars/studio/fa-translator.js', dest: join(HERE, 'fa-translator.js') },
+
+      { name: 'assets/notify.mp3', rel: 'plugin/sidecars/studio/assets/notify.mp3', dest: join(HERE, 'assets', 'notify.mp3'), binary: true },
+
       { name: 'main.mjs', rel: 'plugin/sidecars/studio/main.mjs', dest: join(HERE, 'main.mjs') },
 
       { name: 'index.html', rel: 'plugin/sidecars/studio/index.html', dest: join(HERE, 'index.html') },
@@ -5790,9 +7370,13 @@ async function downloadAndApplyUpdate() {
 
         if (resp.ok) {
 
-          const text = await resp.text();
-
-          if (text && text.length > 5) content = text;
+          if (f.binary) {
+            const buf = Buffer.from(await resp.arrayBuffer());
+            if (buf.length > 5) content = buf;
+          } else {
+            const text = await resp.text();
+            if (text && text.length > 5) content = text;
+          }
 
         }
 
@@ -5808,9 +7392,13 @@ async function downloadAndApplyUpdate() {
 
           if (resp.ok) {
 
-            const text = await resp.text();
-
-            if (text && text.length > 5) content = text;
+            if (f.binary) {
+              const buf = Buffer.from(await resp.arrayBuffer());
+              if (buf.length > 5) content = buf;
+            } else {
+              const text = await resp.text();
+              if (text && text.length > 5) content = text;
+            }
 
           }
 
@@ -5826,7 +7414,7 @@ async function downloadAndApplyUpdate() {
 
       }
 
-      downloadedContents[f.name] = { dest: f.dest, content };
+      downloadedContents[f.name] = { dest: f.dest, content, binary: Boolean(f.binary) };
 
     }
 
@@ -5836,7 +7424,9 @@ async function downloadAndApplyUpdate() {
 
       const item = downloadedContents[name];
 
-      writeFileSync(item.dest, item.content, 'utf8');
+      mkdirSync(dirname(item.dest), { recursive: true });
+      if (item.binary) writeFileSync(item.dest, item.content);
+      else writeFileSync(item.dest, item.content, 'utf8');
 
     }
 
@@ -6126,11 +7716,22 @@ function startLocalUpdateServer(port = 58888) {
 
             try { writeFileSync(LEGACY_CONFIG_PATH, jsonStr, 'utf8'); } catch (_) {}
 
+            const prevGt = currentActiveConfig?.globalTheme;
+            const prevSec = JSON.stringify(currentActiveConfig?.themeSections || {});
+            const prevLang = currentActiveConfig?.uiLang === 'fa' ? 'fa' : 'en';
+            const nextLang = data?.uiLang === 'fa' ? 'fa' : 'en';
+            const prevLayout = currentActiveConfig?.uiLayout === 'rtl' ? 'rtl' : 'ltr';
+            const nextLayout = data?.uiLayout === 'rtl' ? 'rtl' : 'ltr';
+            const themeChanged = prevGt !== data?.globalTheme || prevSec !== JSON.stringify(data?.themeSections || {});
+            const langChanged = prevLang !== nextLang;
+            const layoutChanged = prevLayout !== nextLayout;
+            const needsJsReload = themeChanged || langChanged || layoutChanged;
+
             currentActiveConfig = data;
 
-            notifyBootloaderApply(true);
+            notifyBootloaderApply(!needsJsReload);
 
-            injectToLiveWindows(data);
+            injectToLiveWindows(data, needsJsReload);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
 
@@ -6148,6 +7749,88 @@ function startLocalUpdateServer(port = 58888) {
 
         return;
 
+      }
+
+      if (url.pathname === '/api/fonts' && req.method === 'GET') {
+        const force = url.searchParams.get('refresh') === '1';
+        const curated = getCuratedInstalledFonts(force);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          ok: true,
+          bundled: Object.keys(bundledFonts),
+          custom: customFontStore.list(),
+          fontiranText: curated.fontiranText,
+          famousFa: curated.famousFa,
+          famousEn: curated.famousEn,
+          famousCode: curated.famousCode,
+        }));
+        return;
+      }
+
+      if (url.pathname === '/api/fonts/data' && req.method === 'GET') {
+        const name = url.searchParams.get('name') || '';
+        const cf = customFontStore.get(name);
+        let entry = null;
+        if (cf) entry = { b64: cf.b64, format: cf.format, mime: cf.mime };
+        else if (bundledFonts[name]) entry = { b64: bundledFonts[name], format: 'woff2', mime: 'font/woff2' };
+        if (!entry) {
+          res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: false, error: 'Font not found.' }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, name, ...entry }));
+        return;
+      }
+
+      if (url.pathname === '/api/fonts/add' && req.method === 'POST') {
+        let body = '';
+        let aborted = false;
+        req.on('data', (chunk) => {
+          body += chunk;
+          if (body.length > 30 * 1024 * 1024) { aborted = true; req.destroy(); }
+        });
+        req.on('end', () => {
+          if (aborted) return;
+          try {
+            const data = JSON.parse(body || '{}');
+            const result = customFontStore.add(data, bundledFonts);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(result));
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          }
+        });
+        return;
+      }
+
+      if (url.pathname === '/api/fonts/remove' && req.method === 'POST') {
+        let body = '';
+        req.on('data', (chunk) => { body += chunk; });
+        req.on('end', () => {
+          try {
+            const data = JSON.parse(body || '{}');
+            const result = customFontStore.remove(data.name);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify(result));
+          } catch (err) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: err.message }));
+          }
+        });
+        return;
+      }
+
+      if (url.pathname === '/api/assets/notify.mp3' && req.method === 'GET') {
+        if (!notifySoundBuf) {
+          res.writeHead(404, { 'Content-Type': 'text/plain' });
+          res.end('notify.mp3 not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=3600' });
+        res.end(notifySoundBuf);
+        return;
       }
 
       if (url.pathname === '/api/check-update') {
@@ -6238,6 +7921,9 @@ function startLocalUpdateServer(port = 58888) {
 
 
 
+          // Hot-reload global-themes.mjs and popup-engine.js from disk (no app restart needed)
+          const reloadedModules = await hotReloadModules();
+
           // Force re-inject new engine to live Electron windows immediately
 
           notifyBootloaderApply();
@@ -6252,7 +7938,7 @@ function startLocalUpdateServer(port = 58888) {
 
           res.writeHead(200, { 'Content-Type': 'application/json' });
 
-          res.end(JSON.stringify({ success: true, version: freshDiskVer, reloaded: true }));
+          res.end(JSON.stringify({ success: true, version: freshDiskVer, reloaded: true, modules: reloadedModules }));
 
 
 
@@ -6394,6 +8080,12 @@ function loadConfig() {
 
       forceRTL: false,
 
+      uiLang: 'en',
+
+      uiPersian: false,
+
+      uiLayout: 'ltr',
+
       lh: '1.6',
 
       fs: '16',
@@ -6404,6 +8096,8 @@ function loadConfig() {
 
       codeFont: '',
 
+      panelFont: '',
+
       fixAtSign: true,
 
       compactDensity: false,
@@ -6411,6 +8105,13 @@ function loadConfig() {
       narrowSidebarWidth: 185,
 
       floatingSidebar: true,
+
+      respSound: false,
+      turnNav: false,
+
+      globalTheme: 'soft',
+
+      themeSections: { ...DEFAULT_THEME_SECTIONS },
 
       userMsgEnabled: true,
 
