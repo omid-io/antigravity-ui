@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui37-textrtl";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui38-unified";
 
 
 
@@ -5541,11 +5541,13 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Harmonize Chat Input Border': 'هماهنگی کادر پیام',
     'Sync input box border and glow with user bubble style': 'هماهنگ‌سازی رنگ کادر و درخشش ورودی با حباب کاربر',
     'Chat Typography': 'تایپوگرافی چت',
+    'CHAT TYPOGRAPHY': 'تایپوگرافی چت',
     'Font Size (px)': 'اندازه فونت',
     'Font Size': 'اندازه فونت',
     'Line Height': 'ارتفاع خط',
     'Chat Tools': 'ابزارهای چت',
     'Chat Tools & Sound': 'ابزارهای چت و صدا',
+    'CHAT TOOLS & SOUND': 'ابزارهای چت و صدا',
     'Response End Sound': 'صدای پایان پاسخ',
     'Sound': 'صدا',
     'Play notification chime when AI finishes': 'پخش صدای اعلان هنگام پایان پاسخ هوش مصنوعی',
@@ -5559,6 +5561,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Max Width': 'حداکثر عرض',
     'SIDEBAR LAYOUT': 'چیدمان سایدبار',
     'Sidebar Ergonomics': 'چیدمان سایدبار',
+    'SIDEBAR ERGONOMICS': 'چیدمان سایدبار',
     'Compact Sidebar Density': 'چیدمان فشرده سایدبار',
     'Narrow Sidebar (< 240px)': 'سایدبار باریک',
     'Sidebar Max Width': 'حداکثر عرض سایدبار',
@@ -10512,12 +10515,10 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        <!-- TAB 2: Unified Themes -->
+        <!-- TAB 1: Unified Themes -->
         <div id="ptab-global-themes" class="rtl-tab-view active">
-          <div class="rtl-card">
-            <div class="rtl-section-header">
-              <span>THEMES</span>
-            </div>
+          <div style="margin-bottom: 10px;">
+            <div class="p-tr-sec-title">THEMES</div>
             <div class="p-theme-grid" id="p-global-theme-grid">
               <div class="p-gt-card" data-gt="default"><div class="p-gt-name"><span>Default</span><span class="p-gt-check">✓</span></div></div>
               <div class="p-gt-card" data-gt="glassmorphism"><div class="p-gt-name"><span>Glassmorphism</span><span class="p-gt-check">✓</span></div></div>
@@ -10528,70 +10529,79 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             </div>
           </div>
 
-          <div class="rtl-card" style="padding: 8px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 6px;">
-              <span>THEME SECTIONS</span>
-            </div>
-            <div class="p-ts-grid">
-              <div class="p-ts-item">
-                <span>Shell &amp; Menus</span>
+          <div>
+            <div class="p-tr-sec-title">THEME SECTIONS</div>
+            <div class="p-tr-grid2">
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico accent">◩</span>
+                  <span class="p-tr-lbl">Shell &amp; Menus</span>
+                </div>
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-shell" checked><span class="rtl-slider"></span></label>
               </div>
-              <div class="p-ts-item">
-                <span>Floating Sidebar</span>
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico">◫</span>
+                  <span class="p-tr-lbl">Floating Sidebar</span>
+                </div>
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-sidebar" checked><span class="rtl-slider"></span></label>
               </div>
-              <div class="p-ts-item">
-                <span>Composer</span>
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico">✎</span>
+                  <span class="p-tr-lbl">Composer</span>
+                </div>
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-composer" checked><span class="rtl-slider"></span></label>
               </div>
-              <div class="p-ts-item">
-                <span>User Bubble</span>
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico">💬</span>
+                  <span class="p-tr-lbl">User Bubble</span>
+                </div>
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-bubble" checked><span class="rtl-slider"></span></label>
               </div>
-              <div class="p-ts-item p-ts-wide">
-                <span>Cards &amp; Settings</span>
+              <div class="p-tr-tile" style="grid-column: 1 / -1;">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico accent">⚙</span>
+                  <span class="p-tr-lbl">Cards &amp; Settings</span>
+                </div>
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-cards" checked><span class="rtl-slider"></span></label>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- TAB 3: Chat -->
+        <!-- TAB 2: Workspace (merged Chat + Sidebar) -->
         <div id="ptab-theme" class="rtl-tab-view">
-          <div class="rtl-card" style="padding: 8px 10px;">
+          <div style="margin-bottom: 10px;">
             <style>
-              .p-typo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+              .p-typo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 0; }
               .p-typo-card {
                 border: 1px solid var(--rtl-border-subtle);
                 border-radius: 12px;
                 padding: 8px 9px;
-                background: color-mix(in srgb, var(--rtl-card-bg, var(--rtl-bg)) 92%, #ffffff 8%);
+                background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
                 display: flex; flex-direction: column; gap: 7px;
               }
+              .rtl-is-light .p-typo-card { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
               .p-typo-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
               .p-typo-lbl { font-size: 11px; font-weight: 600; color: var(--rtl-text); white-space: nowrap; }
               .p-typo-badge {
                 display: inline-flex; align-items: center; justify-content: center;
-                min-width: 24px; height: 18px; padding: 0 5px;
+                min-width: 24px; height: 18px; padding: 0 6px;
                 border-radius: 999px;
                 font-size: 10px; font-weight: 700; letter-spacing: 0.01em;
                 background: rgba(99, 102, 241, 0.16); color: #818cf8;
                 text-transform: none;
               }
-              .rtl-is-light .p-typo-badge {
-                background: #eef2ff; color: #4f46e5;
-              }
+              .rtl-is-light .p-typo-badge { background: #eef2ff; color: #4f46e5; }
               .p-typo-stepper {
                 display: flex; align-items: center; justify-content: space-between; gap: 4px;
-                padding: 2px;
-                border-radius: 9px;
+                padding: 2px; border-radius: 9px;
                 border: 1px solid var(--rtl-border-subtle);
                 background: rgba(15, 23, 42, 0.45);
               }
-              .rtl-is-light .p-typo-stepper {
-                background: #f1f5f9;
-              }
+              .rtl-is-light .p-typo-stepper { background: #f1f5f9; }
               .p-typo-step-btn {
                 width: 24px; height: 22px; padding: 0; border-radius: 7px;
                 border: 1px solid var(--rtl-border-subtle);
@@ -10603,8 +10613,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 transition: transform 0.1s ease, background 0.15s ease;
               }
               .rtl-is-light .p-typo-step-btn {
-                background: #ffffff;
-                color: #0f172a;
+                background: #ffffff; color: #0f172a;
                 box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
               }
               .p-typo-step-btn:hover { background: rgba(99, 102, 241, 0.16); border-color: rgba(99, 102, 241, 0.35); }
@@ -10616,11 +10625,14 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 font-size: 11.5px; font-weight: 600; color: var(--rtl-text);
                 user-select: none;
               }
+              .p-ws-box {
+                border: 1px solid var(--rtl-border-subtle);
+                border-radius: 12px; padding: 9px 10px;
+                background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
+              }
+              .rtl-is-light .p-ws-box { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
             </style>
-            <div class="rtl-section-header" style="margin-bottom: 2px;">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
-              <span>Chat Typography</span>
-            </div>
+            <div class="p-tr-sec-title">CHAT TYPOGRAPHY</div>
             <div class="p-typo-grid">
               <div class="p-typo-card">
                 <div class="p-typo-head">
@@ -10649,23 +10661,24 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             </div>
           </div>
 
-          <div class="rtl-card" style="padding: 7px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 5px;">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-              <span>Chat Tools &amp; Sound</span>
-            </div>
-            <div class="rtl-dual-toggle-row">
-              <div class="rtl-toggle-sub-item">
-                <span class="rtl-toggle-sub-label">Turn Navigator</span>
+          <div style="margin-bottom: 10px;">
+            <div class="p-tr-sec-title">CHAT TOOLS &amp; SOUND</div>
+            <div class="p-tr-grid2">
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico accent">↕</span>
+                  <span class="p-tr-lbl">Turn Navigator</span>
+                </div>
                 <label class="rtl-switch">
                   <input type="checkbox" id="p-turnNav">
                   <span class="rtl-slider"></span>
                 </label>
               </div>
-              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
-                <div style="display:flex; align-items:center; gap:5px; min-width:0;">
-                  <span class="rtl-toggle-sub-label" style="white-space: nowrap;">Sound</span>
-                  <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:18px; padding:0 6px; font-size:9.5px; border-radius:5px;">Test</button>
+              <div class="p-tr-tile">
+                <div class="p-tr-tile-left">
+                  <span class="p-tr-ico">♪</span>
+                  <span class="p-tr-lbl">Sound</span>
+                  <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:18px; padding:0 6px; font-size:9.5px; border-radius:6px;">Test</button>
                 </div>
                 <label class="rtl-switch">
                   <input type="checkbox" id="p-respSound">
@@ -11116,48 +11129,47 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
           <!-- Unified Sidebar Card inside Workspace tab (no preview illustration) -->
-          <div class="rtl-card" style="padding: 8px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 6px; justify-content: space-between;">
-              <div style="display:flex; align-items:center; gap:5px;">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-                <span>Sidebar Ergonomics</span>
-              </div>
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin: 2px 0 6px; padding: 0 2px;">
+              <span class="p-tr-sec-title" style="margin:0; padding:0;">SIDEBAR ERGONOMICS</span>
               <span class="p-typo-badge" id="p-sb-status-badge" dir="ltr">185px</span>
             </div>
-            <div class="rtl-control-row" style="padding: 5px 0 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
-              <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Sidebar Font Size</span>
-              <div class="p-typo-stepper" dir="ltr" style="width: 112px; flex-shrink: 0;">
-                <button type="button" class="p-typo-step-btn" data-step-target="p-sidebarFontSize" data-step-delta="-1" aria-label="Decrease sidebar font size">−</button>
-                <span class="p-typo-val" id="p-sidebarFontSize-val">13px</span>
-                <button type="button" class="p-typo-step-btn" data-step-target="p-sidebarFontSize" data-step-delta="1" aria-label="Increase sidebar font size">+</button>
+            <div class="p-ws-box">
+              <div class="rtl-control-row" style="padding: 3px 0 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
+                <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Sidebar Font Size</span>
+                <div class="p-typo-stepper" dir="ltr" style="width: 112px; flex-shrink: 0;">
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-sidebarFontSize" data-step-delta="-1" aria-label="Decrease sidebar font size">−</button>
+                  <span class="p-typo-val" id="p-sidebarFontSize-val">13px</span>
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-sidebarFontSize" data-step-delta="1" aria-label="Increase sidebar font size">+</button>
+                </div>
+                <input type="number" id="p-sidebarFontSize" min="11" max="17" step="1" value="13" style="display:none;">
               </div>
-              <input type="number" id="p-sidebarFontSize" min="11" max="17" step="1" value="13" style="display:none;">
-            </div>
-            <div class="rtl-dual-toggle-row" style="margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
-              <div class="rtl-toggle-sub-item">
-                <span class="rtl-toggle-sub-label">Compact Density</span>
-                <label class="rtl-switch">
-                  <input type="checkbox" id="p-compactDensity">
-                  <span class="rtl-slider"></span>
-                </label>
+              <div class="p-tr-grid2" style="margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
+                <div class="p-tr-tile" style="padding: 5px 8px;">
+                  <span class="p-tr-lbl">Compact Density</span>
+                  <label class="rtl-switch">
+                    <input type="checkbox" id="p-compactDensity">
+                    <span class="rtl-slider"></span>
+                  </label>
+                </div>
+                <div class="p-tr-tile" style="padding: 5px 8px;">
+                  <span class="p-tr-lbl">Narrow Sidebar</span>
+                  <label class="rtl-switch">
+                    <input type="checkbox" id="p-narrowSidebar">
+                    <span class="rtl-slider"></span>
+                  </label>
+                </div>
               </div>
-              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
-                <span class="rtl-toggle-sub-label">Narrow Sidebar</span>
-                <label class="rtl-switch">
-                  <input type="checkbox" id="p-narrowSidebar">
-                  <span class="rtl-slider"></span>
-                </label>
-              </div>
-            </div>
-            <div style="margin-top: 8px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
-                <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Max Width</span>
-                <span class="p-typo-badge" id="p-val-narrowSidebarWidth" dir="ltr">185px</span>
-              </div>
-              <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" dir="ltr" style="width: 100%; margin: 2px 0; cursor: pointer;">
-              <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--rtl-text-muted); margin-top: 2px;" dir="ltr">
-                <span>160px</span>
-                <span>235px</span>
+              <div style="margin-top: 8px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                  <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Max Width</span>
+                  <span class="p-typo-badge" id="p-val-narrowSidebarWidth" dir="ltr">185px</span>
+                </div>
+                <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" dir="ltr" style="width: 100%; margin: 2px 0; cursor: pointer;">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--rtl-text-muted); margin-top: 2px;" dir="ltr">
+                  <span>160px</span>
+                  <span>235px</span>
+                </div>
               </div>
             </div>
           </div>
