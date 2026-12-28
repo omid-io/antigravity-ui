@@ -17,7 +17,7 @@ export function getChatToolsCss() {
     }
     .agy-turn-nav {
       position: absolute;
-      right: 14px;
+      right: 4px;
       top: 50%;
       z-index: 40;
       display: flex;
