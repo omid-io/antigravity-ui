@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui33-polish";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui34-3tabs";
 
 
 
@@ -5485,6 +5485,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
   const POPUP_FA_DICT = {
     'General': 'عمومی',
     'Themes': 'تم‌ها',
+    'Workspace': 'محیط کار',
+    'Text & RTL': 'متن و جهت',
     'Chat': 'چت',
     'Sidebar': 'سایدبار',
     'DIRECTION & RTL': 'جهت و راست‌به‌چپ',
@@ -10248,23 +10250,19 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        <!-- 4 Tabs Switcher -->
+        <!-- 3 Tabs Switcher -->
         <div class="rtl-main-nav">
-          <button type="button" class="rtl-main-nav-btn active" data-tab="ptab-typo">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
-            <span>General</span>
-          </button>
-          <button type="button" class="rtl-main-nav-btn" data-tab="ptab-global-themes">
+          <button type="button" class="rtl-main-nav-btn active" data-tab="ptab-global-themes">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
             <span>Themes</span>
           </button>
           <button type="button" class="rtl-main-nav-btn" data-tab="ptab-theme">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            <span>Chat</span>
-          </button>
-          <button type="button" class="rtl-main-nav-btn" data-tab="ptab-sidebar">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-            <span>Sidebar</span>
+            <span>Workspace</span>
+          </button>
+          <button type="button" class="rtl-main-nav-btn" data-tab="ptab-typo">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+            <span>Text &amp; RTL</span>
           </button>
         </div>
 
@@ -10290,7 +10288,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        <div id="ptab-typo" class="rtl-tab-view active">
+        <div id="ptab-typo" class="rtl-tab-view">
 
 
 
@@ -10607,7 +10605,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
         <!-- TAB 2: Unified Themes -->
-        <div id="ptab-global-themes" class="rtl-tab-view">
+        <div id="ptab-global-themes" class="rtl-tab-view active">
           <div class="rtl-card">
             <div class="rtl-section-header">
               <span>THEMES</span>
@@ -11136,53 +11134,43 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        </div>
-
-
-
-
-
-
-
-        <!-- TAB 3: Sidebar -->
-
-
-
-        <div id="ptab-sidebar" class="rtl-tab-view">
-          <div class="rtl-card" style="padding: 9px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 6px;">
+          <!-- Merged Sidebar Controls inside Workspace tab -->
+          <div class="rtl-card" style="padding: 7px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 5px;">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
               <span>Sidebar Font</span>
             </div>
-            <div class="rtl-control-row">
+            <div class="rtl-control-row" style="padding: 2px 0;">
               <span style="font-size: 11px; color: var(--rtl-text-muted);">Font Size (px)</span>
-              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" dir="ltr" min="11" max="17" step="1" value="13" style="width: 64px;">
+              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" dir="ltr" min="11" max="17" step="1" value="13" style="width: 60px; text-align: center; padding: 3px 4px;">
             </div>
           </div>
 
-          <div class="rtl-card" style="padding: 9px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 6px;">
+          <div class="rtl-card" style="padding: 7px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 5px;">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
               <span>Sidebar Ergonomics</span>
             </div>
-            <div class="rtl-control-row" style="padding: 3px 0;">
-              <span>Compact Sidebar Density</span>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-compactDensity">
-                <span class="rtl-slider"></span>
-              </label>
+            <div class="rtl-dual-toggle-row">
+              <div class="rtl-toggle-sub-item">
+                <span class="rtl-toggle-sub-label">Compact Density</span>
+                <label class="rtl-switch">
+                  <input type="checkbox" id="p-compactDensity">
+                  <span class="rtl-slider"></span>
+                </label>
+              </div>
+              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
+                <span class="rtl-toggle-sub-label">Narrow Sidebar</span>
+                <label class="rtl-switch">
+                  <input type="checkbox" id="p-narrowSidebar">
+                  <span class="rtl-slider"></span>
+                </label>
+              </div>
             </div>
             <div class="rtl-control-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rtl-border-subtle);">
-              <span>Narrow Sidebar (&lt; 240px)</span>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-narrowSidebar">
-                <span class="rtl-slider"></span>
-              </label>
-            </div>
-            <div class="rtl-control-row" style="margin-top: 6px;">
               <span style="font-size: 11px; color: var(--rtl-text-muted);">Sidebar Max Width</span>
               <div style="display: flex; align-items: center; gap: 6px;" dir="ltr">
-                <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" style="width: 90px;">
+                <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" style="width: 96px;">
                 <span id="p-val-narrowSidebarWidth" style="font-size: 11px; min-width: 36px; text-align: right;">185px</span>
               </div>
             </div>
