@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui40-unified";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui41-compact-ws";
 
 
 
@@ -10573,15 +10573,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
         <!-- TAB 2: Workspace (merged Chat + Sidebar) -->
         <div id="ptab-theme" class="rtl-tab-view">
-          <div style="margin-bottom: 10px;">
+          <div style="margin-bottom: 7px;">
             <style>
-              .p-typo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 0; }
+              .p-typo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
               .p-typo-card {
                 border: 1px solid var(--rtl-border-subtle);
-                border-radius: 12px;
-                padding: 8px 9px;
+                border-radius: 11px;
+                padding: 6px 8px;
                 background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
-                display: flex; flex-direction: column; gap: 7px;
+                display: flex; flex-direction: column; gap: 5px;
               }
               .rtl-is-light .p-typo-card { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
               .p-typo-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -10627,7 +10627,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
               }
               .p-ws-box {
                 border: 1px solid var(--rtl-border-subtle);
-                border-radius: 12px; padding: 9px 10px;
+                border-radius: 11px; padding: 7px 9px;
                 background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
               }
               .rtl-is-light .p-ws-box { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
@@ -10661,9 +10661,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             </div>
           </div>
 
-          <div style="margin-bottom: 10px;">
+          <div style="margin-bottom: 7px;">
             <div class="p-tr-sec-title">CHAT TOOLS &amp; SOUND</div>
-            <div style="display: flex; flex-direction: column; gap: 7px;">
+            <div style="display: flex; flex-direction: column; gap: 5px;">
               <div class="p-tr-tile">
                 <div class="p-tr-tile-left">
                   <span class="p-tr-ico accent">↕</span>
@@ -11135,7 +11135,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
               <span class="p-typo-badge" id="p-sb-status-badge" dir="ltr">185px</span>
             </div>
             <div class="p-ws-box">
-              <div class="rtl-control-row" style="padding: 3px 0 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
+              <div class="rtl-control-row" style="padding: 2px 0 6px; border-bottom: 1px solid var(--rtl-border-subtle);">
                 <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Sidebar Font Size</span>
                 <div class="p-typo-stepper" dir="ltr" style="width: 112px; flex-shrink: 0;">
                   <button type="button" class="p-typo-step-btn" data-step-target="p-sidebarFontSize" data-step-delta="-1" aria-label="Decrease sidebar font size">−</button>
@@ -11144,15 +11144,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 </div>
                 <input type="number" id="p-sidebarFontSize" min="11" max="17" step="1" value="13" style="display:none;">
               </div>
-              <div class="p-tr-grid2" style="margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--rtl-border-subtle);">
-                <div class="p-tr-tile" style="padding: 5px 8px;">
+              <div class="p-tr-grid2" style="margin-top: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--rtl-border-subtle);">
+                <div class="p-tr-tile" style="padding: 4px 8px;">
                   <span class="p-tr-lbl">Compact Density</span>
                   <label class="rtl-switch">
                     <input type="checkbox" id="p-compactDensity">
                     <span class="rtl-slider"></span>
                   </label>
                 </div>
-                <div class="p-tr-tile" style="padding: 5px 8px;">
+                <div class="p-tr-tile" style="padding: 4px 8px;">
                   <span class="p-tr-lbl">Narrow Sidebar</span>
                   <label class="rtl-switch">
                     <input type="checkbox" id="p-narrowSidebar">
@@ -11160,13 +11160,13 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                   </label>
                 </div>
               </div>
-              <div style="margin-top: 8px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+              <div style="margin-top: 6px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px;">
                   <span style="font-size: 11.5px; font-weight: 600; color: var(--rtl-text);">Max Width</span>
                   <span class="p-typo-badge" id="p-val-narrowSidebarWidth" dir="ltr">185px</span>
                 </div>
-                <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" dir="ltr" style="width: 100%; margin: 2px 0; cursor: pointer;">
-                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--rtl-text-muted); margin-top: 2px;" dir="ltr">
+                <input type="range" id="p-narrowSidebarWidth" min="160" max="235" step="5" value="185" dir="ltr" style="width: 100%; margin: 1px 0; cursor: pointer;">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--rtl-text-muted); margin-top: 1px;" dir="ltr">
                   <span>160px</span>
                   <span>235px</span>
                 </div>
