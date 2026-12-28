@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui14-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui15-g1";
 
 
 
@@ -10255,26 +10255,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 <span>Cards &amp; Settings</span>
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-cards" checked><span class="rtl-slider"></span></label>
               </div>
-            </div>
-          </div>
-
-          <div class="rtl-card">
-            <div class="rtl-section-header">
-              <span>COMPATIBILITY &amp; SEASONAL</span>
-            </div>
-            <div class="rtl-control-row">
-              <div>
-                <span style="font-size: 11px;">Browser Hole Guard</span>
-                <p style="margin: 1px 0 0 0; font-size: 9.5px; color: var(--rtl-text-muted);">Keeps WebContentsView transparent</p>
-              </div>
-              <span style="font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; background: rgba(16, 185, 129, 0.14); color: #059669; border: 1px solid rgba(16, 185, 129, 0.30);">Auto</span>
-            </div>
-            <div class="rtl-control-row">
-              <div>
-                <span style="font-size: 11px;">Seasonal Frost Priority</span>
-                <p style="margin: 1px 0 0 0; font-size: 9.5px; color: var(--rtl-text-muted);">Preserves built-in winter overlay if active</p>
-              </div>
-              <span style="font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; background: rgba(59, 130, 246, 0.12); color: var(--rtl-accent); border: 1px solid rgba(59, 130, 246, 0.28);">Auto</span>
             </div>
           </div>
         </div>
