@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui24-polish";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui25-polish";
 
 
 
@@ -5537,14 +5537,14 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Harmonize Chat Input Border': 'هماهنگی کادر پیام',
     'Sync input box border and glow with user bubble style': 'هماهنگ‌سازی رنگ کادر و درخشش ورودی با حباب کاربر',
     'Chat Typography': 'تایپوگرافی چت',
-    'Font Size (px)': 'اندازه فونت (px)',
+    'Font Size (px)': 'اندازه فونت',
     'Line Height': 'ارتفاع خط',
     'Chat Tools': 'ابزارهای چت',
     'Chat Tools & Sound': 'ابزارهای چت و صدا',
     'Response End Sound': 'صدای پایان پاسخ',
     'Play notification chime when AI finishes': 'پخش صدای اعلان هنگام پایان پاسخ هوش مصنوعی',
     'Turn Navigator': 'ناوبری پیام‌ها',
-    'Turn Navigator (↑/↓)': 'ناوبری پیام‌ها (↑/↓)',
+    'Turn Navigator (↑/↓)': 'ناوبری پیام‌ها',
     'Easy prev/next buttons beside timeline dots': 'دکمه‌های قبلی/بعدی کنار دایره‌های تایم‌لاین',
     'Test': 'تست',
     'SIDEBAR FONT': 'فونت سایدبار',
@@ -5552,7 +5552,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'SIDEBAR LAYOUT': 'چیدمان سایدبار',
     'Sidebar Ergonomics': 'چیدمان سایدبار',
     'Compact Sidebar Density': 'چیدمان فشرده سایدبار',
-    'Narrow Sidebar (< 240px)': 'سایدبار باریک (< 240px)',
+    'Narrow Sidebar (< 240px)': 'سایدبار باریک',
     'Sidebar Max Width': 'حداکثر عرض سایدبار',
     'Sidebar Width': 'عرض سایدبار',
     'Compact Density': 'چیدمان فشرده',
@@ -10393,7 +10393,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 </label>
               </div>
             </div>
-            <div id="p-ui-lang-note" style="font-size:10px; color:var(--rtl-text-muted); margin-top:4px; display:none;">Top OS menu updates after Restart AGY.</div>
+            <div id="p-ui-lang-note" style="font-size:10px; color:var(--rtl-text-muted); margin-top:4px; display:none; unicode-bidi: plaintext;">Top OS menu updates after Restart AGY.</div>
 
 
 
@@ -10672,14 +10672,14 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
               <span>Chat Tools &amp; Sound</span>
             </div>
-            <div class="rtl-switch-row" style="padding: 3px 0;">
+            <div class="rtl-control-row" style="padding: 3px 0;">
               <span style="font-size: 11.5px; font-weight: 600;">Turn Navigator (↑/↓)</span>
               <label class="rtl-switch">
                 <input type="checkbox" id="p-turnNav">
                 <span class="rtl-slider"></span>
               </label>
             </div>
-            <div class="rtl-switch-row" style="padding: 6px 0 2px; border-top: 1px solid var(--rtl-border-subtle); margin-top: 4px;">
+            <div class="rtl-control-row" style="padding: 6px 0 2px; border-top: 1px solid var(--rtl-border-subtle); margin-top: 4px;">
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="font-size: 11.5px; font-weight: 600;">Response End Sound</span>
                 <button type="button" id="p-btn-test-sound" class="p-font-btn" style="flex:0 0 auto; height:20px; padding:0 8px; font-size:10px; border-radius:6px;">Test</button>
