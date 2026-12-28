@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5h";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5i";
 
 
 
@@ -12886,21 +12886,35 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
   ['p-sidebarFontSize', 'p-chatUiScale', 'p-settingsUiScale', 'p-modelUiScale'].forEach(id => {
     const el = $(id);
     if (!el) return;
+    const applyLiveScale = () => {
+      const nextCfg = {
+        ...currentConfig,
+        sidebarFontSize: $('p-sidebarFontSize') ? parseInt($('p-sidebarFontSize').value, 10) : (currentConfig.sidebarFontSize || 13),
+        chatUiScale: $('p-chatUiScale') ? parseInt($('p-chatUiScale').value, 10) : (currentConfig.chatUiScale || 100),
+        settingsUiScale: $('p-settingsUiScale') ? parseInt($('p-settingsUiScale').value, 10) : (currentConfig.settingsUiScale || 100),
+        modelUiScale: $('p-modelUiScale') ? parseInt($('p-modelUiScale').value, 10) : (currentConfig.modelUiScale || 100),
+      };
+      currentConfig = nextCfg;
+      try { applyConfigDirectly(nextCfg); } catch (_) {}
+    };
     el.addEventListener('input', () => {
-      try { applyConfigDirectly(collectConfig()); } catch (_) {}
+      applyLiveScale();
       syncConfigFromUI(120);
     });
     el.addEventListener('change', () => {
-      try { applyConfigDirectly(collectConfig()); } catch (_) {}
+      applyLiveScale();
       syncConfigFromUI(0);
     });
   });
   $('p-uiPersian')?.addEventListener('change', (e) => {
     const isFa = Boolean(e.target.checked);
     if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = isFa ? 'block' : 'none';
-    const nextCfg = collectConfig();
-    nextCfg.uiLang = isFa ? 'fa' : 'en';
-    nextCfg.uiPersian = isFa;
+    const nextCfg = {
+      ...currentConfig,
+      uiLang: isFa ? 'fa' : 'en',
+      uiPersian: isFa,
+    };
+    currentConfig = nextCfg;
     try { applyPopupLanguage(nextCfg.uiLang); } catch (_) {}
     try { applyConfigDirectly(nextCfg); } catch (_) {}
     syncConfigFromUI(0);
