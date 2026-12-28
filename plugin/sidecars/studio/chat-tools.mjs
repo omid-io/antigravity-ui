@@ -87,8 +87,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV2() {
-    const TURN_NAV_VER = 'v2';
+  (function initAgyChatToolsV3() {
+    const TURN_NAV_VER = 'v3';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -204,7 +204,12 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
     };
 
     // --- Smart 2-Button Turn Navigator (↑ / ↓) ---
-    const getUserSteps = () => Array.from(document.querySelectorAll('[data-testid="user-input-step"]'));
+    const getUserSteps = () => {
+      const list = Array.from(document.querySelectorAll('[data-testid="user-input-step"]'));
+      return list.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    };
+
+    const getConvKey = () => location.pathname + location.search + location.hash;
 
     const findScrollContainer = () => {
       const root = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main') || document.body;
@@ -225,36 +230,88 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       return best;
     };
 
+    const getMarkerSignature = (el) => {
+      const target = el.firstElementChild || el;
+      const cs = window.getComputedStyle(target);
+      const bcs = window.getComputedStyle(el);
+      return [cs.backgroundColor, bcs.backgroundColor, cs.opacity, bcs.opacity, Math.round(parseFloat(cs.width) || 0), Math.round(parseFloat(cs.height) || 0)].join('|');
+    };
+
     // Detect Antigravity's native vertical dot timeline (works even if CSS-hidden on narrow widths)
     const findNativeDots = () => {
       const root = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main') || document.body;
+      const chatRect = root.getBoundingClientRect();
+      const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+      const sbRight = sb ? sb.getBoundingClientRect().right : 0;
+      const expectedLeft = Math.max(sbRight, chatRect.left);
+
       const candidates = root.querySelectorAll('div, nav, aside, ul');
       let best = null;
+      let bestScore = -1;
+
       for (let i = 0; i < candidates.length; i++) {
         const container = candidates[i];
-        if (container.closest('#antigravity-ui-popup, #agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"]')) continue;
-        const kids = Array.from(container.children).filter((el) => {
-          const tag = el.tagName;
-          return tag === 'BUTTON' || tag === 'A' || el.getAttribute('role') === 'button' || (tag === 'LI' && el.querySelector('button'));
+        if (container.closest('#antigravity-ui-popup, #agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
+
+        const rawKids = Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
+        if (rawKids.length < 2 || rawKids.length > 250) continue;
+
+        const buttons = rawKids.map((el) => {
+          if (el.tagName === 'LI') return el.querySelector('button, a, [role="button"]') || el;
+          return el;
         });
-        if (kids.length < 2 || kids.length > 200) continue;
-        const buttons = kids.map((el) => (el.tagName === 'LI' ? (el.querySelector('button') || el) : el));
-        const cs = window.getComputedStyle(container);
-        const isVertical = cs.flexDirection === 'column' || cs.display === 'grid' || (buttons[0].getBoundingClientRect && buttons[1].getBoundingClientRect && buttons[0].getBoundingClientRect().top !== buttons[1].getBoundingClientRect().top);
-        if (!isVertical) continue;
-        // Native dots are compact markers, not text rows
+
+        // Exclude containers holding real text rows or large controls
         const looksLikeDots = buttons.every((b) => {
           const txt = (b.textContent || '').trim();
-          if (txt.length > 2) return false;
+          if (txt.length > 0) return false;
+          // Exclude buttons containing large SVGs (action toolbars like copy/undo/edit/like)
+          const svg = b.querySelector('svg');
+          if (svg) {
+            const sr = svg.getBoundingClientRect();
+            if (sr.width >= 10 || sr.height >= 10) return false;
+          }
           const r = b.getBoundingClientRect();
-          if (r.width === 0 && r.height === 0) return true; // CSS-hidden dot in narrow mode
-          return r.width <= 32 && r.height <= 42;
+          if (r.width === 0 && r.height === 0) {
+            // CSS-hidden dot in narrow/vertical mode: require semantic dot tag or small class
+            const tag = b.tagName;
+            return tag === 'BUTTON' || b.getAttribute('role') === 'button' || tag === 'A';
+          }
+          return r.width > 0 && r.width <= 30 && r.height > 0 && r.height <= 36;
         });
         if (!looksLikeDots) continue;
+
+        const cs = window.getComputedStyle(container);
         const rect = container.getBoundingClientRect();
-        const visible = rect.width > 0 && rect.height > 0 && rect.left < window.innerWidth * 0.45 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05;
-        if (!best || buttons.length > best.buttons.length) {
-          best = { container, buttons, rect, visible };
+        const isHidden = rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.05;
+
+        // Check vertical stacking
+        let isVertical = cs.flexDirection === 'column' || cs.display === 'grid';
+        if (!isHidden && buttons.length >= 2) {
+          const r0 = buttons[0].getBoundingClientRect();
+          const r1 = buttons[1].getBoundingClientRect();
+          if (r1.top > r0.top + 1 && Math.abs(r1.left - r0.left) <= 12) isVertical = true;
+          else if (Math.abs(r1.top - r0.top) <= 6) isVertical = false;
+        }
+        if (!isVertical) continue;
+
+        // Visible strip MUST be narrow and close to the left edge of the chat column (beside sidebar)
+        if (!isHidden) {
+          if (rect.width > 48) continue;
+          if (rect.height < Math.max(24, buttons.length * 6)) continue;
+          const distFromLeft = Math.abs(rect.left - expectedLeft);
+          const nearLeftEdge = distFromLeft <= 120 || rect.left < window.innerWidth * 0.4;
+          if (!nearLeftEdge) continue;
+        }
+
+        const ariaHint = ((container.getAttribute('aria-label') || '') + ' ' + (container.getAttribute('data-testid') || '') + ' ' + (container.className || '').toString()).toLowerCase();
+        const hintBonus = /timeline|navigator|turn|dot|jump|progress|scroll|marker|step/.test(ariaHint) ? 500 : 0;
+        const visBonus = isHidden ? 0 : 120;
+        const score = buttons.length * 10 + hintBonus + visBonus - (isHidden ? 0 : Math.min(80, Math.abs(rect.left - expectedLeft)));
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = { container, buttons, rect, visible: !isHidden };
         }
       }
       return best;
@@ -262,7 +319,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
 
     const getCurrentStepIndex = (steps, sc) => {
       if (!steps.length) return -1;
-      const viewTop = (sc ? sc.getBoundingClientRect().top : 0) + 120;
+      const viewTop = (sc ? sc.getBoundingClientRect().top : 0) + 140;
       let idx = 0;
       for (let i = 0; i < steps.length; i++) {
         if (steps[i].getBoundingClientRect().top <= viewTop) idx = i;
@@ -272,20 +329,103 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
     };
 
     const getActiveDotIndex = (dotsInfo) => {
-      if (!dotsInfo) return -1;
+      if (!dotsInfo || !dotsInfo.buttons.length) return -1;
       const { buttons } = dotsInfo;
+      // 1) Explicit ARIA / data attributes
       for (let i = 0; i < buttons.length; i++) {
         const b = buttons[i];
-        if (b.getAttribute('aria-current') === 'true' || b.getAttribute('aria-selected') === 'true' || b.dataset.active === 'true') {
+        const st = b.getAttribute('data-state');
+        if (
+          b.getAttribute('aria-current') === 'true' ||
+          b.getAttribute('aria-selected') === 'true' ||
+          b.getAttribute('aria-pressed') === 'true' ||
+          b.dataset.active === 'true' ||
+          st === 'active' ||
+          st === 'on'
+        ) {
           return i;
+        }
+      }
+      // 2) Visual outlier detection (active dot has a distinct darker/accent background among identical siblings)
+      if (buttons.length >= 3) {
+        const counts = new Map();
+        const sigs = buttons.map((b) => getMarkerSignature(b));
+        for (const s of sigs) counts.set(s, (counts.get(s) || 0) + 1);
+        let majoritySig = null, majorityCount = 0;
+        for (const [s, c] of counts.entries()) {
+          if (c > majorityCount) { majorityCount = c; majoritySig = s; }
+        }
+        const outliers = [];
+        for (let i = 0; i < sigs.length; i++) {
+          if (sigs[i] !== majoritySig) outliers.push(i);
+        }
+        if (outliers.length === 1 && majorityCount >= buttons.length - 1) {
+          return outliers[0];
         }
       }
       return -1;
     };
 
-    // Remember whether the user already jumped up to the current turn's prompt
+    // Stateful tracking so repeated ↑ / ↓ ALWAYS step 1-by-1 with the native dots
     let jumpedToCurrentTop = false;
+    let lastConvKey = getConvKey();
+    let trackedIdx = -1;
+    let lastDotsCount = -1;
+    let lastNavClickAt = 0;
     let navResizeBound = false;
+
+    const resetIfConversationChanged = (dotsCount) => {
+      const ck = getConvKey();
+      if (ck !== lastConvKey || (dotsCount > 0 && lastDotsCount > 0 && Math.abs(dotsCount - lastDotsCount) > 3)) {
+        lastConvKey = ck;
+        trackedIdx = -1;
+        jumpedToCurrentTop = false;
+      }
+      if (dotsCount > 0) lastDotsCount = dotsCount;
+    };
+
+    const resolveCurrentIndex = (dots, steps, sc) => {
+      const total = dots ? dots.buttons.length : steps.length;
+      if (total <= 0) return -1;
+
+      resetIfConversationChanged(dots ? dots.buttons.length : 0);
+
+      // 1) If we clicked ↑/↓ very recently, trust our tracked index so we step 1-by-1 cleanly
+      if (trackedIdx >= 0 && trackedIdx < total && Date.now() - lastNavClickAt < 8000) {
+        return trackedIdx;
+      }
+
+      if (dots) {
+        const attrIdx = getActiveDotIndex(dots);
+        if (attrIdx >= 0 && attrIdx < total) {
+          trackedIdx = attrIdx;
+          return attrIdx;
+        }
+      }
+
+      // 2) Match against rendered user-input-step positions
+      if (steps.length > 0 && (!dots || steps.length === total)) {
+        const stepIdx = getCurrentStepIndex(steps, sc);
+        if (stepIdx >= 0 && stepIdx < total) {
+          trackedIdx = stepIdx;
+          return stepIdx;
+        }
+      }
+
+      // 3) Reuse valid tracked index if user is still in same conversation
+      if (trackedIdx >= 0 && trackedIdx < total) return trackedIdx;
+
+      // 4) Estimate from scroll ratio (never arbitrarily jump to 0 or end unless actually there)
+      if (sc && sc.scrollHeight > sc.clientHeight) {
+        const ratio = Math.max(0, Math.min(1, sc.scrollTop / (sc.scrollHeight - sc.clientHeight)));
+        const est = Math.round(ratio * (total - 1));
+        trackedIdx = est;
+        return est;
+      }
+
+      trackedIdx = total - 1;
+      return trackedIdx;
+    };
 
     const positionTurnNav = (pill) => {
       if (!pill) return;
@@ -320,7 +460,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       const steps = getUserSteps();
       const sc = findScrollContainer();
 
-      // Determine whether we are scrolled below the start of the latest turn's prompt
+      const distFromBottom = sc ? (sc.scrollHeight - sc.scrollTop - sc.clientHeight) : 0;
       let isBelowLatestPrompt = false;
       if (steps.length) {
         const lastStep = steps[steps.length - 1];
@@ -332,31 +472,32 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
 
       if (dots && dots.buttons.length) {
         const total = dots.buttons.length;
-        let activeIdx = getActiveDotIndex(dots);
-        if (activeIdx < 0 && steps.length === total) {
-          activeIdx = getCurrentStepIndex(steps, sc);
-        }
-        if (activeIdx < 0) activeIdx = total - 1;
+        const activeIdx = resolveCurrentIndex(dots, steps, sc);
+        lastNavClickAt = Date.now();
 
         if (dir === 'up') {
-          // Smart first ↑: if on the latest turn and scrolled down into its AI reply, click the active/last dot first!
+          // Smart first ↑: if on the latest turn and scrolled down into its AI reply, click the last dot first
           if (activeIdx === total - 1 && isBelowLatestPrompt && !jumpedToCurrentTop) {
             jumpedToCurrentTop = true;
+            trackedIdx = activeIdx;
             dots.buttons[activeIdx].click();
             return;
           }
           jumpedToCurrentTop = true;
           const targetIdx = Math.max(0, activeIdx - 1);
+          trackedIdx = targetIdx;
           dots.buttons[targetIdx].click();
           return;
         } else {
           if (activeIdx >= total - 1) {
             jumpedToCurrentTop = false;
-            if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+            trackedIdx = total - 1;
+            if (sc && distFromBottom > 40) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
             return;
           }
           jumpedToCurrentTop = true;
           const targetIdx = Math.min(total - 1, activeIdx + 1);
+          trackedIdx = targetIdx;
           dots.buttons[targetIdx].click();
           return;
         }
@@ -364,24 +505,30 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
 
       // Fallback when native dots are not in DOM at all
       if (!steps.length) return;
-      const curIdx = getCurrentStepIndex(steps, sc);
+      const curIdx = resolveCurrentIndex(null, steps, sc);
+      lastNavClickAt = Date.now();
       if (dir === 'up') {
         if (curIdx === steps.length - 1 && isBelowLatestPrompt && !jumpedToCurrentTop) {
           jumpedToCurrentTop = true;
+          trackedIdx = curIdx;
           steps[curIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
         }
         jumpedToCurrentTop = true;
         const targetIdx = Math.max(0, curIdx - 1);
+        trackedIdx = targetIdx;
         steps[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         if (curIdx >= steps.length - 1) {
           jumpedToCurrentTop = false;
-          if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+          trackedIdx = steps.length - 1;
+          if (sc && distFromBottom > 40) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
           return;
         }
         jumpedToCurrentTop = true;
-        steps[Math.min(steps.length - 1, curIdx + 1)].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const targetIdx = Math.min(steps.length - 1, curIdx + 1);
+        trackedIdx = targetIdx;
+        steps[targetIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
 
