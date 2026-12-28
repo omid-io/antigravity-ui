@@ -93,8 +93,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV8() {
-    const TURN_NAV_VER = 'v8';
+  (function initAgyChatToolsV9() {
+    const TURN_NAV_VER = 'v9';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -299,77 +299,95 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       return [cs.backgroundColor, bcs.backgroundColor, cs.opacity, bcs.opacity, Math.round(parseFloat(cs.width) || 0), Math.round(parseFloat(cs.height) || 0)].join('|');
     };
 
-    // Detect Antigravity's native vertical dot timeline strictly INSIDE the given chat host
+    // Detect Antigravity's native vertical dot timeline for THIS chat host (checks host and immediate parent sibling strip)
     const findNativeDots = (host) => {
       const hostRect = host.getBoundingClientRect();
-      const candidates = host.querySelectorAll('div, nav, aside, ul');
+      const searchRoots = [host];
+      if (host.parentElement && host.parentElement !== document.body && host.parentElement !== document.documentElement) {
+        searchRoots.push(host.parentElement);
+      }
+
       let best = null;
       let bestScore = -1;
+      const seen = new Set();
 
-      for (let i = 0; i < candidates.length; i++) {
-        const container = candidates[i];
-        if (container.closest('#antigravity-ui-popup, .agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
+      for (const root of searchRoots) {
+        const candidates = root.querySelectorAll('div, nav, aside, ul');
+        for (let i = 0; i < candidates.length; i++) {
+          const container = candidates[i];
+          if (seen.has(container)) continue;
+          seen.add(container);
+          if (container.closest('#antigravity-ui-popup, .agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
 
-        const allKids = Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
-        if (allKids.length < 2 || allKids.length > 250) continue;
+          const allKids = Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
+          if (allKids.length < 2 || allKids.length > 250) continue;
 
-        const interactiveKids = allKids.filter((el) => {
-          const tag = el.tagName;
-          return tag === 'BUTTON' || tag === 'A' || el.getAttribute('role') === 'button' || (tag === 'LI' && el.querySelector('button'));
-        });
-        const useSemantic = interactiveKids.length >= 2 && interactiveKids.length === allKids.length;
-        const buttons = (useSemantic ? interactiveKids : allKids).map((el) => (el.tagName === 'LI' ? (el.querySelector('button, a, [role="button"]') || el) : el));
+          const buttons = allKids.map((el) => {
+            if (el.tagName === 'BUTTON' || el.tagName === 'A' || el.getAttribute('role') === 'button') return el;
+            const inner = el.querySelector('button, a, [role="button"]');
+            return inner || el;
+          });
+          const semanticCount = buttons.filter((b) => b.tagName === 'BUTTON' || b.tagName === 'A' || b.getAttribute('role') === 'button').length;
+          const useSemantic = semanticCount === buttons.length;
 
-        const cs = window.getComputedStyle(container);
-        const rect = container.getBoundingClientRect();
-        const isHidden = rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.05;
+          const cs = window.getComputedStyle(container);
+          const rect = container.getBoundingClientRect();
+          const isHidden = rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.05;
 
-        // Visible dot strip must be narrow and near the left edge of THIS chat host
-        if (!isHidden) {
-          if (rect.width > 56) continue;
-          const relLeft = rect.left - hostRect.left;
-          if (relLeft < -8 || relLeft > Math.min(110, hostRect.width * 0.25)) continue;
-        } else if (!useSemantic) {
-          continue;
-        }
-
-        const looksLikeDots = buttons.every((b) => {
-          const txt = (b.textContent || '').trim();
-          if (txt.length > 2) return false;
-          const svg = b.querySelector('svg');
-          if (svg) {
-            const sr = svg.getBoundingClientRect();
-            if (sr.width >= 14 || sr.height >= 14) return false;
+          // Visible dot strip must be narrow and positioned on the left edge of THIS chat host (never steal sibling pane dots)
+          if (!isHidden) {
+            if (rect.width > 64) continue;
+            const relLeft = rect.left - hostRect.left;
+            if (relLeft < -56 || relLeft > Math.min(120, hostRect.width * 0.25)) continue;
+            const overlapsVert = rect.bottom > hostRect.top + 10 && rect.top < hostRect.bottom - 10;
+            if (!overlapsVert) continue;
+          } else if (!useSemantic) {
+            continue;
           }
-          const r = b.getBoundingClientRect();
-          if (isHidden || (r.width === 0 && r.height === 0)) return useSemantic;
-          if (r.width > 34 || r.height > 44) return false;
-          if (!useSemantic) {
-            const bcs = window.getComputedStyle(b);
-            const innerDot = b.firstElementChild;
-            const hasBg = (bcs.backgroundColor && bcs.backgroundColor !== 'rgba(0, 0, 0, 0)' && bcs.backgroundColor !== 'transparent') ||
-              (innerDot && window.getComputedStyle(innerDot).backgroundColor !== 'rgba(0, 0, 0, 0)' && window.getComputedStyle(innerDot).backgroundColor !== 'transparent');
-            return bcs.cursor === 'pointer' || hasBg;
+
+          const looksLikeDots = buttons.every((b, idx) => {
+            const wrapper = allKids[idx];
+            const txt = ((wrapper && wrapper.textContent) || b.textContent || '').trim();
+            if (txt.length > 2) return false;
+            const svg = b.querySelector('svg');
+            if (svg) {
+              const sr = svg.getBoundingClientRect();
+              if (sr.width >= 14 || sr.height >= 14) return false;
+            }
+            const r = b.getBoundingClientRect();
+            const wr = wrapper.getBoundingClientRect();
+            if (isHidden || (r.width === 0 && r.height === 0 && wr.width === 0 && wr.height === 0)) return useSemantic;
+            if (r.width > 36 || r.height > 44 || wr.width > 44 || wr.height > 44) return false;
+            if (!useSemantic) {
+              const bcs = window.getComputedStyle(b);
+              const innerDot = b.firstElementChild;
+              const ics = innerDot ? window.getComputedStyle(innerDot) : null;
+              const hasBg = (bcs.backgroundColor && bcs.backgroundColor !== 'rgba(0, 0, 0, 0)' && bcs.backgroundColor !== 'transparent') ||
+                (ics && ics.backgroundColor && ics.backgroundColor !== 'rgba(0, 0, 0, 0)' && ics.backgroundColor !== 'transparent');
+              const isRound = parseFloat(bcs.borderRadius || '0') > 0 || (ics && parseFloat(ics.borderRadius || '0') > 0);
+              return bcs.cursor === 'pointer' || window.getComputedStyle(wrapper).cursor === 'pointer' || (hasBg && isRound);
+            }
+            return true;
+          });
+          if (!looksLikeDots) continue;
+
+          let isVertical = cs.flexDirection === 'column' || cs.display === 'grid';
+          if (!isHidden && buttons.length >= 2) {
+            const r0 = allKids[0].getBoundingClientRect();
+            const r1 = allKids[1].getBoundingClientRect();
+            if (r1.top > r0.top + 1) isVertical = true;
+            else if (Math.abs(r1.top - r0.top) <= 6) isVertical = false;
           }
-          return true;
-        });
-        if (!looksLikeDots) continue;
+          if (!isVertical) continue;
 
-        let isVertical = cs.flexDirection === 'column' || cs.display === 'grid';
-        if (!isHidden && buttons.length >= 2) {
-          const r0 = buttons[0].getBoundingClientRect();
-          const r1 = buttons[1].getBoundingClientRect();
-          if (r1.top > r0.top + 1) isVertical = true;
-          else if (Math.abs(r1.top - r0.top) <= 6) isVertical = false;
-        }
-        if (!isVertical) continue;
-
-        const visible = !isHidden;
-        const leftProximity = visible ? Math.max(0, 80 - Math.abs(rect.left - hostRect.left)) : 0;
-        const score = buttons.length * 10 + (visible ? 500 : 0) + (useSemantic ? 100 : 0) + leftProximity;
-        if (score > bestScore) {
-          bestScore = score;
-          best = { container, buttons, rect, visible };
+          const visible = !isHidden;
+          const insideHostBonus = root === host ? 150 : 0;
+          const leftProximity = visible ? Math.max(0, 80 - Math.abs(rect.left - hostRect.left)) : 0;
+          const score = buttons.length * 10 + (visible ? 500 : 0) + (useSemantic ? 120 : 0) + insideHostBonus + leftProximity;
+          if (score > bestScore) {
+            bestScore = score;
+            best = { container, buttons, rect, visible };
+          }
         }
       }
       return best;
@@ -529,6 +547,12 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
           st.jumpedToCurrentTop = true;
           st.trackedIdx = curIdx;
           steps[curIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        if (curIdx <= 0 && sc) {
+          // Hit topmost loaded turn: scroll container to top to trigger history lazy-loading
+          st.trackedIdx = 0;
+          sc.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
         st.jumpedToCurrentTop = true;
