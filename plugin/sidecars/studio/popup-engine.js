@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui25-polish";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui26-polish";
 
 
 
@@ -10575,20 +10575,20 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
           </div>
 
-          <div class="rtl-card">
-            <div class="rtl-section-title">UI SCALES (%)</div>
-            <div class="rtl-stepper-grid" style="grid-template-columns: repeat(3, 1fr); gap: 6px;">
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Chat %</span>
-                <input type="number" id="p-chatUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100">
+          <div class="rtl-card" style="padding: 7px 10px;">
+            <div class="rtl-section-title" style="margin-bottom: 5px; font-size: 10px;">UI SCALES (%)</div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                <span class="rtl-stepper-label" style="font-size: 10.5px; color: var(--rtl-text-muted); white-space: nowrap;">Chat %</span>
+                <input type="number" id="p-chatUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100" style="width: 56px; text-align: center; padding: 3px 4px;">
               </div>
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Settings %</span>
-                <input type="number" id="p-settingsUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                <span class="rtl-stepper-label" style="font-size: 10.5px; color: var(--rtl-text-muted); white-space: nowrap;">Settings %</span>
+                <input type="number" id="p-settingsUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100" style="width: 56px; text-align: center; padding: 3px 4px;">
               </div>
-              <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Model %</span>
-                <input type="number" id="p-modelUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                <span class="rtl-stepper-label" style="font-size: 10.5px; color: var(--rtl-text-muted); white-space: nowrap;">Model %</span>
+                <input type="number" id="p-modelUiScale" class="rtl-number-input" dir="ltr" min="80" max="130" step="5" value="100" style="width: 56px; text-align: center; padding: 3px 4px;">
               </div>
             </div>
           </div>
