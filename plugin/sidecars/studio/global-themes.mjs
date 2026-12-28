@@ -683,8 +683,14 @@ export const THEME_MODULES = {
       }
       html[data-ag-color-scheme="light"][data-ag-global-theme="soft"] [role="navigation"][aria-label="Sidebar"] a[href="/"] {
         background: linear-gradient(135deg, #ffffff 0%, #eaf1fb 100%) !important;
+        color: #0f172a !important;
         border: 1px solid #c2d5ed !important;
         box-shadow: 0 3px 10px rgba(67, 105, 169, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="soft"] [role="navigation"][aria-label="Sidebar"] a[href="/"] *,
+      html[data-ag-color-scheme="light"][data-ag-global-theme="soft"] [role="navigation"][aria-label="Sidebar"] a[href="/"] svg {
+        color: #0f172a !important;
+        stroke: currentColor !important;
       }
     `,
     menus: `
