@@ -5281,8 +5281,71 @@ function generateCss(c) {
   return generateScriptParts(c).css;
 }
 
+function generatePersianUiBundle(c) {
+  try {
+    // Strict opt-in (B1/B4): only inject translator & dictionary when uiLang === 'fa'.
+    // In English mode emit only a lightweight teardown if a previous instance exists.
+    const enabled = Boolean(c && c.uiLang === 'fa');
+    if (!enabled) {
+      return `
+;(function(){
+  try {
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
+      window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(false, 'ltr');
+    }
+  } catch (_) {}
+})();
+`;
+    }
+    const dictPath = join(HERE, 'fa-dict.json');
+    const enginePath = join(HERE, 'fa-translator.js');
+    if (!existsSync(dictPath) || !existsSync(enginePath)) return '';
+    const dictRaw = readFileSync(dictPath, 'utf8');
+    const engineRaw = readFileSync(enginePath, 'utf8');
+    const sig = `${dictRaw.length}:${engineRaw.length}:${JSON.parse(dictRaw).meta?.version || '1'}`;
+    // Group 5 keeps shell layout decoupled from translation (B10: LTR only; RTL mirroring is Group 6).
+    const layout = 'ltr';
+    return `
+;(function(){
+  try {
+    var __sig = ${JSON.stringify(sig)};
+    var __enabled = true;
+    var __layout = ${JSON.stringify(layout)};
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__ && window.__ANTIGRAVITY_FA_SIG__ === __sig) {
+      window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(__enabled, __layout);
+      return;
+    }
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
+      try { window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.destroy(); } catch (_) {}
+      delete window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__;
+    }
+    window.__ANTIGRAVITY_FA_DICT__ = ${dictRaw};
+    ${engineRaw}
+    if (window.__ANTIGRAVITY_FA_TRANSLATOR__ && document.body) {
+      var inst = window.__ANTIGRAVITY_FA_TRANSLATOR__.createDOMTranslator(window.__ANTIGRAVITY_FA_DICT__, { enabled: __enabled, layout: __layout });
+      window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__ = inst;
+      window.__ANTIGRAVITY_FA_SIG__ = __sig;
+      window.__ANTIGRAVITY_FA_SYNC__ = function(cfg) {
+        if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
+          var isFa = Boolean(cfg && cfg.uiLang === 'fa');
+          window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(isFa, 'ltr');
+        }
+      };
+      inst.start();
+    }
+  } catch (e) {
+    console.warn('[antigravity-ui] fa-translator error:', e);
+  }
+})();
+`;
+  } catch (_) {
+    return '';
+  }
+}
+
 function generateRuntimeJs(c) {
   const { runtimeJs } = generateScriptParts(c);
+  const faBundle = generatePersianUiBundle(c);
   return `
 (() => {
   window.__AGY_BOOTLOADER_ACTIVE__ = true;
@@ -5290,6 +5353,7 @@ function generateRuntimeJs(c) {
     const legacyGFonts = document.getElementById('antigravity-gfonts-link');
     if (legacyGFonts) legacyGFonts.remove();
     ${runtimeJs}
+    ${faBundle}
   } catch (err) {
     return err.message;
   }
@@ -5299,6 +5363,7 @@ function generateRuntimeJs(c) {
 
 function generateScript(c) {
   const { css, runtimeJs } = generateScriptParts(c);
+  const faBundle = generatePersianUiBundle(c);
   return `
 (() => {
   try {
@@ -5314,6 +5379,7 @@ function generateScript(c) {
 
     uiStyle.textContent = ${JSON.stringify(css)};
     ${runtimeJs}
+    ${faBundle}
   } catch (err) {
     return err.message;
   }
@@ -6141,6 +6207,10 @@ async function downloadAndApplyUpdate() {
 
       { name: 'chat-tools.mjs', rel: 'plugin/sidecars/studio/chat-tools.mjs', dest: join(HERE, 'chat-tools.mjs') },
 
+      { name: 'fa-dict.json', rel: 'plugin/sidecars/studio/fa-dict.json', dest: join(HERE, 'fa-dict.json') },
+
+      { name: 'fa-translator.js', rel: 'plugin/sidecars/studio/fa-translator.js', dest: join(HERE, 'fa-translator.js') },
+
       { name: 'assets/notify.mp3', rel: 'plugin/sidecars/studio/assets/notify.mp3', dest: join(HERE, 'assets', 'notify.mp3'), binary: true },
 
       { name: 'main.mjs', rel: 'plugin/sidecars/studio/main.mjs', dest: join(HERE, 'main.mjs') },
@@ -6871,6 +6941,10 @@ function loadConfig() {
       isRTL: true,
 
       forceRTL: false,
+
+      uiLang: 'en',
+
+      uiPersian: false,
 
       lh: '1.6',
 

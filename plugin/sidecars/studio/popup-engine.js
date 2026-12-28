@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4e";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5";
 
 
 
@@ -5501,6 +5501,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     } catch (_) {}
     try {
       if (typeof window.__AGY_SYNC_CHAT_TOOLS__ === 'function') window.__AGY_SYNC_CHAT_TOOLS__();
+    } catch (_) {}
+    try {
+      if (typeof window.__ANTIGRAVITY_FA_SYNC__ === 'function') window.__ANTIGRAVITY_FA_SYNC__(c);
     } catch (_) {}
     try {
       const styleId = 'agy-ui-scales-style';
@@ -10368,6 +10371,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
           </div>
 
+          <div class="rtl-card" id="p-language-card">
+            <div class="rtl-section-title">LANGUAGE</div>
+            <div class="rtl-seg-group" id="p-ui-lang-seg" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" class="rtl-seg-btn active" data-ui-lang="en">English</button>
+              <button type="button" class="rtl-seg-btn" data-ui-lang="fa">فارسی (Persian)</button>
+            </div>
+            <div id="p-ui-lang-note" style="font-size:10.5px; color:var(--pop-muted,#64748b); margin-top:6px; display:none;">Top OS menu updates after Restart AGY.</div>
+          </div>
+
           <div class="rtl-card">
             <div class="rtl-section-title">UI SCALES (%)</div>
             <div class="rtl-stepper-grid" style="grid-template-columns: repeat(3, 1fr); gap: 6px;">
@@ -11472,6 +11484,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if ($('p-chatUiScale')) $('p-chatUiScale').value = cfg.chatUiScale || 100;
     if ($('p-settingsUiScale')) $('p-settingsUiScale').value = cfg.settingsUiScale || 100;
     if ($('p-modelUiScale')) $('p-modelUiScale').value = cfg.modelUiScale || 100;
+    const _uiLang = cfg.uiLang === 'fa' ? 'fa' : 'en';
+    popupEl.querySelectorAll('#p-ui-lang-seg [data-ui-lang]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.uiLang === _uiLang);
+    });
+    if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = _uiLang === 'fa' ? 'block' : 'none';
     if ($('p-val-narrowSidebarWidth')) $('p-val-narrowSidebarWidth').textContent = (cfg.narrowSidebarWidth || 185) + 'px';
 
 
@@ -11851,6 +11868,14 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       chatUiScale: $('p-chatUiScale') ? parseInt($('p-chatUiScale').value, 10) : (currentConfig.chatUiScale || 100),
       settingsUiScale: $('p-settingsUiScale') ? parseInt($('p-settingsUiScale').value, 10) : (currentConfig.settingsUiScale || 100),
       modelUiScale: $('p-modelUiScale') ? parseInt($('p-modelUiScale').value, 10) : (currentConfig.modelUiScale || 100),
+      uiLang: (() => {
+        const active = popupEl.querySelector('#p-ui-lang-seg [data-ui-lang].active');
+        return (active && active.dataset.uiLang === 'fa') ? 'fa' : 'en';
+      })(),
+      uiPersian: (() => {
+        const active = popupEl.querySelector('#p-ui-lang-seg [data-ui-lang].active');
+        return Boolean(active && active.dataset.uiLang === 'fa');
+      })(),
 
 
 
@@ -12713,6 +12738,20 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     });
     el.addEventListener('change', () => {
       try { applyConfigDirectly(collectConfig()); } catch (_) {}
+      syncConfigFromUI(0);
+    });
+  });
+  popupEl.querySelectorAll('#p-ui-lang-seg [data-ui-lang]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextLang = btn.dataset.uiLang === 'fa' ? 'fa' : 'en';
+      popupEl.querySelectorAll('#p-ui-lang-seg [data-ui-lang]').forEach(b => {
+        b.classList.toggle('active', b.dataset.uiLang === nextLang);
+      });
+      if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = nextLang === 'fa' ? 'block' : 'none';
+      const nextCfg = collectConfig();
+      nextCfg.uiLang = nextLang;
+      nextCfg.uiPersian = (nextLang === 'fa');
+      try { applyConfigDirectly(nextCfg); } catch (_) {}
       syncConfigFromUI(0);
     });
   });
