@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui10-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui11-g1";
 
 
 
@@ -6313,19 +6313,15 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        scrollbar-width: thin !important;
-
-
-
-        scrollbar-color: rgba(140, 150, 170, 0.35) transparent !important;
-
-
-
         flex: 1 1 0 !important;
 
 
 
         overflow-y: auto !important;
+
+
+
+        overflow-x: hidden !important;
 
 
 
@@ -6349,11 +6345,23 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-      .rtl-panel-body::-webkit-scrollbar { width: 4px; }
+      .rtl-panel-body::-webkit-scrollbar { width: 5px; }
 
 
 
-      .rtl-panel-body::-webkit-scrollbar-thumb { background: rgba(140, 150, 170, 0.35); border-radius: 9999px; }
+      .rtl-panel-body::-webkit-scrollbar-track { background: transparent; }
+
+
+
+      .rtl-panel-body::-webkit-scrollbar-thumb { background: rgba(140, 150, 170, 0.38); border-radius: 9999px; }
+
+
+
+      .rtl-panel-body::-webkit-scrollbar-thumb:hover { background: rgba(140, 150, 170, 0.6); }
+
+
+
+      .rtl-panel-body::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 
 
 
