@@ -6587,13 +6587,17 @@ function startLocalUpdateServer(port = 58888) {
 
             const prevGt = currentActiveConfig?.globalTheme;
             const prevSec = JSON.stringify(currentActiveConfig?.themeSections || {});
+            const prevLang = currentActiveConfig?.uiLang === 'fa' ? 'fa' : 'en';
+            const nextLang = data?.uiLang === 'fa' ? 'fa' : 'en';
             const themeChanged = prevGt !== data?.globalTheme || prevSec !== JSON.stringify(data?.themeSections || {});
+            const langChanged = prevLang !== nextLang;
+            const needsJsReload = themeChanged || langChanged;
 
             currentActiveConfig = data;
 
-            notifyBootloaderApply(!themeChanged);
+            notifyBootloaderApply(!needsJsReload);
 
-            injectToLiveWindows(data, themeChanged);
+            injectToLiveWindows(data, needsJsReload);
 
             res.writeHead(200, { 'Content-Type': 'application/json' });
 

@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5c";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5d";
 
 
 
@@ -5488,25 +5488,27 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Chat': 'چت',
     'Sidebar': 'سایدبار',
     'DIRECTION & RTL': 'جهت و راست‌به‌چپ',
+    'DIRECTION & LAYOUT': 'جهت و چیدمان',
     'Direction & RTL': 'جهت و راست‌به‌چپ',
     'Smart RTL': 'راست‌به‌چپ هوشمند',
     'Force RTL': 'راست‌به‌چپ اجباری',
     'Persian UI': 'رابط فارسی',
-    'Top OS menu updates after Restart AGY.': 'منوی بالای سیستم‌عامل بعد از ریستارت AGY تغییر می‌کند.',
+    'Top OS menu updates after Restart AGY.': 'منوی بالای برنامه پس از راه‌اندازی مجدد تغییر می‌کند.',
     'FONTS': 'فونت‌ها',
     'Fonts': 'فونت‌ها',
     'TYPOGRAPHY': 'تایپوگرافی',
+    'TYPOGRAPHY SCALES': 'تایپوگرافی و فونت',
     'Typography': 'تایپوگرافی',
     'Persian Font': 'فونت فارسی',
     'English Font': 'فونت انگلیسی',
     'Code Font': 'فونت کد',
     'Panel Font': 'فونت پنل',
-    '+ Upload Font': '+ افزودن فونت',
+    '+ Upload Font': 'افزودن فونت',
     'Remove': 'حذف',
     'UI SCALES (%)': 'مقیاس رابط کاربری (%)',
-    'Chat %': 'چت %',
-    'Settings %': 'تنظیمات %',
-    'Model %': 'مدل %',
+    'Chat %': 'چت (%)',
+    'Settings %': 'تنظیمات (%)',
+    'Model %': 'مدل (%)',
     'THEMES': 'تم‌ها',
     'Default': 'پیش‌فرض',
     'Glassmorphism': 'گلس‌مورفیسم',
@@ -5539,7 +5541,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Compact Density': 'چیدمان فشرده',
     'Narrow Sidebar': 'سایدبار باریک',
     'Fix @ Mentions': 'اصلاح نمایش @',
-    'Restart AGY': 'ریستارت AGY',
+    'Restart AGY': 'ریستارت برنامه',
     'Star on GitHub': 'ستاره در گیت‌هاب',
     'Check for updates': 'بررسی آپدیت',
     'Text Color': 'رنگ متن',
@@ -5594,10 +5596,14 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         }
       }
     }
+    const sbLabel = document.getElementById('antigravity-ui-sidebar-btn-label');
+    if (sbLabel) {
+      sbLabel.textContent = mode === 'fa' ? 'استودیو رابط کاربری' : 'UI Studio';
+    }
     const sbBtn = document.getElementById('antigravity-ui-sidebar-btn');
     if (sbBtn) {
-      const span = sbBtn.querySelector('span');
-      if (span) span.textContent = mode === 'fa' ? 'استودیوی رابط کاربری' : 'Antigravity UI';
+      sbBtn.setAttribute('aria-label', mode === 'fa' ? 'استودیو رابط کاربری' : 'UI Studio');
+      sbBtn.setAttribute('title', mode === 'fa' ? 'استودیو رابط کاربری' : 'UI Studio');
     }
   }
 
@@ -10288,7 +10294,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-              <div class="rtl-toggle-sub-item" style="border-left: 1px solid var(--rtl-border-subtle); padding-left: 8px;">
+              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
 
 
 
@@ -11499,15 +11505,16 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     btn.id = 'antigravity-ui-sidebar-btn';
     btn.className = settingsBtn.className;
     btn.setAttribute('type', 'button');
-    btn.setAttribute('aria-label', 'Antigravity UI');
-    btn.setAttribute('title', 'Antigravity UI');
+    btn.setAttribute('aria-label', 'UI Studio');
+    btn.setAttribute('title', 'UI Studio');
     btn.dataset.agyFooterMode = 'vertical';
 
+    const _initFa = Boolean(currentConfig && currentConfig.uiLang === 'fa');
     btn.innerHTML = \`
       <div class="flex items-center justify-center shrink-0 w-4 h-4 text-muted-foreground">
         <span style="font-size: 14px; line-height: 1;">🌌</span>
       </div>
-      <span class="truncate text-xs font-medium">Antigravity UI</span>
+      <span id="antigravity-ui-sidebar-btn-label" class="truncate text-xs font-medium">\${_initFa ? 'استودیو رابط کاربری' : 'UI Studio'}</span>
     \`;
 
     if (isHorizontalFooter && footerParent.parentElement) {
