@@ -6359,7 +6359,8 @@ function generatePersianUiBundle(c) {
     // Strict opt-in (B1/B4): only inject translator & dictionary when uiLang === 'fa'.
     // In English mode emit only a lightweight teardown if a previous instance exists.
     const enabled = Boolean(c && c.uiLang === 'fa');
-    if (!enabled) {
+    const layout = (c && c.uiLayout === 'rtl') ? 'rtl' : 'ltr';
+    if (!enabled && layout !== 'rtl') {
       return `
 ;(function(){
   try {
@@ -6372,17 +6373,18 @@ function generatePersianUiBundle(c) {
     }
     const dictPath = join(HERE, 'fa-dict.json');
     const enginePath = join(HERE, 'fa-translator.js');
-    if (!existsSync(dictPath) || !existsSync(enginePath)) return '';
-    const dictRaw = readFileSync(dictPath, 'utf8');
+    if (!existsSync(enginePath)) return '';
+    if (enabled && !existsSync(dictPath)) return '';
+    const dictRaw = enabled ? readFileSync(dictPath, 'utf8') : '{}';
     const engineRaw = readFileSync(enginePath, 'utf8');
-    const sig = `${dictRaw.length}:${engineRaw.length}:${JSON.parse(dictRaw).meta?.version || '1'}`;
+    const sig = `${enabled ? 'fa' : 'en'}:${dictRaw.length}:${engineRaw.length}:${enabled ? (JSON.parse(dictRaw).meta?.version || '1') : 'none'}`;
     // Group 5 keeps shell layout decoupled from translation (B10: LTR only; RTL mirroring is Group 6).
-    const layout = (c && c.uiLayout === 'rtl') ? 'rtl' : 'ltr';
+    // uiLayout is resolved above, decoupled from uiLang (translation only).
     return `
 ;(function(){
   try {
     var __sig = ${JSON.stringify(sig)};
-    var __enabled = true;
+    var __enabled = ${JSON.stringify(enabled)};
     var __layout = ${JSON.stringify(layout)};
     if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__ && window.__ANTIGRAVITY_FA_SIG__ === __sig) {
       window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(__enabled, __layout);

@@ -269,7 +269,7 @@
       if (typeof window === 'undefined' || typeof document === 'undefined' || window.__AGY_SUBMENU_GUARD_CLEANUP__) return;
 
       const onSubMouseLeave = (e) => {
-        if (!enabled || layout !== 'rtl' || e.__agAllowSubClose || flippedSubmenus.size === 0) return;
+        if (layout !== 'rtl' || e.__agAllowSubClose || flippedSubmenus.size === 0) return;
         const entry = findActiveSubmenuEntry(e.target);
         if (!entry || !entry.trigger) return;
         const sRect = entry.popWrap.getBoundingClientRect();
@@ -288,7 +288,7 @@
       };
 
       const onSubPointerMove = (e) => {
-        if (!enabled || layout !== 'rtl') {
+        if (layout !== 'rtl') {
           if (guardedSub) clearGuardedSub();
           return;
         }
@@ -323,7 +323,7 @@
       };
 
       const onSubSiblingEnter = (e) => {
-        if (!enabled || layout !== 'rtl' || !guardedSub) return;
+        if (layout !== 'rtl' || !guardedSub) return;
         if (!guardedSub.popWrap.isConnected || !guardedSub.trigger.isConnected) {
           clearGuardedSub();
           return;
@@ -492,7 +492,7 @@
     }
 
     function applyRtlMirrorMarkers() {
-      if (!enabled || layout !== 'rtl' || typeof document === 'undefined' || !document.body) return;
+      if (layout !== 'rtl' || typeof document === 'undefined' || !document.body) return;
       try {
         const vw = window.innerWidth || 0;
         if (!vw) return;
@@ -860,7 +860,7 @@
           }
           if (!mpWrap.__agModelShiftObserver) {
             mpWrap.__agModelShiftObserver = new MutationObserver(() => {
-              if (!enabled || layout !== 'rtl' || !mpWrap.isConnected || !mpEl.isConnected) return;
+              if (layout !== 'rtl' || !mpWrap.isConnected || !mpEl.isConnected) return;
               if (mpWrap.__agInModelSync) return;
               mpWrap.__agInModelSync = true;
               try { alignModelPickerForLeftSubmenus(mpEl); } finally { mpWrap.__agInModelSync = false; }
@@ -937,7 +937,7 @@
           // Watch Base UI / Radix transform updates on popWrap so zero single-frame overlap ever appears
           if (!popWrap.__agSubFlipObserver) {
             popWrap.__agSubFlipObserver = new MutationObserver(() => {
-              if (!enabled || layout !== 'rtl' || !popWrap.isConnected || !parentEl.isConnected) {
+              if (layout !== 'rtl' || !popWrap.isConnected || !parentEl.isConnected) {
                 flippedSubmenus.delete(popWrap);
                 return;
               }
@@ -967,7 +967,7 @@
             // Second-pass alignment after Base UI commits its initial transform on the next frame
             if (typeof requestAnimationFrame === 'function') {
               requestAnimationFrame(() => {
-                if (enabled && layout === 'rtl' && modelPanel.isConnected && subEl.isConnected) {
+                if (layout === 'rtl' && modelPanel.isConnected && subEl.isConnected) {
                   alignModelPickerForLeftSubmenus(modelPanel);
                   flipSubmenuLeftOfParent(modelPanel, subEl);
                 }
@@ -1265,17 +1265,16 @@
       if (enabled) {
         html.setAttribute('data-ag-fa', '1');
         html.setAttribute('data-ag-lang', 'fa');
-        html.setAttribute('data-ag-layout', layout);
         html.setAttribute('data-ag-fa-ver', '3.9.9');
-        // Always keep <html> free of dir="rtl" so the top titlebar & Minimize/Maximize/Close stay native LTR.
-        html.removeAttribute('dir');
       } else {
         html.removeAttribute('data-ag-fa');
         html.removeAttribute('data-ag-fa-ver');
-        html.removeAttribute('data-ag-layout');
         html.setAttribute('data-ag-lang', 'en');
-        html.removeAttribute('dir');
       }
+      // Decoupled layout state (independent of Persian translation)
+      html.setAttribute('data-ag-layout', layout === 'rtl' ? 'rtl' : 'ltr');
+      // Always keep <html> free of dir="rtl" so the top titlebar & Minimize/Maximize/Close stay native LTR.
+      html.removeAttribute('dir');
     }
 
     function translateAttributes(el) {
@@ -1420,16 +1419,21 @@
 
     function flush() {
       scheduled = false;
-      if (!enabled) return;
+      if (!enabled && layout !== 'rtl') return;
       const roots = Array.from(pendingRoots);
       pendingRoots.clear();
-      for (const r of roots) {
-        if (r && r.isConnected !== false) {
-          walkAndApply(r);
+      if (enabled) {
+        for (const r of roots) {
+          if (r && r.isConnected !== false) {
+            walkAndApply(r);
+          }
         }
+        markChatLtrChips();
       }
-      markChatLtrChips();
-      if (layout === 'rtl') { applyRtlMirrorMarkers(); applyPersianLeafRtl(); }
+      if (layout === 'rtl') {
+        applyRtlMirrorMarkers();
+        if (enabled) applyPersianLeafRtl();
+      }
     }
 
     function schedule(root) {
@@ -1448,7 +1452,7 @@
     // so dragging RIGHT moves the divider RIGHT (widening the left Browser pane) naturally in RTL mode!
     let sashDragState = null;
     function onSashMouseDown(e) {
-      if (!enabled || layout !== 'rtl') return;
+      if (layout !== 'rtl') return;
       const t = e.target;
       if (!t || typeof t.closest !== 'function') return;
       const sash = t.closest('[data-testid="side-panel-sash"], [data-testid="sidebar-sash"]');
@@ -1457,7 +1461,7 @@
     }
     function onSashMouseMove(e) {
       if (!sashDragState || e.__agMirrored) return;
-      if (!enabled || layout !== 'rtl') { sashDragState = null; return; }
+      if (layout !== 'rtl') { sashDragState = null; return; }
       e.stopImmediatePropagation();
       const mirroredX = Math.round(2 * sashDragState.startX - e.clientX);
       const mirroredScreenX = Math.round(2 * sashDragState.startScreenX - e.screenX);
@@ -1529,11 +1533,12 @@
         if (layout === 'rtl') { applyRtlMirrorMarkers(); applyPersianLeafRtl(); }
       } else {
         restoreAll();
+        if (layout === 'rtl') { applyRtlMirrorMarkers(); }
       }
       if (observer) return;
 
       observer = new MutationObserver((mutations) => {
-        if (isMutating || !enabled) return;
+        if (isMutating || (!enabled && layout !== 'rtl')) return;
         for (const m of mutations) {
           if (m.type === 'childList') {
             for (const added of m.addedNodes) {
@@ -1564,6 +1569,11 @@
       if (!enabled) {
         pendingRoots.clear();
         restoreAll();
+        if (lay === 'rtl') {
+          applyRtlMirrorMarkers();
+        } else {
+          cleanupLayoutMarkers();
+        }
       } else {
         if (lay === 'ltr') {
           cleanupLayoutMarkers();
