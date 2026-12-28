@@ -2582,7 +2582,6 @@ function generateScriptParts(c) {
       transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
     }
 
-    [id*="agentSidePanelInputBox"] [data-testid="holiday-snow-overlay"],
     [id*="agentSidePanelInputBox"] [data-testid="holiday-frost-dismiss-button"],
     [id*="agentSidePanelInputBox"] [data-testid*="quota"] {
       z-index: 20 !important;
