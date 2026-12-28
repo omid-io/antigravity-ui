@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui28-polish";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui29-polish";
 
 
 
@@ -6352,7 +6352,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        height: 650px !important;
+        height: 580px !important;
 
 
 
