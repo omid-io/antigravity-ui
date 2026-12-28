@@ -1999,15 +1999,13 @@ function generateScriptParts(c) {
 
   if (sidebarFontSize !== 13) {
     extraFontRules += `
-      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] span.truncate,
-      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .truncate,
-      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"] span.truncate,
-      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"] .truncate,
-      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"] span.truncate,
-      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"] .truncate,
-      [role="navigation"][aria-label="Sidebar"] button[class*="group/headerbtn"] span.truncate,
-      [role="navigation"][aria-label="Sidebar"] button[class*="group/headerbtn"] .truncate,
-      [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] span.truncate {
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] span,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"] span,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-name"],
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header-label"] {
         font-size: ${sidebarFontSize}px !important;
       }
     `;
@@ -2020,8 +2018,13 @@ function generateScriptParts(c) {
         zoom: ${chatUiScale} !important;
       }
       [data-testid="conversation-view"] [data-testid="planner-response-text"],
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] p,
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] li,
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] td,
+      [data-testid="conversation-view"] [data-testid="planner-response-text"] th,
       [data-testid="conversation-view"] [data-testid="user-message-content"],
-      [data-testid="conversation-view"] .prose {
+      [data-testid="conversation-view"] [data-testid="user-message-content"] p,
+      [data-testid="conversation-view"] [data-testid="user-message-content"] li {
         font-size: ${effectiveChatFs}px !important;
       }
     `;

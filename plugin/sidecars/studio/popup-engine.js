@@ -5502,6 +5502,39 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     try {
       if (typeof window.__AGY_SYNC_CHAT_TOOLS__ === 'function') window.__AGY_SYNC_CHAT_TOOLS__();
     } catch (_) {}
+    try {
+      const styleId = 'agy-ui-scales-style';
+      let se = document.getElementById(styleId);
+      const sbFs = Math.min(24, Math.max(10, parseInt(c.sidebarFontSize, 10) || 13));
+      const chatSc = Math.min(160, Math.max(80, parseInt(c.chatUiScale, 10) || 100)) / 100;
+      const setSc = Math.min(160, Math.max(80, parseInt(c.settingsUiScale, 10) || 100)) / 100;
+      const modSc = Math.min(160, Math.max(80, parseInt(c.modelUiScale, 10) || 100)) / 100;
+      const baseFs = parseFloat(c.fs) || 14;
+      let out = '';
+      if (sbFs !== 13) {
+        out += '[role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"],[role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] span,[role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"],[role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"] span,[role="navigation"][aria-label="Sidebar"] [data-testid="project-header"],[role="navigation"][aria-label="Sidebar"] [data-testid="project-header-name"],[role="navigation"][aria-label="Sidebar"] [data-testid="project-header-label"]{font-size:' + sbFs + 'px !important;}';
+      }
+      if (chatSc !== 1) {
+        const effFs = Math.round(Math.min(28, Math.max(11, baseFs * chatSc)) * 10) / 10;
+        out += '.agy-home{zoom:' + chatSc + ' !important;}[data-testid="conversation-view"] [data-testid="planner-response-text"],[data-testid="conversation-view"] [data-testid="planner-response-text"] p,[data-testid="conversation-view"] [data-testid="planner-response-text"] li,[data-testid="conversation-view"] [data-testid="planner-response-text"] td,[data-testid="conversation-view"] [data-testid="planner-response-text"] th,[data-testid="conversation-view"] [data-testid="user-message-content"],[data-testid="conversation-view"] [data-testid="user-message-content"] p,[data-testid="conversation-view"] [data-testid="user-message-content"] li{font-size:' + effFs + 'px !important;}';
+      }
+      if (setSc !== 1) {
+        out += '[data-testid="settings-sidebar"],[data-testid="settings-main-scroller"]{zoom:' + setSc + ' !important;}';
+      }
+      if (modSc !== 1) {
+        out += '[data-testid="model-selector-panel"],[data-testid="model-quota-panel"],[data-testid="context-usage-panel"]{zoom:' + modSc + ' !important;}';
+      }
+      if (out) {
+        if (!se) {
+          se = document.createElement('style');
+          se.id = styleId;
+          (document.head || document.documentElement).appendChild(se);
+        }
+        se.textContent = out;
+      } else if (se) {
+        se.remove();
+      }
+    } catch (_) {}
   }
 
   // Initial apply right now!
@@ -10370,26 +10403,19 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
           </div>
 
           <div class="rtl-card">
-            <div class="rtl-section-title">UI SCALES</div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Chat UI Scale</span>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <input type="range" id="p-chatUiScale" min="80" max="130" step="5" value="100" style="width: 90px;">
-                <span id="p-val-chatUiScale" style="font-size: 11px; min-width: 36px; text-align: right;">100%</span>
+            <div class="rtl-section-title">UI SCALES (%)</div>
+            <div class="rtl-stepper-grid" style="grid-template-columns: repeat(3, 1fr); gap: 6px;">
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Chat %</span>
+                <input type="number" id="p-chatUiScale" class="rtl-number-input" min="80" max="130" step="5" value="100">
               </div>
-            </div>
-            <div class="rtl-control-row" style="margin-top: 6px;">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Settings Scale</span>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <input type="range" id="p-settingsUiScale" min="80" max="130" step="5" value="100" style="width: 90px;">
-                <span id="p-val-settingsUiScale" style="font-size: 11px; min-width: 36px; text-align: right;">100%</span>
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Settings %</span>
+                <input type="number" id="p-settingsUiScale" class="rtl-number-input" min="80" max="130" step="5" value="100">
               </div>
-            </div>
-            <div class="rtl-control-row" style="margin-top: 6px;">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Model Menu Scale</span>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <input type="range" id="p-modelUiScale" min="80" max="130" step="5" value="100" style="width: 90px;">
-                <span id="p-val-modelUiScale" style="font-size: 11px; min-width: 36px; text-align: right;">100%</span>
+              <div class="rtl-stepper-item">
+                <span class="rtl-stepper-label">Model %</span>
+                <input type="number" id="p-modelUiScale" class="rtl-number-input" min="80" max="130" step="5" value="100">
               </div>
             </div>
           </div>
@@ -11048,11 +11074,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
           <div class="rtl-card">
             <div class="rtl-section-title">SIDEBAR FONT</div>
             <div class="rtl-control-row">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Sidebar Font Size</span>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <input type="range" id="p-sidebarFontSize" min="11" max="17" step="1" value="13" style="width: 90px;">
-                <span id="p-val-sidebarFontSize" style="font-size: 11px; min-width: 36px; text-align: right;">13px</span>
-              </div>
+              <span style="font-size: 11px; color: var(--rtl-text-muted);">Font Size (px)</span>
+              <input type="number" id="p-sidebarFontSize" class="rtl-number-input" min="11" max="17" step="1" value="13" style="width: 64px;">
             </div>
           </div>
 
@@ -11464,13 +11487,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if ($('p-narrowSidebar')) $('p-narrowSidebar').checked = Boolean(cfg.narrowSidebar);
     if ($('p-narrowSidebarWidth')) $('p-narrowSidebarWidth').value = cfg.narrowSidebarWidth || 185;
     if ($('p-sidebarFontSize')) $('p-sidebarFontSize').value = cfg.sidebarFontSize || 13;
-    if ($('p-val-sidebarFontSize')) $('p-val-sidebarFontSize').textContent = (cfg.sidebarFontSize || 13) + 'px';
     if ($('p-chatUiScale')) $('p-chatUiScale').value = cfg.chatUiScale || 100;
-    if ($('p-val-chatUiScale')) $('p-val-chatUiScale').textContent = (cfg.chatUiScale || 100) + '%';
     if ($('p-settingsUiScale')) $('p-settingsUiScale').value = cfg.settingsUiScale || 100;
-    if ($('p-val-settingsUiScale')) $('p-val-settingsUiScale').textContent = (cfg.settingsUiScale || 100) + '%';
     if ($('p-modelUiScale')) $('p-modelUiScale').value = cfg.modelUiScale || 100;
-    if ($('p-val-modelUiScale')) $('p-val-modelUiScale').textContent = (cfg.modelUiScale || 100) + '%';
     if ($('p-val-narrowSidebarWidth')) $('p-val-narrowSidebarWidth').textContent = (cfg.narrowSidebarWidth || 185) + 'px';
 
 
@@ -12703,10 +12722,18 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
   $('p-dark-br')?.addEventListener('input', () => syncConfigFromUI(120));
   $('p-narrowSidebarWidth')?.addEventListener('input', (e) => { if ($('p-val-narrowSidebarWidth')) $('p-val-narrowSidebarWidth').textContent = e.target.value + 'px'; syncConfigFromUI(120); });
-  $('p-sidebarFontSize')?.addEventListener('input', (e) => { if ($('p-val-sidebarFontSize')) $('p-val-sidebarFontSize').textContent = e.target.value + 'px'; syncConfigFromUI(120); });
-  $('p-chatUiScale')?.addEventListener('input', (e) => { if ($('p-val-chatUiScale')) $('p-val-chatUiScale').textContent = e.target.value + '%'; syncConfigFromUI(120); });
-  $('p-settingsUiScale')?.addEventListener('input', (e) => { if ($('p-val-settingsUiScale')) $('p-val-settingsUiScale').textContent = e.target.value + '%'; syncConfigFromUI(120); });
-  $('p-modelUiScale')?.addEventListener('input', (e) => { if ($('p-val-modelUiScale')) $('p-val-modelUiScale').textContent = e.target.value + '%'; syncConfigFromUI(120); });
+  ['p-sidebarFontSize', 'p-chatUiScale', 'p-settingsUiScale', 'p-modelUiScale'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      try { applyConfigDirectly(collectConfig()); } catch (_) {}
+      syncConfigFromUI(120);
+    });
+    el.addEventListener('change', () => {
+      try { applyConfigDirectly(collectConfig()); } catch (_) {}
+      syncConfigFromUI(0);
+    });
+  });
   $('p-light-br')?.addEventListener('input', () => syncConfigFromUI(120));
 
   const darkBwEl = $('p-dark-bw');
