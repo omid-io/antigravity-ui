@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5g";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5h";
 
 
 
@@ -6764,7 +6764,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-actions {
         direction: rtl !important;
       }
-      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-card {
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-card,
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-title,
+      #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-desc {
         text-align: right !important;
       }
       #antigravity-ui-popup[data-popup-lang="fa"] .p-confirm-check {
