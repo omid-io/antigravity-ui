@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui9-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui10-g1";
 
 
 
@@ -6546,6 +6546,35 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         box-shadow: 5px 7px 14px rgba(148, 163, 184, 0.36), inset -3px -3px 7px rgba(186, 202, 228, 0.56), inset 3px 3px 7px rgba(255, 255, 255, 0.98);
         color: #1e293b;
       }
+      /* Compact 2-column Theme Sections grid */
+      .p-ts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .p-ts-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 9px;
+        background: rgba(128, 128, 128, 0.08);
+        border: 1px solid var(--rtl-border-subtle, var(--rtl-border));
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--rtl-text);
+        min-height: 28px;
+      }
+      .p-ts-item.p-ts-wide {
+        grid-column: 1 / -1;
+      }
+      .p-ts-item .rtl-switch {
+        transform: scale(0.84);
+        transform-origin: center;
+        margin: -2px -4px -2px 0;
+        flex-shrink: 0;
+      }
       .rtl-main-nav {
 
 
@@ -10181,29 +10210,31 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             </div>
           </div>
 
-          <div class="rtl-card">
-            <div class="rtl-section-header">
+          <div class="rtl-card" style="padding: 8px 10px;">
+            <div class="rtl-section-header" style="margin-bottom: 6px;">
               <span>THEME SECTIONS</span>
             </div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px;">Shell &amp; Menus</span>
-              <label class="rtl-switch"><input type="checkbox" id="p-ts-shell" checked><span class="rtl-slider"></span></label>
-            </div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px;">Sidebar</span>
-              <label class="rtl-switch"><input type="checkbox" id="p-ts-sidebar" checked><span class="rtl-slider"></span></label>
-            </div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px;">Composer</span>
-              <label class="rtl-switch"><input type="checkbox" id="p-ts-composer" checked><span class="rtl-slider"></span></label>
-            </div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px;">User Bubble</span>
-              <label class="rtl-switch"><input type="checkbox" id="p-ts-bubble" checked><span class="rtl-slider"></span></label>
-            </div>
-            <div class="rtl-control-row">
-              <span style="font-size: 11px;">Cards &amp; Settings</span>
-              <label class="rtl-switch"><input type="checkbox" id="p-ts-cards" checked><span class="rtl-slider"></span></label>
+            <div class="p-ts-grid">
+              <div class="p-ts-item">
+                <span>Shell &amp; Menus</span>
+                <label class="rtl-switch"><input type="checkbox" id="p-ts-shell" checked><span class="rtl-slider"></span></label>
+              </div>
+              <div class="p-ts-item">
+                <span>Sidebar</span>
+                <label class="rtl-switch"><input type="checkbox" id="p-ts-sidebar" checked><span class="rtl-slider"></span></label>
+              </div>
+              <div class="p-ts-item">
+                <span>Composer</span>
+                <label class="rtl-switch"><input type="checkbox" id="p-ts-composer" checked><span class="rtl-slider"></span></label>
+              </div>
+              <div class="p-ts-item">
+                <span>User Bubble</span>
+                <label class="rtl-switch"><input type="checkbox" id="p-ts-bubble" checked><span class="rtl-slider"></span></label>
+              </div>
+              <div class="p-ts-item p-ts-wide">
+                <span>Cards &amp; Settings</span>
+                <label class="rtl-switch"><input type="checkbox" id="p-ts-cards" checked><span class="rtl-slider"></span></label>
+              </div>
             </div>
           </div>
 
