@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui16-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui17-g1";
 
 
 
@@ -10240,7 +10240,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-shell" checked><span class="rtl-slider"></span></label>
               </div>
               <div class="p-ts-item">
-                <span>Sidebar</span>
+                <span>Floating Sidebar</span>
                 <label class="rtl-switch"><input type="checkbox" id="p-ts-sidebar" checked><span class="rtl-slider"></span></label>
               </div>
               <div class="p-ts-item">
