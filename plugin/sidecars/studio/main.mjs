@@ -3025,8 +3025,17 @@ function generateScriptParts(c) {
         height: calc(100% - 56px) !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
+      }
+      /* Only add a subtle divider line in default (non-floating-theme) mode */
+      html[data-ag-layout="rtl"]:not([data-ag-global-theme]) [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"],
+      html[data-ag-layout="rtl"][data-ag-global-theme="default"] [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"] {
         border-right: none !important;
         border-left: 1px solid var(--sidebar-border, rgba(255, 255, 255, 0.1)) !important;
+      }
+      /* Prevent hard shadow clipping on the floating sidebar's left edge in mirrored mode */
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has(> [role="navigation"][aria-label="Sidebar"]),
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has([role="navigation"][aria-label="Sidebar"]) {
+        overflow: visible !important;
       }
       /* Force top & bottom sidebar action buttons to align icon-right, label-right in RTL */
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] a[href="/"],
