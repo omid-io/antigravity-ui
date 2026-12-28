@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5e";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5f";
 
 
 
@@ -13328,7 +13328,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        versionText.textContent = 'Up to date ✔';
+        versionText.textContent = (window.__ANTIGRAVITY_CONFIG__?.uiLang === 'fa') ? 'به‌روز است ✔' : 'Up to date ✔';
 
 
 
@@ -13389,141 +13389,46 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
     const overlay = document.createElement('div');
-
-
+    const isFaModal = Boolean(window.__ANTIGRAVITY_CONFIG__?.uiLang === 'fa');
 
     overlay.id = 'antigravity-update-modal';
-
-
-
     overlay.className = 'rtl-modal-overlay';
-
-
-
-
-
-
+    if (isFaModal) {
+      overlay.setAttribute('dir', 'rtl');
+      overlay.style.direction = 'rtl';
+      overlay.style.textAlign = 'right';
+    }
 
     overlay.innerHTML = \`
-
-
-
       <div class="rtl-modal-card">
-
-
-
         <div class="rtl-modal-header">
-
-
-
           <div class="rtl-modal-title">
-
-
-
-            <span>🚀 Antigravity UI Update</span>
-
-
-
+            <span>\${isFaModal ? '🚀 به‌روزرسانی Antigravity UI' : '🚀 Antigravity UI Update'}</span>
           </div>
-
-
-
-          <button type="button" class="rtl-modal-close" id="p-modal-close-btn" title="Close">✕</button>
-
-
-
+          <button type="button" class="rtl-modal-close" id="p-modal-close-btn" title="\${isFaModal ? 'بستن' : 'Close'}">✕</button>
         </div>
-
-
-
-        <div class="rtl-modal-badge">
-
-
-
+        <div class="rtl-modal-badge" dir="ltr">
           <span>v\${currentVer}</span>
-
-
-
           <span>→</span>
-
-
-
           <span style="color:#38bdf8;font-weight:700;">v\${remoteVer}</span>
-
-
-
         </div>
-
-
-
         <div class="rtl-modal-desc">
-
-
-
-          A new version is available! Run the command below in your terminal to upgrade (copied to clipboard):
-
-
-
+          \${isFaModal ? 'نسخه جدیدی منتشر شده است! برای ارتقا، دستور زیر را در ترمینال اجرا کنید (در کلیپ‌بورد کپی شد):' : 'A new version is available! Run the command below in your terminal to upgrade (copied to clipboard):'}
         </div>
-
-
-
-        <div class="rtl-modal-codebox" id="p-modal-codebox" title="Click to copy">
-
-
-
+        <div class="rtl-modal-codebox" id="p-modal-codebox" dir="ltr" title="\${isFaModal ? 'برای کپی کلیک کنید' : 'Click to copy'}">
           <code class="rtl-modal-code">npx antigravity-ui</code>
-
-
-
-          <span class="rtl-modal-copy-btn" id="p-modal-copy-status">📋 Copy Command</span>
-
-
-
+          <span class="rtl-modal-copy-btn" id="p-modal-copy-status">\${isFaModal ? '📋 کپی دستور' : '📋 Copy Command'}</span>
         </div>
-
-
-
         <div class="rtl-modal-actions">
-
-
-
-          <button type="button" class="rtl-modal-btn-reload" id="p-modal-reload-btn" title="Verify disk files and apply update">
-
-
-
+          <button type="button" class="rtl-modal-btn-reload" id="p-modal-reload-btn" title="\${isFaModal ? 'بررسی فایل‌ها و اعمال به‌روزرسانی' : 'Verify disk files and apply update'}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-
-
-
-            <span id="p-modal-reload-text">🔄 Verify & Restart Extension</span>
-
-
-
+            <span id="p-modal-reload-text">\${isFaModal ? '🔄 بررسی و راه‌اندازی مجدد افزونه' : '🔄 Verify & Restart Extension'}</span>
           </button>
-
-
-
           <button type="button" class="rtl-modal-btn-link" id="p-modal-github-btn">
-
-
-
-            View Release Notes on GitHub ↗
-
-
-
+            \${isFaModal ? 'مشاهده تغییرات نسخه در گیت‌هاب ↗' : 'View Release Notes on GitHub ↗'}
           </button>
-
-
-
         </div>
-
-
-
       </div>
-
-
-
     \`;
 
 
@@ -13560,7 +13465,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        if (st) st.textContent = '✔ Copied!';
+        if (st) st.textContent = isFaModal ? '✔ کپی شد!' : '✔ Copied!';
 
 
 
@@ -13652,11 +13557,11 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          st.textContent = '✔ Copied!';
+          st.textContent = isFaModal ? '✔ کپی شد!' : '✔ Copied!';
 
 
 
-          setTimeout(() => { if (st) st.textContent = '📋 Copy Command'; }, 2000);
+          setTimeout(() => { if (st) st.textContent = isFaModal ? '📋 کپی دستور' : '📋 Copy Command'; }, 2000);
 
 
 
@@ -13828,7 +13733,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          if (versionText) versionText.textContent = 'Up to date ✔';
+          if (versionText) versionText.textContent = (window.__ANTIGRAVITY_CONFIG__?.uiLang === 'fa') ? 'به‌روز است ✔' : 'Up to date ✔';
 
 
 
@@ -13924,7 +13829,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-            if (reloadText) reloadText.textContent = '✔ Extension files are up to date!';
+            if (reloadText) reloadText.textContent = isFaModal ? '✔ فایل‌های افزونه به‌روز هستند!' : '✔ Extension files are up to date!';
 
 
 
@@ -14304,7 +14209,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-          if (versionText) versionText.textContent = 'Up to date ✔';
+          if (versionText) versionText.textContent = (window.__ANTIGRAVITY_CONFIG__?.uiLang === 'fa') ? 'به‌روز است ✔' : 'Up to date ✔';
 
 
 
