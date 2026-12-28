@@ -1991,6 +1991,59 @@ function generateScriptParts(c) {
 
   }
 
+  // 4. Granular UI Scales (Group 4 — neutral defaults emit zero extra CSS)
+  const sidebarFontSize = Math.min(24, Math.max(10, parseInt(c.sidebarFontSize, 10) || 13));
+  const chatUiScale = Math.min(160, Math.max(80, parseInt(c.chatUiScale, 10) || 100)) / 100;
+  const settingsUiScale = Math.min(160, Math.max(80, parseInt(c.settingsUiScale, 10) || 100)) / 100;
+  const modelUiScale = Math.min(160, Math.max(80, parseInt(c.modelUiScale, 10) || 100)) / 100;
+
+  if (sidebarFontSize !== 13) {
+    extraFontRules += `
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] span.truncate,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .truncate,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"] span.truncate,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-history"] .truncate,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"] span.truncate,
+      [role="navigation"][aria-label="Sidebar"] [data-testid="project-header"] .truncate,
+      [role="navigation"][aria-label="Sidebar"] button[class*="group/headerbtn"] span.truncate,
+      [role="navigation"][aria-label="Sidebar"] button[class*="group/headerbtn"] .truncate,
+      [role="navigation"][aria-label="Sidebar"] div[class*="group/header"] span.truncate {
+        font-size: ${sidebarFontSize}px !important;
+      }
+    `;
+  }
+  if (chatUiScale !== 1) {
+    const effectiveChatFs = Math.round(Math.min(28, Math.max(11, (parseFloat(fs) || 14) * chatUiScale)) * 10) / 10;
+    extraFontRules += `
+      /* Keep zoom strictly on static home screen; avoid zoom on virtualized conversation-view */
+      .agy-home {
+        zoom: ${chatUiScale} !important;
+      }
+      [data-testid="conversation-view"] [data-testid="planner-response-text"],
+      [data-testid="conversation-view"] [data-testid="user-message-content"],
+      [data-testid="conversation-view"] .prose {
+        font-size: ${effectiveChatFs}px !important;
+      }
+    `;
+  }
+  if (settingsUiScale !== 1) {
+    extraFontRules += `
+      [data-testid="settings-sidebar"],
+      [data-testid="settings-main-scroller"] {
+        zoom: ${settingsUiScale} !important;
+      }
+    `;
+  }
+  if (modelUiScale !== 1) {
+    extraFontRules += `
+      [data-testid="model-selector-panel"],
+      [data-testid="model-quota-panel"],
+      [data-testid="context-usage-panel"] {
+        zoom: ${modelUiScale} !important;
+      }
+    `;
+  }
+
 
 
   const appFontStack = enFont && (bundledFonts[enFont] || customEn)
