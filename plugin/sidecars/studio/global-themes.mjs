@@ -1047,6 +1047,22 @@ function getSharedGuardsCss() {
         right: auto !important;
         left: 10px !important;
       }
+      /* 1b) Move Settings modal Close (×) button from top-right to top-left in mirrored RTL mode */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] > button[aria-label*="Close" i],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] > button[aria-label="بستن"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[data-testid="settings-close-button"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[aria-label="Close settings" i],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-sidebar"]) > button,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [class*="absolute"][class*="top-"][class*="right-"]:has(svg) {
+        right: auto !important;
+        left: 14px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [role="dialog"] > button[aria-label*="Close" i],
+      html[data-ag-layout="rtl"] [role="dialog"]:has([data-testid="settings-sidebar"]) > button[aria-label*="Close" i],
+      html[data-ag-layout="rtl"] [role="dialog"]:has([data-testid="settings-sidebar"]) > button[aria-label="بستن"] {
+        right: auto !important;
+        left: 14px !important;
+      }
       /* 2) Preserve soft floating sidebar border & unclipped drop-shadow in mirrored RTL mode */
       html[data-ag-layout="rtl"][data-ag-global-theme] [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"] {
         border-right: revert !important;

@@ -3006,6 +3006,18 @@ function generateScriptParts(c) {
         right: auto !important;
         left: 10px !important;
       }
+      /* Move Settings modal Close (×) button from top-right to top-left in mirrored RTL mode */
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] > button[aria-label*="Close" i],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] > button[aria-label="بستن"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[data-testid="settings-close-button"],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[aria-label="Close settings" i],
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] div:has(> [data-testid="settings-sidebar"]) > button,
+      html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [class*="absolute"][class*="top-"][class*="right-"]:has(svg),
+      html[data-ag-layout="rtl"] [role="dialog"]:has([data-testid="settings-sidebar"]) > button[aria-label*="Close" i],
+      html[data-ag-layout="rtl"] [role="dialog"]:has([data-testid="settings-sidebar"]) > button[aria-label="بستن"] {
+        right: auto !important;
+        left: 14px !important;
+      }
       /* Keep switches, range sliders, kbd shortcuts, hex colors, code & numeric controls strictly LTR */
       html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] [role="switch"],
       html[data-ag-layout="rtl"] [data-ag-settings-rtl="1"] button[aria-checked],
