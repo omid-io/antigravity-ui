@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui27-polish";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui28-polish";
 
 
 
@@ -5508,7 +5508,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Panel Font': 'فونت پنل',
     '+ Upload Font': 'افزودن فونت',
     'Remove': 'حذف',
-    'UI SCALES (%)': 'مقیاس رابط کاربری (%)',
+    'UI SCALES (%)': 'مقیاس رابط کاربری',
     'Settings': 'تنظیمات',
     'Model': 'مدل',
     'Chat %': 'چت (%)',
@@ -6352,7 +6352,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-        height: 558px !important;
+        height: 650px !important;
 
 
 
