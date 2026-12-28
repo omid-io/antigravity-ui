@@ -1402,7 +1402,7 @@ import { homedir, tmpdir } from 'node:os';
 
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 
 import http from 'node:http';
 
@@ -5347,7 +5347,7 @@ function triggerAppRelaunch() {
       '  } catch {}',
       '}',
       '',
-      "\"=== Restart AGY started (PID=$PID) ===\" | Set-Content -LiteralPath $logFile -Encoding UTF8 -ErrorAction SilentlyContinue",
+      "\"=== Restart AGY helper started (PID=$PID) ===\" | Add-Content -LiteralPath $logFile -Encoding UTF8 -ErrorAction SilentlyContinue",
       'Write-Log ("exePath=" + $exePath)',
       '',
       'function Test-IsAdmin {',
@@ -5467,24 +5467,55 @@ function triggerAppRelaunch() {
     writeFileSync(psScriptPath, psScript, 'utf8');
 
     // Launch completely out-of-tree via WMI Win32_Process.Create (fallback to direct detached spawn)
-    const psCmdLine = `powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${psScriptPath}"`;
-    const wmiBootstrap = `([wmiclass]'Win32_Process').Create('${escapePsSingle(psCmdLine)}') | Out-Null`;
+    // IMPORTANT: Do NOT set `detached: true` on the short-lived WMI bootstrap launcher on Windows,
+    // because DETACHED_PROCESS + stdio:'ignore' silently breaks Win32_Process.Create launching PowerShell.
+    const psExe = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    const psCmdLine = `"${psExe}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${psScriptPath}"`;
+    const wmiBootstrap = `$r = ([wmiclass]'Win32_Process').Create('${escapePsSingle(psCmdLine)}'); Write-Output ("RET=" + $r.ReturnValue + ";PID=" + $r.ProcessId)`;
+    const appendJsLog = (msg) => {
+      try {
+        writeFileSync(logFile, `[${new Date().toISOString()}] [js] ${msg}\r\n`, { flag: 'a', encoding: 'utf8' });
+      } catch (_) {}
+    };
+    appendJsLog(`triggerAppRelaunch called (pid=${process.pid}) psScript=${psScriptPath}`);
+    let launchMethod = 'wmi';
+    let launchOk = false;
+    let wmiOutput = '';
+    let wmiError = '';
     try {
-      const launcher = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', wmiBootstrap], {
-        detached: true,
-        stdio: 'ignore',
+      const r = spawnSync(psExe, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', wmiBootstrap], {
+        encoding: 'utf8',
         windowsHide: true,
+        timeout: 8000,
+        stdio: ['ignore', 'pipe', 'pipe'],
       });
-      launcher.unref();
-    } catch (_) {
-      const fallback = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', psScriptPath], {
-        detached: true,
-        stdio: 'ignore',
-        windowsHide: true,
-      });
-      fallback.unref();
+      wmiOutput = (r.stdout || '').trim();
+      wmiError = (r.stderr || (r.error ? r.error.message : '') || '').trim();
+      appendJsLog(`wmi status=${r.status} out="${wmiOutput}" err="${wmiError}"`);
+      if (r.status === 0 && /RET=0\b/.test(wmiOutput)) {
+        launchOk = true;
+      }
+    } catch (e) {
+      wmiError = e?.message || String(e);
+      appendJsLog(`wmi exception: ${wmiError}`);
     }
-    return { relaunching: true, platform: 'win32', logFile };
+    if (!launchOk) {
+      launchMethod = 'spawn-fallback';
+      try {
+        const fallback = spawn(psExe, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', psScriptPath], {
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+        });
+        fallback.on('error', (err) => appendJsLog(`fallback spawn error: ${err?.message || err}`));
+        fallback.unref();
+        launchOk = true;
+        appendJsLog('fallback detached spawn issued');
+      } catch (e) {
+        appendJsLog(`fallback exception: ${e?.message || e}`);
+      }
+    }
+    return { relaunching: launchOk, platform: 'win32', method: launchMethod, wmiOutput, wmiError, logFile };
   }
   const procName = process.platform === 'darwin' ? 'Antigravity' : 'antigravity';
   const helper = [
