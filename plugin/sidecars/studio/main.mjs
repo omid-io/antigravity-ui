@@ -2128,11 +2128,68 @@ function generateScriptParts(c) {
          controls, Cleaner, [◨ sidebar] [←] [→] [🔍] [A ⌄] and [◧ browser] [⛶] live permanently
          in their own row above the 3 panes — ZERO overlap, ZERO transition fights, ZERO jitter
          during sidebar collapse/expand, resize, or streaming! */
-      html[data-ag-layout="rtl"] [data-ag-app-shell="1"] {
-        flex-direction: row-reverse !important;
-        direction: ltr !important;
-        padding-top: 40px !important;
+      html[data-ag-layout="rtl"] .agy-inset-shell {
+        padding-top: 46px !important;
         box-sizing: border-box !important;
+      }
+
+      /* Top-left logo + [sidebar-toggle, back, forward, search] cluster moved cleanly right next to window controls */
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"]) {
+        position: fixed !important;
+        left: auto !important;
+        right: 108px !important;
+        top: 0 !important;
+        height: 46px !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        direction: ltr !important;
+        z-index: 60 !important;
+        display: flex !important;
+        align-items: center !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"]) > div {
+        flex-direction: row-reverse !important;
+        padding-left: 0 !important;
+        padding-right: 4px !important;
+        gap: 2px !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"]) > div > div {
+        flex-direction: row-reverse !important;
+      }
+      html[data-ag-layout="rtl"] button[data-testid="sidebar-toggle"] svg,
+      html[data-ag-layout="rtl"] button[data-testid="sidebar-toggle"] .material-symbols-outlined,
+      html[data-ag-layout="rtl"] button[data-testid="toggle-aux-sidebar"] svg,
+      html[data-ag-layout="rtl"] button[data-testid="toggle-aux-sidebar"] .material-symbols-outlined {
+        transform: scaleX(-1) !important;
+      }
+
+      /* Top-right controls wrapper: remove opaque canvas box over New Conversation; pin aux toggle to top-left */
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 {
+        background: transparent !important;
+        background-color: transparent !important;
+        pointer-events: none !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 [data-testid="window-controls-reserve"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        pointer-events: none !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 > div:has(> button[data-testid="toggle-aux-sidebar"]) {
+        position: fixed !important;
+        top: 0 !important;
+        left: 10px !important;
+        right: auto !important;
+        height: 46px !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        z-index: 60 !important;
+        -webkit-app-region: no-drag !important;
       }
 
       /* Swap Chat & Browser/Overview/Side Panel in mirrored RTL mode so RIGHT -> LEFT order is:
@@ -2223,8 +2280,8 @@ function generateScriptParts(c) {
         border: none !important;
       }
 
-      /* Browser/Side Panel tab bar sits cleanly BELOW the 40px titlebar band — no clearance padding needed! */
-      html[data-ag-layout="rtl"] [data-ag-left-header="1"] {
+      /* Browser/Side Panel tab bar sits cleanly BELOW the 46px titlebar band (scoped to avoid colliding with top-left header!) */
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] {
         padding-left: 8px !important;
         padding-right: 8px !important;
         box-sizing: border-box !important;
@@ -2235,17 +2292,17 @@ function generateScriptParts(c) {
         min-width: 0 !important;
         transition: none !important;
       }
-      html[data-ag-layout="rtl"] [data-ag-left-header="1"] > div {
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] > div {
         direction: ltr !important;
         justify-content: flex-start !important;
         min-width: 0 !important;
       }
-      html[data-ag-layout="rtl"] [data-ag-left-header="1"] [role="tab"],
-      html[data-ag-layout="rtl"] [data-ag-left-header="1"] button {
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] [role="tab"],
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] button {
         flex-shrink: 0 !important;
       }
-      html[data-ag-layout="rtl"] [data-ag-left-header="1"] [role="tablist"],
-      html[data-ag-layout="rtl"] [data-ag-left-header="1"] .overflow-x-auto {
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] [role="tablist"],
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] .overflow-x-auto {
         min-width: 0 !important;
         flex: 1 1 auto !important;
         overflow-x: auto !important;
@@ -6277,6 +6334,13 @@ ${getChatToolsCss()}
 
     }
 
+    /* Keep data-ag-layout synced on <html> unconditionally (works with Persian UI ON or OFF) */
+    try {
+      const __agLay = ${JSON.stringify(c.uiLayout === 'rtl' ? 'rtl' : 'ltr')};
+      if (document.documentElement.getAttribute('data-ag-layout') !== __agLay) {
+        document.documentElement.setAttribute('data-ag-layout', __agLay);
+      }
+    } catch (_) {}
     ${getGlobalThemeRuntimeJs(globalTheme, themeSections)}
     ${getChatToolsRuntimeJs(notifySoundDataUrl)}
 
