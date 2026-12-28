@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui34-3tabs";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui35-typo-step";
 
 
 
@@ -5542,6 +5542,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Sync input box border and glow with user bubble style': 'هماهنگ‌سازی رنگ کادر و درخشش ورودی با حباب کاربر',
     'Chat Typography': 'تایپوگرافی چت',
     'Font Size (px)': 'اندازه فونت',
+    'Font Size': 'اندازه فونت',
     'Line Height': 'ارتفاع خط',
     'Chat Tools': 'ابزارهای چت',
     'Chat Tools & Sound': 'ابزارهای چت و صدا',
@@ -10651,19 +10652,91 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
         <!-- TAB 3: Chat -->
         <div id="ptab-theme" class="rtl-tab-view">
-          <div class="rtl-card" style="padding: 7px 10px;">
-            <div class="rtl-section-header" style="margin-bottom: 5px;">
+          <div class="rtl-card" style="padding: 8px 10px;">
+            <style>
+              .p-typo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+              .p-typo-card {
+                border: 1px solid var(--rtl-border-subtle);
+                border-radius: 12px;
+                padding: 8px 9px;
+                background: color-mix(in srgb, var(--rtl-card-bg, var(--rtl-bg)) 92%, #ffffff 8%);
+                display: flex; flex-direction: column; gap: 7px;
+              }
+              .p-typo-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+              .p-typo-lbl { font-size: 11px; font-weight: 600; color: var(--rtl-text); white-space: nowrap; }
+              .p-typo-badge {
+                display: inline-flex; align-items: center; justify-content: center;
+                min-width: 24px; height: 18px; padding: 0 5px;
+                border-radius: 999px;
+                font-size: 10px; font-weight: 700; letter-spacing: 0.01em;
+                background: rgba(99, 102, 241, 0.16); color: #818cf8;
+              }
+              .rtl-is-light .p-typo-badge {
+                background: #eef2ff; color: #4f46e5;
+              }
+              .p-typo-stepper {
+                display: flex; align-items: center; justify-content: space-between; gap: 4px;
+                padding: 2px;
+                border-radius: 9px;
+                border: 1px solid var(--rtl-border-subtle);
+                background: rgba(15, 23, 42, 0.45);
+              }
+              .rtl-is-light .p-typo-stepper {
+                background: #f1f5f9;
+              }
+              .p-typo-step-btn {
+                width: 24px; height: 22px; padding: 0; border-radius: 7px;
+                border: 1px solid var(--rtl-border-subtle);
+                background: rgba(255, 255, 255, 0.08);
+                color: var(--rtl-text);
+                font-size: 13px; font-weight: 700; line-height: 1;
+                display: inline-flex; align-items: center; justify-content: center;
+                cursor: pointer; flex-shrink: 0;
+                transition: transform 0.1s ease, background 0.15s ease;
+              }
+              .rtl-is-light .p-typo-step-btn {
+                background: #ffffff;
+                color: #0f172a;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+              }
+              .p-typo-step-btn:hover { background: rgba(99, 102, 241, 0.16); border-color: rgba(99, 102, 241, 0.35); }
+              .p-typo-step-btn:active { transform: scale(0.92); }
+              .p-typo-val {
+                flex: 1 1 auto !important; text-align: center !important;
+                display: block !important;
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 11.5px; font-weight: 600; color: var(--rtl-text);
+                user-select: none;
+              }
+            </style>
+            <div class="rtl-section-header" style="margin-bottom: 2px;">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="12" y1="4" x2="12" y2="20"></line></svg>
               <span>Chat Typography</span>
             </div>
-            <div class="rtl-dual-stepper-row" style="gap: 8px;">
-              <div class="rtl-stepper-item" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span class="rtl-stepper-label" style="white-space: nowrap;">Font Size (px)</span>
-                <input type="number" id="p-fs" class="rtl-number-input" dir="ltr" min="11" max="24" step="1" value="16" style="width: 58px; text-align: center; padding: 3px 4px;">
+            <div class="p-typo-grid">
+              <div class="p-typo-card">
+                <div class="p-typo-head">
+                  <span class="p-typo-lbl">Font Size</span>
+                  <span class="p-typo-badge" dir="ltr">Aa</span>
+                </div>
+                <div class="p-typo-stepper" dir="ltr">
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-fs" data-step-delta="-1" aria-label="Decrease font size">−</button>
+                  <span class="p-typo-val" id="p-fs-val">16px</span>
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-fs" data-step-delta="1" aria-label="Increase font size">+</button>
+                </div>
+                <input type="number" id="p-fs" min="11" max="24" step="1" value="16" style="display:none;">
               </div>
-              <div class="rtl-stepper-item" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                <span class="rtl-stepper-label" style="white-space: nowrap;">Line Height</span>
-                <input type="number" id="p-lh" class="rtl-number-input" dir="ltr" min="1.1" max="2.5" step="0.1" value="1.6" style="width: 58px; text-align: center; padding: 3px 4px;">
+              <div class="p-typo-card">
+                <div class="p-typo-head">
+                  <span class="p-typo-lbl">Line Height</span>
+                  <span class="p-typo-badge" dir="ltr">↕</span>
+                </div>
+                <div class="p-typo-stepper" dir="ltr">
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-lh" data-step-delta="-0.1" aria-label="Decrease line height">−</button>
+                  <span class="p-typo-val" id="p-lh-val">1.6</span>
+                  <button type="button" class="p-typo-step-btn" data-step-target="p-lh" data-step-delta="0.1" aria-label="Increase line height">+</button>
+                </div>
+                <input type="number" id="p-lh" min="1.1" max="2.5" step="0.1" value="1.6" style="display:none;">
               </div>
             </div>
           </div>
@@ -11546,11 +11619,8 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-    if ($('p-lh')) $('p-lh').value = cfg.lh || '1.6';
-
-
-
-    if ($('p-fs')) $('p-fs').value = cfg.fs || '16';
+    if ($('p-lh')) { $('p-lh').value = cfg.lh || '1.6'; if ($('p-lh-val')) $('p-lh-val').textContent = String(Number(cfg.lh || 1.6).toFixed(1)); }
+    if ($('p-fs')) { $('p-fs').value = cfg.fs || '16'; if ($('p-fs-val')) $('p-fs-val').textContent = Math.round(Number(cfg.fs || 16)) + 'px'; }
 
 
 
@@ -12431,6 +12501,22 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if (el) {
       el.addEventListener('input', () => syncConfigFromUI(120));
     }
+  });
+  document.querySelectorAll('.p-typo-step-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-step-target');
+      const delta = parseFloat(btn.getAttribute('data-step-delta') || '0');
+      const inp = $(targetId);
+      if (!inp || !delta) return;
+      const min = parseFloat(inp.getAttribute('min') || '0');
+      const max = parseFloat(inp.getAttribute('max') || '100');
+      const cur = parseFloat(inp.value || '0');
+      const next = Math.max(min, Math.min(max, Math.round((cur + delta) * 10) / 10));
+      inp.value = targetId === 'p-lh' ? next.toFixed(1) : String(Math.round(next));
+      const valEl = $(targetId + '-val');
+      if (valEl) valEl.textContent = targetId === 'p-lh' ? next.toFixed(1) : (Math.round(next) + 'px');
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   });
 
 
