@@ -6833,6 +6833,7 @@ function loadConfig() {
       floatingSidebar: true,
 
       respSound: false,
+      turnNav: false,
 
       globalTheme: 'soft',
 

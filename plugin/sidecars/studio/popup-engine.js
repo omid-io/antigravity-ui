@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui21-g3";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g3";
 
 
 
@@ -10917,10 +10917,20 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
           </div>
 
-          <!-- Group 3: Response Sound -->
+          <!-- Group 3: Turn Navigator & Response Sound -->
           <div class="rtl-card">
             <div class="rtl-section-header">
-              <span>Response Sound</span>
+              <span>Chat Tools &amp; Sound</span>
+            </div>
+            <div class="rtl-switch-row">
+              <div>
+                <div style="font-size: 11.5px; font-weight: 600;">Turn Navigator (↑/↓)</div>
+                <div style="font-size: 10px; color: var(--rtl-text-muted);">Easy prev/next buttons beside timeline dots</div>
+              </div>
+              <label class="rtl-switch">
+                <input type="checkbox" id="p-turnNav">
+                <span class="rtl-slider"></span>
+              </label>
             </div>
             <div class="rtl-switch-row">
               <div style="flex:1; min-width:0;">
@@ -11406,6 +11416,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
     if ($('p-inputBoxEnabled')) $('p-inputBoxEnabled').checked = Boolean(cfg.inputBoxEnabled);
+    if ($('p-turnNav')) $('p-turnNav').checked = Boolean(cfg.turnNav);
     if ($('p-respSound')) $('p-respSound').checked = Boolean(cfg.respSound);
 
 
@@ -11780,6 +11791,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
       inputBoxEnabled: $('p-inputBoxEnabled') ? $('p-inputBoxEnabled').checked : false,
+      turnNav: $('p-turnNav') ? $('p-turnNav').checked : Boolean(currentConfig.turnNav),
       respSound: $('p-respSound') ? $('p-respSound').checked : Boolean(currentConfig.respSound),
 
 
@@ -12206,13 +12218,13 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const respSoundEl = $('p-respSound');
-  if (respSoundEl) {
-    respSoundEl.addEventListener('change', () => {
+  ['p-turnNav', 'p-respSound'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('change', () => {
       syncConfigFromUI(10);
       setTimeout(() => { if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__(); }, 60);
     });
-  }
+  });
   const testSoundBtn = $('p-btn-test-sound');
   if (testSoundBtn) {
     testSoundBtn.addEventListener('click', (e) => {
