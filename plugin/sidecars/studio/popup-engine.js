@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4c";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g4d";
 
 
 
@@ -10970,7 +10970,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
             </div>
             <div class="rtl-dual-stepper-row">
               <div class="rtl-stepper-item">
-                <span class="rtl-stepper-label">Chat Font (px)</span>
+                <span class="rtl-stepper-label">Font Size (px)</span>
                 <input type="number" id="p-fs" class="rtl-number-input" min="11" max="24" step="1" value="16">
               </div>
               <div class="rtl-stepper-item">
@@ -11053,7 +11053,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
           <div class="rtl-card">
             <div class="rtl-section-title">SIDEBAR FONT</div>
             <div class="rtl-control-row">
-              <span style="font-size: 11px; color: var(--rtl-text-muted);">Sidebar Font (px)</span>
+              <span style="font-size: 11px; color: var(--rtl-text-muted);">Font Size (px)</span>
               <input type="number" id="p-sidebarFontSize" class="rtl-number-input" min="11" max="17" step="1" value="13" style="width: 64px;">
             </div>
           </div>
