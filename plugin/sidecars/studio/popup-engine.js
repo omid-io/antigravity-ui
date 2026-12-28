@@ -5499,6 +5499,9 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       const activeSec = ['shell', 'sidebar', 'composer', 'bubble', 'cards'].filter(k => sec[k] !== false);
       htmlEl.setAttribute('data-ag-theme-sections', activeSec.join(','));
     } catch (_) {}
+    try {
+      if (typeof window.__AGY_SYNC_CHAT_TOOLS__ === 'function') window.__AGY_SYNC_CHAT_TOOLS__();
+    } catch (_) {}
   }
 
   // Initial apply right now!

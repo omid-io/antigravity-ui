@@ -87,8 +87,8 @@ export function getChatToolsCss() {
 export function getChatToolsRuntimeJs(soundDataUrl = '') {
   const safeSoundUrl = JSON.stringify(soundDataUrl || '');
   return `
-  (function initAgyChatToolsV4() {
-    const TURN_NAV_VER = 'v4';
+  (function initAgyChatToolsV5() {
+    const TURN_NAV_VER = 'v5';
     if (window.__AGY_TURN_NAV_VER__ === TURN_NAV_VER) {
       if (window.__AGY_SYNC_CHAT_TOOLS__) window.__AGY_SYNC_CHAT_TOOLS__();
       return;
@@ -107,7 +107,14 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
     }
     window.__AGY_TURN_NAV_VER__ = TURN_NAV_VER;
 
-    const getCfg = () => window.__ANTIGRAVITY_CONFIG__ || {};
+    const getCfg = () => {
+      if (window.__ANTIGRAVITY_CONFIG__) return window.__ANTIGRAVITY_CONFIG__;
+      try {
+        const raw = localStorage.getItem('__antigravity_ui_config__');
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {};
+    };
     const RESP_SOUND_URL = ${safeSoundUrl};
     let audioCtx = null;
 
@@ -240,11 +247,6 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
     // Detect Antigravity's native vertical dot timeline (works even if CSS-hidden on narrow widths)
     const findNativeDots = () => {
       const root = document.querySelector('[data-testid="conversation-view"]') || document.querySelector('main') || document.body;
-      const chatRect = root.getBoundingClientRect();
-      const sb = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-      const sbRight = sb ? sb.getBoundingClientRect().right : 0;
-      const expectedLeft = Math.max(sbRight, chatRect.left);
-
       const candidates = root.querySelectorAll('div, nav, aside, ul');
       let best = null;
       let bestScore = -1;
@@ -253,21 +255,13 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         const container = candidates[i];
         if (container.closest('#antigravity-ui-popup, #agy-turn-nav, [role="navigation"][aria-label="Sidebar"], [data-testid="agent-input-box"], [data-testid="user-input-step"], [role="toolbar"], [role="menu"]')) continue;
 
-        const interactiveKids = Array.from(container.children).filter((el) => {
+        const kids = Array.from(container.children).filter((el) => {
           const tag = el.tagName;
           return tag === 'BUTTON' || tag === 'A' || el.getAttribute('role') === 'button' || (tag === 'LI' && el.querySelector('button'));
         });
-        const rawKids = interactiveKids.length >= 2
-          ? interactiveKids
-          : Array.from(container.children).filter((el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE');
-        if (rawKids.length < 2 || rawKids.length > 250) continue;
+        if (kids.length < 2 || kids.length > 250) continue;
 
-        const buttons = rawKids.map((el) => {
-          if (el.tagName === 'LI') return el.querySelector('button, a, [role="button"]') || el;
-          return el;
-        });
-
-        // Native dots are compact markers, not text rows or large icon toolbars
+        const buttons = kids.map((el) => (el.tagName === 'LI' ? (el.querySelector('button, a, [role="button"]') || el) : el));
         const looksLikeDots = buttons.every((b) => {
           const txt = (b.textContent || '').trim();
           if (txt.length > 2) return false;
@@ -277,9 +271,7 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
             if (sr.width >= 14 || sr.height >= 14) return false;
           }
           const r = b.getBoundingClientRect();
-          if (r.width === 0 && r.height === 0) {
-            return b.tagName === 'BUTTON' || b.getAttribute('role') === 'button' || b.tagName === 'A';
-          }
+          if (r.width === 0 && r.height === 0) return true;
           return r.width <= 32 && r.height <= 42;
         });
         if (!looksLikeDots) continue;
@@ -288,31 +280,20 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
         const rect = container.getBoundingClientRect();
         const isHidden = rect.width === 0 || rect.height === 0 || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.05;
 
-        // Check vertical stacking
         let isVertical = cs.flexDirection === 'column' || cs.display === 'grid';
         if (!isHidden && buttons.length >= 2) {
           const r0 = buttons[0].getBoundingClientRect();
           const r1 = buttons[1].getBoundingClientRect();
-          if (r1.top > r0.top + 1 && Math.abs(r1.left - r0.left) <= 16) isVertical = true;
+          if (r1.top > r0.top + 1) isVertical = true;
           else if (Math.abs(r1.top - r0.top) <= 6) isVertical = false;
         }
         if (!isVertical) continue;
 
-        // Visible strip should be narrow and on the left side of the chat area (beside sidebar)
-        if (!isHidden) {
-          if (rect.width > 64) continue;
-          const nearLeftEdge = Math.abs(rect.left - expectedLeft) <= 140 || rect.left < window.innerWidth * 0.45;
-          if (!nearLeftEdge) continue;
-        }
-
-        const ariaHint = ((container.getAttribute('aria-label') || '') + ' ' + (container.getAttribute('data-testid') || '') + ' ' + (container.className || '').toString()).toLowerCase();
-        const hintBonus = /timeline|navigator|turn|dot|jump|progress|scroll|marker|step/.test(ariaHint) ? 500 : 0;
-        const visBonus = isHidden ? 0 : 120;
-        const score = buttons.length * 10 + hintBonus + visBonus - (isHidden ? 0 : Math.min(80, Math.abs(rect.left - expectedLeft)));
-
+        const visible = !isHidden && rect.left < window.innerWidth * 0.45 && rect.width <= 64;
+        const score = buttons.length * 10 + (visible ? 500 : 0);
         if (score > bestScore) {
           bestScore = score;
-          best = { container, buttons, rect, visible: !isHidden };
+          best = { container, buttons, rect, visible };
         }
       }
       return best;
@@ -575,7 +556,9 @@ export function getChatToolsRuntimeJs(soundDataUrl = '') {
       }
       pill.hidden = false;
       positionTurnNav(pill);
-      setTimeout(() => positionTurnNav(pill), 300);
+      setTimeout(() => positionTurnNav(pill), 200);
+      setTimeout(() => positionTurnNav(pill), 600);
+      setTimeout(() => positionTurnNav(pill), 1400);
     };
 
     window.__AGY_TURN_NAV_CLEANUP__ = () => {
