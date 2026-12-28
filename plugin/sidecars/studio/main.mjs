@@ -2121,6 +2121,19 @@ function generateScriptParts(c) {
 
 
 
+  const mirroredLayoutCSS = c.uiLayout === 'rtl' ? `
+      /* Group 6: Decoupled Mirrored RTL Shell Layout (verified 2.40+ split selectors) */
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"],
+      html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] {
+        flex-direction: row-reverse !important;
+        direction: ltr !important;
+      }
+      html[data-ag-layout="rtl"] .agy-turn-nav {
+        right: auto !important;
+        left: 4px !important;
+      }
+  ` : '';
+
   const forceRtlCSS = forceRTL ? `
 
     .prose > *:not(pre):not(code):not(blockquote), 
@@ -2835,6 +2848,7 @@ function generateScriptParts(c) {
       ${smartRtlCSS}
 
       ${forceRtlCSS}
+      ${mirroredLayoutCSS}
 
 /* Multi-Choice Questions (ask_question) BiDi & RTL Support */
 
@@ -6598,9 +6612,12 @@ function startLocalUpdateServer(port = 58888) {
             const prevSec = JSON.stringify(currentActiveConfig?.themeSections || {});
             const prevLang = currentActiveConfig?.uiLang === 'fa' ? 'fa' : 'en';
             const nextLang = data?.uiLang === 'fa' ? 'fa' : 'en';
+            const prevLayout = currentActiveConfig?.uiLayout === 'rtl' ? 'rtl' : 'ltr';
+            const nextLayout = data?.uiLayout === 'rtl' ? 'rtl' : 'ltr';
             const themeChanged = prevGt !== data?.globalTheme || prevSec !== JSON.stringify(data?.themeSections || {});
             const langChanged = prevLang !== nextLang;
-            const needsJsReload = themeChanged || langChanged;
+            const layoutChanged = prevLayout !== nextLayout;
+            const needsJsReload = themeChanged || langChanged || layoutChanged;
 
             currentActiveConfig = data;
 
@@ -6958,6 +6975,8 @@ function loadConfig() {
       uiLang: 'en',
 
       uiPersian: false,
+
+      uiLayout: 'ltr',
 
       lh: '1.6',
 

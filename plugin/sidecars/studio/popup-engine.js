@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g5i";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui22-g6";
 
 
 
@@ -5493,6 +5493,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     'Smart RTL': 'راست‌به‌چپ هوشمند',
     'Force RTL': 'راست‌به‌چپ اجباری',
     'Persian UI': 'رابط فارسی',
+    'Mirrored RTL': 'چیدمان آینه‌ای',
     'Top OS menu updates after Restart AGY.': 'منوی بالای برنامه پس از راه‌اندازی مجدد تغییر می‌کند.',
     'FONTS': 'فونت‌ها',
     'Fonts': 'فونت‌ها',
@@ -5623,8 +5624,10 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         htmlEl.removeAttribute('data-ag-global-theme');
       }
       const sec = c.themeSections || {};
-      const activeSec = ['shell', 'sidebar', 'composer', 'bubble', 'cards'].filter(k => sec[k] !== false);
-      htmlEl.setAttribute('data-ag-theme-sections', activeSec.join(','));
+      if (sec) {
+        const activeSec = ['shell', 'sidebar', 'composer', 'bubble', 'cards'].filter(k => sec[k] !== false);
+        htmlEl.setAttribute('data-ag-theme-sections', activeSec.join(','));
+      }
     } catch (_) {}
     try {
       if (typeof window.__AGY_SYNC_CHAT_TOOLS__ === 'function') window.__AGY_SYNC_CHAT_TOOLS__();
@@ -5634,6 +5637,13 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     } catch (_) {}
     try {
       if (typeof applyPopupLanguage === 'function') applyPopupLanguage(c.uiLang === 'fa' ? 'fa' : 'en');
+    } catch (_) {}
+    try {
+      if (c.uiLayout === 'rtl') {
+        document.documentElement.setAttribute('data-ag-layout', 'rtl');
+      } else {
+        document.documentElement.removeAttribute('data-ag-layout');
+      }
     } catch (_) {}
     try {
       const styleId = 'agy-ui-scales-style';
@@ -10351,12 +10361,21 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
             </div>
 
-            <div class="rtl-control-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rtl-border-subtle);">
-              <span class="rtl-toggle-sub-label">Persian UI</span>
-              <label class="rtl-switch">
-                <input type="checkbox" id="p-uiPersian">
-                <span class="rtl-slider"></span>
-              </label>
+            <div class="rtl-dual-toggle-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rtl-border-subtle);">
+              <div class="rtl-toggle-sub-item">
+                <span class="rtl-toggle-sub-label">Persian UI</span>
+                <label class="rtl-switch">
+                  <input type="checkbox" id="p-uiPersian">
+                  <span class="rtl-slider"></span>
+                </label>
+              </div>
+              <div class="rtl-toggle-sub-item" style="border-inline-start: 1px solid var(--rtl-border-subtle); padding-inline-start: 8px;">
+                <span class="rtl-toggle-sub-label">Mirrored RTL</span>
+                <label class="rtl-switch">
+                  <input type="checkbox" id="p-uiLayoutRtl">
+                  <span class="rtl-slider"></span>
+                </label>
+              </div>
             </div>
             <div id="p-ui-lang-note" style="font-size:10px; color:var(--rtl-text-muted); margin-top:4px; display:none;">Top OS menu updates after Restart AGY.</div>
 
@@ -11647,6 +11666,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     if ($('p-modelUiScale')) $('p-modelUiScale').value = cfg.modelUiScale || 100;
     const _isFaUi = cfg.uiLang === 'fa';
     if ($('p-uiPersian')) $('p-uiPersian').checked = _isFaUi;
+    if ($('p-uiLayoutRtl')) $('p-uiLayoutRtl').checked = cfg.uiLayout === 'rtl';
     if ($('p-ui-lang-note')) $('p-ui-lang-note').style.display = _isFaUi ? 'block' : 'none';
     applyPopupLanguage(_isFaUi ? 'fa' : 'en');
     if ($('p-val-narrowSidebarWidth')) $('p-val-narrowSidebarWidth').textContent = (cfg.narrowSidebarWidth || 185) + 'px';
@@ -12030,6 +12050,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       modelUiScale: $('p-modelUiScale') ? parseInt($('p-modelUiScale').value, 10) : (currentConfig.modelUiScale || 100),
       uiLang: ($('p-uiPersian') && $('p-uiPersian').checked) ? 'fa' : 'en',
       uiPersian: Boolean($('p-uiPersian') && $('p-uiPersian').checked),
+      uiLayout: ($('p-uiLayoutRtl') && $('p-uiLayoutRtl').checked) ? 'rtl' : 'ltr',
 
 
 
@@ -12916,6 +12937,16 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     };
     currentConfig = nextCfg;
     try { applyPopupLanguage(nextCfg.uiLang); } catch (_) {}
+    try { applyConfigDirectly(nextCfg); } catch (_) {}
+    syncConfigFromUI(0);
+  });
+  $('p-uiLayoutRtl')?.addEventListener('change', (e) => {
+    const isRtl = Boolean(e.target.checked);
+    const nextCfg = {
+      ...currentConfig,
+      uiLayout: isRtl ? 'rtl' : 'ltr',
+    };
+    currentConfig = nextCfg;
     try { applyConfigDirectly(nextCfg); } catch (_) {}
     syncConfigFromUI(0);
   });

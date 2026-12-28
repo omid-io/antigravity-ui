@@ -41,6 +41,10 @@ export function getChatToolsCss() {
       direction: ltr !important;
       opacity: 0.28;
     }
+    html[data-ag-layout="rtl"] .agy-turn-nav {
+      right: auto !important;
+      left: 4px !important;
+    }
     .agy-turn-nav:hover,
     .agy-turn-nav:focus-within {
       opacity: 1;
