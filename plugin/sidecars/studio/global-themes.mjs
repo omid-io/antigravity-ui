@@ -400,6 +400,26 @@ export const THEME_MODULES = {
         border: 1px solid rgba(165, 180, 252, 0.30) !important;
         backdrop-filter: blur(12px) !important;
       }
+      html[data-ag-global-theme="glassmorphism"] [role="navigation"][aria-label="Sidebar"] a[href="/"] {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.72) 0%, rgba(56, 189, 248, 0.58) 100%) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        border-radius: 12px !important;
+        backdrop-filter: blur(12px) saturate(145%) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(145%) !important;
+        box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="glassmorphism"] [role="navigation"][aria-label="Sidebar"] a[href="/"] {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.90) 0%, rgba(56, 189, 248, 0.84) 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.55) !important;
+        box-shadow: 0 6px 18px rgba(79, 70, 229, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+      }
+      html[data-ag-global-theme="glassmorphism"] [role="navigation"][aria-label="Sidebar"] a[href="/"] *,
+      html[data-ag-global-theme="glassmorphism"] [role="navigation"][aria-label="Sidebar"] a[href="/"] svg {
+        color: #ffffff !important;
+        stroke: currentColor !important;
+      }
     `,
     menus: `
       ${MENU_SELECTORS('glassmorphism')} {

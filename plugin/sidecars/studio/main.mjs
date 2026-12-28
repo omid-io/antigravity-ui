@@ -3807,9 +3807,9 @@ function generateScriptParts(c) {
 
 
 
-      /* --- 9. FLOATING ISLAND SIDEBAR & INNER COMPONENTS ARCHITECTURE --- */
+      /* --- 9. FLOATING ISLAND SIDEBAR & INNER COMPONENTS ARCHITECTURE (Unified with Themes Tab) --- */
 
-      ${c.floatingSidebar !== false ? `
+      ${isThemeActive && themeSections.sidebar ? `
 
         /* Sidebar Navigation & Chat Titles: Left-Aligned LTR Mandate */
 

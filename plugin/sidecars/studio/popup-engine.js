@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui15-g1";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui16-g1";
 
 
 
@@ -10785,70 +10785,6 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-              <span>Sidebar Architecture</span>
-
-
-
-            </div>
-
-
-
-            <div class="rtl-control-row">
-
-
-
-              <span>Floating Island Sidebar</span>
-
-
-
-              <label class="rtl-switch">
-
-
-
-                <input type="checkbox" id="p-floatingSidebar" checked>
-
-
-
-                <span class="rtl-slider"></span>
-
-
-
-              </label>
-
-
-
-            </div>
-
-
-
-            <p style="margin: 2px 0 6px 0; font-size: 10.5px; color: var(--rtl-text-muted); line-height: 1.4;">
-
-
-
-              Elegantly detaches the sidebar into a modern rounded floating card with ambient drop shadows.
-
-
-
-            </p>
-
-
-
-          </div>
-
-
-
-          <div class="rtl-card">
-
-
-
-            <div class="rtl-section-header">
-
-
-
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
-
-
-
               <span>Sidebar Ergonomics</span>
 
 
@@ -11795,7 +11731,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  ['p-isRTL', 'p-forceRTL', 'p-userMsgEnabled', 'p-inputBoxEnabled', 'p-floatingSidebar', 'p-compactDensity', 'p-narrowSidebar', 'p-faFont', 'p-enFont', 'p-codeFont'].forEach(id => {
+  ['p-isRTL', 'p-forceRTL', 'p-userMsgEnabled', 'p-inputBoxEnabled', 'p-compactDensity', 'p-narrowSidebar', 'p-faFont', 'p-enFont', 'p-codeFont'].forEach(id => {
 
 
 
