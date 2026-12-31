@@ -259,19 +259,16 @@ function buildShellBlock(name, darkBg, lightBg, darkSbHeader, lightSbHeader, ext
       html[data-ag-global-theme="${name}"] [data-testid="settings-sidebar"]:not([data-has-browser-hole="true"]),
       html[data-ag-global-theme="${name}"] main:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
       html[data-ag-global-theme="${name}"] div.shrink-0:has(> [data-testid="title-menu-bar"]):not([data-has-browser-hole="true"]),
-      html[data-ag-global-theme="${name}"] [data-testid="title-menu-bar"]:not([data-has-browser-hole="true"]),
-      html[data-ag-global-theme="${name}"] [data-ag-left-header="1"]:not([data-has-browser-hole="true"]) {
-        background: ${darkBg} !important;
-        background-color: ${darkBg} !important;
+      html[data-ag-global-theme="${name}"] [data-testid="title-menu-bar"]:not([data-has-browser-hole="true"]) {
+        background: transparent !important;
+        background-color: transparent !important;
       }
-      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-ag-left-header="1"]:not([data-has-browser-hole="true"]) {
-        background: ${lightBg} !important;
-        background-color: ${lightBg} !important;
-      }
+      html[data-ag-global-theme="${name}"] [data-ag-left-header="1"]:not([data-has-browser-hole="true"]),
       html[data-ag-global-theme="${name}"] .\\@container\\/browser-bar:not([data-has-browser-hole="true"]) {
         background: ${darkBg} !important;
         background-color: ${darkBg} !important;
       }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-ag-left-header="1"]:not([data-has-browser-hole="true"]),
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .\\@container\\/browser-bar:not([data-has-browser-hole="true"]) {
         background: ${lightBg} !important;
         background-color: ${lightBg} !important;
