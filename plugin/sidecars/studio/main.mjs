@@ -5662,11 +5662,11 @@ function generateScriptParts(c) {
 
         [role="navigation"][aria-label="Sidebar"] {
 
-          margin: 40px 8px 10px 10px !important;
+          margin: 46px 8px 10px 10px !important;
 
           width: calc(100% - 18px) !important;
 
-          height: calc(100% - 50px) !important;
+          height: calc(100% - 56px) !important;
 
           border-radius: var(--sb-radius, 16px) !important;
 
