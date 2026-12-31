@@ -10348,6 +10348,38 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
               font-size: 11px !important; font-weight: 600 !important;
               color: var(--rtl-text) !important; box-shadow: none !important;
               cursor: pointer; outline: none;
+              color-scheme: dark !important;
+            }
+            #antigravity-ui-popup.rtl-is-light select.rtl-select,
+            html[data-ag-color-scheme="light"] #antigravity-ui-popup select.rtl-select {
+              color-scheme: light !important;
+            }
+            #antigravity-ui-popup select.rtl-select option,
+            .rtl-widget-panel.rtl-is-dark select.rtl-select option,
+            .rtl-widget-panel.dark select.rtl-select option,
+            html[data-ag-color-scheme="dark"] #antigravity-ui-popup select.rtl-select option {
+              background-color: #1e2433 !important;
+              color: #f1f5f9 !important;
+            }
+            #antigravity-ui-popup select.rtl-select optgroup,
+            .rtl-widget-panel.rtl-is-dark select.rtl-select optgroup,
+            .rtl-widget-panel.dark select.rtl-select optgroup,
+            html[data-ag-color-scheme="dark"] #antigravity-ui-popup select.rtl-select optgroup {
+              background-color: #131824 !important;
+              color: #94a3b8 !important;
+              font-weight: 600 !important;
+            }
+            #antigravity-ui-popup.rtl-is-light select.rtl-select option,
+            .rtl-widget-panel.rtl-is-light select.rtl-select option,
+            html[data-ag-color-scheme="light"] #antigravity-ui-popup select.rtl-select option {
+              background-color: #ffffff !important;
+              color: #0f172a !important;
+            }
+            #antigravity-ui-popup.rtl-is-light select.rtl-select optgroup,
+            .rtl-widget-panel.rtl-is-light select.rtl-select optgroup,
+            html[data-ag-color-scheme="light"] #antigravity-ui-popup select.rtl-select optgroup {
+              background-color: #f1f5f9 !important;
+              color: #475569 !important;
             }
             .p-tr-scale-card {
               border: 1px solid var(--rtl-border-subtle);
