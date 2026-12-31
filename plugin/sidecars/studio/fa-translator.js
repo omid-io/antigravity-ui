@@ -43,9 +43,10 @@
       .map((entry) => {
         try {
           return {
-            regex: new RegExp(entry.regex),
+            regex: new RegExp(entry.regex, entry.flags || ''),
             replace: entry.replace,
             keepDigits: Boolean(entry.keepDigits),
+            allowPersianInput: Boolean(entry.allowPersianInput),
           };
         } catch {
           return null;
@@ -58,7 +59,25 @@
       const trimmed = normalizeKey(rawText);
       if (!trimmed || trimmed.length > 360) return rawText;
 
-      if (/[\u0600-\u06FF]/.test(trimmed)) return rawText;
+      const usePersianDigits = !options || options.persianDigits !== false;
+      const preserveWhitespace = (translated) => {
+        const lead = rawText.match(/^\s*/)[0];
+        const trail = rawText.match(/\s*$/)[0];
+        return lead + translated + trail;
+      };
+
+      if (/[\u0600-\u06FF]/.test(trimmed)) {
+        for (const p of compiledPatterns) {
+          if (p.allowPersianInput && p.regex.test(trimmed)) {
+            let result = trimmed.replace(p.regex, p.replace);
+            if (usePersianDigits && !p.keepDigits) {
+              result = toPersianDigits(result);
+            }
+            return preserveWhitespace(result);
+          }
+        }
+        return rawText;
+      }
 
       if (
         /^(https?:\/\/|\/|[A-Za-z]:\\|--?[a-zA-Z0-9])/.test(trimmed) ||
@@ -66,13 +85,6 @@
       ) {
         return rawText;
       }
-
-      const usePersianDigits = !options || options.persianDigits !== false;
-      const preserveWhitespace = (translated) => {
-        const lead = rawText.match(/^\s*/)[0];
-        const trail = rawText.match(/\s*$/)[0];
-        return lead + translated + trail;
-      };
 
       if (exactMap.has(trimmed)) {
         return preserveWhitespace(exactMap.get(trimmed));
@@ -122,6 +134,12 @@
   const SKIP_SELECTOR = [
     'code',
     'pre',
+    '.code-line',
+    '.line-number',
+    '[data-diff-type]',
+    '[data-line-number]',
+    '[data-current-original-line]',
+    '[data-current-modified-line]',
     '.monaco-editor',
     '.view-lines',
     '.xterm',
@@ -407,10 +425,15 @@
         'data-ag-working-row',
         'data-ag-ask-card',
         'data-ag-duration-solo',
+        'data-ag-sidebar-card-left',
       ].forEach((attr) => {
         document.querySelectorAll('[' + attr + ']').forEach((el) => {
           el.removeAttribute(attr);
           if (attr === 'data-ag-fa-ltr' || attr === 'data-ag-fa-rtl' || attr === 'data-ag-settings-rtl') el.removeAttribute('dir');
+          if (attr === 'data-ag-sidebar-card-left') {
+            el.removeAttribute('dir');
+            el.style.removeProperty('margin-left');
+          }
           if (attr === 'data-ag-chat-header' || attr === 'data-ag-left-header') {
             el.style.removeProperty('--ag-left-nav-clear');
             el.style.removeProperty('--ag-right-nav-clear');
@@ -430,6 +453,86 @@
         el.removeAttribute('data-ag-row-title');
         el.removeAttribute('dir');
       });
+      if (document.documentElement) {
+        document.documentElement.style.removeProperty('--ag-left-tab-pl');
+        document.documentElement.style.removeProperty('--ag-title-pr');
+        document.documentElement.style.removeProperty('--ag-tb-collapsed-pr');
+        document.documentElement.removeAttribute('data-ag-sidebar-collapsed');
+      }
+      if (enabled && layout === 'ltr') {
+        positionCleanerForLtr();
+      } else if (!enabled && layout !== 'rtl') {
+        releaseCleanerNative();
+      }
+    }
+
+    function releaseCleanerNative() {
+      if (typeof document === 'undefined') return;
+      if (document.documentElement) {
+        document.documentElement.style.removeProperty('--ag-cleaner-right');
+      }
+      const cleanerPill = document.getElementById('ag-cleaner-pill');
+      if (!cleanerPill || window.__AGY_FIXING_CLEANER__) return;
+      window.__AGY_FIXING_CLEANER__ = true;
+      try {
+        cleanerPill.classList.remove('ag-pill-floating');
+        ['position', 'top', 'left', 'right', 'margin-right', 'margin-left', 'z-index'].forEach((k) => {
+          cleanerPill.style.removeProperty(k);
+        });
+      } finally {
+        window.__AGY_FIXING_CLEANER__ = false;
+      }
+    }
+
+    function positionCleanerForLtr() {
+      if (!enabled && layout !== 'rtl') {
+        releaseCleanerNative();
+        return;
+      }
+      if (typeof document === 'undefined' || !document.body) return;
+      const cleanerPill = document.getElementById('ag-cleaner-pill');
+      if (!cleanerPill || window.__AGY_FIXING_CLEANER__) return;
+      const vw = window.innerWidth || 0;
+      if (!vw) return;
+      const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || '');
+      if (isMac) return;
+      // Compute leftmost edge of ALL visible top-right controls ([⋮], [📄], [◧], [⛶], window controls)
+      // excluding #ag-cleaner-pill itself so it always sits cleanly 12px to the LEFT of the whole cluster!
+      const winCtrl = document.querySelector('[data-testid="window-controls-reserve"]');
+      let minLeft = winCtrl ? winCtrl.getBoundingClientRect().left : (vw - 138);
+      const rightEls = document.querySelectorAll(
+        'button[data-testid="toggle-aux-sidebar"], button[data-testid="toggle-maximize-pane"], button[data-testid="toggle-overview-panel"], [data-testid="pane-titlebar-toolbar"] button, [data-testid="pane-titlebar-toolbar"]'
+      );
+      for (let i = 0; i < rightEls.length; i++) {
+        const el = rightEls[i];
+        if (el.closest('#ag-cleaner-pill')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0 || r.top > 48 || r.bottom < 0) continue;
+        if (r.left < vw * 0.45) continue;
+        if (r.left < minLeft) minLeft = r.left;
+      }
+      const wantRight = Math.max(148, Math.min(vw - 200, Math.ceil(vw - minLeft) + 12));
+      const wantPx = wantRight + 'px';
+      if (document.documentElement.style.getPropertyValue('--ag-cleaner-right') !== wantPx) {
+        document.documentElement.style.setProperty('--ag-cleaner-right', wantPx);
+      }
+      window.__AGY_FIXING_CLEANER__ = true;
+      try {
+        if (!cleanerPill.classList.contains('ag-pill-floating')) {
+          cleanerPill.classList.add('ag-pill-floating');
+        }
+        cleanerPill.style.setProperty('position', 'fixed', 'important');
+        cleanerPill.style.setProperty('top', '12px', 'important');
+        cleanerPill.style.setProperty('left', 'auto', 'important');
+        cleanerPill.style.setProperty('right', wantPx, 'important');
+        cleanerPill.style.setProperty('margin-right', '0px', 'important');
+        cleanerPill.style.setProperty('z-index', '2147483645', 'important');
+        if (cleanerPill.parentElement !== document.body) {
+          document.body.appendChild(cleanerPill);
+        }
+      } finally {
+        window.__AGY_FIXING_CLEANER__ = false;
+      }
     }
 
     function markChatLtrChips() {
@@ -464,7 +567,7 @@
         const els = document.querySelectorAll('span, p, div, li, label, h1, h2, h3, h4, h5, h6');
         for (let i = 0; i < els.length; i++) {
           const el = els[i];
-          if (el.closest('pre, code, kbd, .monaco-editor, .xterm, #antigravity-ui-popup, [data-ag-fa-ltr="1"], [data-ag-keep-ltr="1"], [data-ag-row-time="1"], [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"], [data-ag-chat-header="1"], [data-ag-left-header="1"]')) continue;
+          if (el.closest('pre, code, kbd, .monaco-editor, .xterm, #antigravity-ui-popup, [data-ag-fa-ltr="1"], [data-ag-keep-ltr="1"], [data-ag-row-time="1"], [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"], [data-ag-chat-header="1"], [data-ag-left-header="1"], [data-testid="model-selector-trigger"], [data-testid="model-selector-orchestrator"]')) continue;
           // Check direct text nodes inside el (skip wrappers with no direct text or block children)
           let hasDirectText = false;
           let firstText = '';
@@ -546,40 +649,134 @@
 
         const auxToggleBtn = document.querySelector('button[data-testid="toggle-aux-sidebar"]');
         const maxPaneBtn = document.querySelector('button[data-testid="toggle-maximize-pane"]');
-        if (auxToggleBtn) setAttrIf(auxToggleBtn, 'data-ag-tb-aux', '1');
-        if (maxPaneBtn) setAttrIf(maxPaneBtn, 'data-ag-tb-max', '1');
+        const isBtnVisibleTop = (btn) => {
+          if (!btn || !btn.isConnected) return false;
+          const r = btn.getBoundingClientRect();
+          const cs = typeof getComputedStyle === 'function' ? getComputedStyle(btn) : null;
+          if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || parseFloat(cs.opacity || '1') === 0)) return false;
+          return r.width > 0 && r.height > 0 && r.top < 52;
+        };
+        const hasAuxTop = isBtnVisibleTop(auxToggleBtn);
+        const hasMaxTop = isBtnVisibleTop(maxPaneBtn);
+        if (auxToggleBtn && hasAuxTop) setAttrIf(auxToggleBtn, 'data-ag-tb-aux', '1');
+        else if (auxToggleBtn) auxToggleBtn.removeAttribute('data-ag-tb-aux');
+        if (maxPaneBtn && hasMaxTop) setAttrIf(maxPaneBtn, 'data-ag-tb-max', '1');
+        else if (maxPaneBtn) maxPaneBtn.removeAttribute('data-ag-tb-max');
+        const leftTabPl = hasMaxTop ? '78px' : (hasAuxTop ? '44px' : '12px');
+        setVarIf(document.documentElement, '--ag-left-tab-pl', leftTabPl);
+        document.querySelectorAll('[data-testid="side-panel-drag-spacer"]').forEach((sp) => {
+          sp.style.setProperty('-webkit-app-region', 'no-drag', 'important');
+          sp.style.setProperty('app-region', 'no-drag', 'important');
+          sp.style.setProperty('pointer-events', 'none', 'important');
+        });
 
+        const ovToggleBtn = document.querySelector('button[data-testid="toggle-overview-panel"]');
+        const ovToolbar = ovToggleBtn ? ovToggleBtn.closest('[data-testid="pane-titlebar-toolbar"]') : null;
+        const ovChatHdr = document.querySelector('[data-ag-chat-header="1"]');
+        if (ovChatHdr) {
+          if (ovChatHdr.parentElement) {
+            ovChatHdr.parentElement.style.setProperty('-webkit-app-region', 'no-drag', 'important');
+            ovChatHdr.parentElement.style.setProperty('app-region', 'no-drag', 'important');
+          }
+          ovChatHdr.style.setProperty('-webkit-app-region', 'no-drag', 'important');
+          ovChatHdr.style.setProperty('app-region', 'no-drag', 'important');
+        }
+        if (ovToolbar) {
+          ovToolbar.style.setProperty('-webkit-app-region', 'no-drag', 'important');
+          ovToolbar.style.setProperty('app-region', 'no-drag', 'important');
+          ovToolbar.style.setProperty('pointer-events', 'auto', 'important');
+          ovToolbar.querySelectorAll('button, [role="button"]').forEach((b) => {
+            b.style.setProperty('-webkit-app-region', 'no-drag', 'important');
+            b.style.setProperty('app-region', 'no-drag', 'important');
+            b.style.setProperty('pointer-events', 'auto', 'important');
+          });
+        }
+        if (ovToggleBtn) {
+          ovToggleBtn.style.setProperty('-webkit-app-region', 'no-drag', 'important');
+          ovToggleBtn.style.setProperty('app-region', 'no-drag', 'important');
+          ovToggleBtn.style.setProperty('pointer-events', 'auto', 'important');
+        }
         const topLeftNav = document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-search-button"])')
           || document.querySelector('div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"])');
         const appShell = document.querySelector('[data-ag-app-shell="1"]');
 
-        // Measure Cleaner pill + window-controls-reserve once stably so topLeftNav never moves during sidebar animation
+        // Measure Cleaner pill + window-controls-reserve stably & collision-free so topLeftNav NEVER overlaps Cleaner
+        // even during resize, late injection, transient re-renders, or state/text changes.
         let rightClusterEdge = winCtrlReserve ? winCtrlReserve.getBoundingClientRect().left : (vw - 138);
-        let foundCleaner = false;
-        const topBtns = document.querySelectorAll('button, a');
-        for (let i = 0; i < topBtns.length; i++) {
-          const el = topBtns[i];
-          if (topLeftNav && topLeftNav.contains(el)) continue;
-          const r = el.getBoundingClientRect();
-          if (r.top > 12 || r.height < 16 || r.height > 40 || r.width < 36 || r.width > 160) continue;
-          if (r.right < vw - 360) continue;
-          const txt = normalizeKey(el.textContent || '');
-          if (txt === 'Cleaner' || txt === 'پاک‌سازی') {
-            if (r.left < rightClusterEdge) rightClusterEdge = r.left;
-            foundCleaner = true;
-            break;
+        // Rescue external #ag-cleaner-pill if its titlebar finder accidentally reparents it into the scrolling Sidebar
+        // (e.g. inside section-header "سنجاق‌شده") or topLeftNav during scroll, keeping all listeners intact.
+        const cleanerPill = document.getElementById('ag-cleaner-pill');
+        if (cleanerPill && !window.__AGY_FIXING_CLEANER__) {
+          const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform || '');
+          const pinRight = isMac ? 16 : Math.max(138, Math.ceil(vw - rightClusterEdge) + 8);
+          const pinPx = pinRight + 'px';
+          if (document.documentElement.style.getPropertyValue('--ag-cleaner-right') !== pinPx) {
+            document.documentElement.style.setProperty('--ag-cleaner-right', pinPx);
+          }
+          const badHost = cleanerPill.closest('[role="navigation"][aria-label="Sidebar"], [data-sidebar-scroll-container="true"], [data-testid="conversation-list-sidebar"], [data-testid="section-header"], [data-testid="conversation-row-sidebar"], [data-testid="conversation-view"], [data-ag-titlebar-left="1"]');
+          const prPill = cleanerPill.getBoundingClientRect();
+          const isMisplaced = Boolean(badHost)
+            || cleanerPill.parentElement !== document.body
+            || Math.abs(prPill.top - 12) > 2
+            || prPill.bottom <= 4
+            || (rightClusterEdge < vw - 80 && prPill.right > rightClusterEdge + 2);
+          if (isMisplaced) {
+            window.__AGY_FIXING_CLEANER__ = true;
+            try {
+              cleanerPill.classList.add('ag-pill-floating');
+              cleanerPill.style.setProperty('position', 'fixed', 'important');
+              cleanerPill.style.setProperty('top', '12px', 'important');
+              cleanerPill.style.setProperty('left', 'auto', 'important');
+              cleanerPill.style.setProperty('right', pinPx, 'important');
+              cleanerPill.style.setProperty('margin-right', '0px', 'important');
+              cleanerPill.style.setProperty('z-index', '2147483645', 'important');
+              if (cleanerPill.parentElement !== document.body) {
+                document.body.appendChild(cleanerPill);
+              }
+            } finally {
+              window.__AGY_FIXING_CLEANER__ = false;
+            }
           }
         }
-        let rawRightOffset = Math.max(138, Math.min(vw - 240, Math.ceil(vw - rightClusterEdge) + 4));
+        let foundCleaner = false;
+        const cleanerCandidates = document.querySelectorAll('button, a, [role="button"], [id*="cleaner" i], [class*="cleaner" i], div[style*="position: fixed"], div[style*="position:fixed"]');
+        for (let i = 0; i < cleanerCandidates.length; i++) {
+          const el = cleanerCandidates[i];
+          if (topLeftNav && (el === topLeftNav || topLeftNav.contains(el) || el.contains(topLeftNav))) continue;
+          if (el.getAttribute('data-ag-titlebar-left') === '1') continue;
+          const r = el.getBoundingClientRect();
+          if (r.top < -2 || r.top > 24 || r.bottom > 48 || r.height < 16 || r.height > 44 || r.width < 32 || r.width > 220) continue;
+          if (r.right < vw - 460 || r.left < vw - 520) continue;
+          const txt = normalizeKey(el.textContent || '');
+          const meta = ((el.id || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
+          const isCleaner = /(?:^|\s)(?:cleaner|پاک‌سازی|پاکسازی|clean)(?:\s|$)/i.test(txt)
+            || /cleaner|پاک‌سازی|پاکسازی/.test(meta);
+          if (isCleaner) {
+            if (r.left < rightClusterEdge) rightClusterEdge = r.left;
+            foundCleaner = true;
+            if (typeof window !== 'undefined') {
+              window.__AGY_LAST_CLEANER_SEEN_AT__ = Date.now();
+              window.__AGY_LAST_CLEANER_OFFSET__ = Math.ceil(vw - r.left) + 10;
+            }
+          }
+        }
+        const nowTs = Date.now();
+        let rawRightOffset = Math.max(138, Math.min(vw - 240, Math.ceil(vw - rightClusterEdge) + 10));
         if (foundCleaner) {
           window.__AGY_NO_CLEANER_TICKS__ = 0;
+          window.__AGY_STABLE_RIGHT_OFFSET__ = rawRightOffset;
         } else {
           window.__AGY_NO_CLEANER_TICKS__ = (window.__AGY_NO_CLEANER_TICKS__ || 0) + 1;
-        }
-        if (!foundCleaner && window.__AGY_NO_CLEANER_TICKS__ <= 1 && window.__AGY_STABLE_RIGHT_OFFSET__ && Math.abs((window.__AGY_LAST_VW__ || 0) - vw) < 8) {
-          rawRightOffset = window.__AGY_STABLE_RIGHT_OFFSET__;
-        } else if (!window.__AGY_STABLE_RIGHT_OFFSET__ || Math.abs(window.__AGY_STABLE_RIGHT_OFFSET__ - rawRightOffset) >= 6 || Math.abs((window.__AGY_LAST_VW__ || 0) - vw) >= 8) {
-          window.__AGY_STABLE_RIGHT_OFFSET__ = rawRightOffset;
+          const sbScroller = document.querySelector('[data-sidebar-scroll-container="true"], [data-testid="conversation-list-sidebar"]');
+          const sbScrolled = Boolean(sbScroller && sbScroller.scrollTop > 0);
+          const recentlySawCleaner = window.__AGY_LAST_CLEANER_OFFSET__
+            && (sbScrolled || (window.__AGY_LAST_CLEANER_SEEN_AT__ && (nowTs - window.__AGY_LAST_CLEANER_SEEN_AT__) < 4000));
+          if (recentlySawCleaner) {
+            rawRightOffset = Math.max(rawRightOffset, Math.min(vw - 240, window.__AGY_LAST_CLEANER_OFFSET__));
+            window.__AGY_STABLE_RIGHT_OFFSET__ = rawRightOffset;
+          } else if (!window.__AGY_STABLE_RIGHT_OFFSET__ || Math.abs(window.__AGY_STABLE_RIGHT_OFFSET__ - rawRightOffset) >= 6 || Math.abs((window.__AGY_LAST_VW__ || 0) - vw) >= 8) {
+            window.__AGY_STABLE_RIGHT_OFFSET__ = rawRightOffset;
+          }
         }
         window.__AGY_LAST_VW__ = vw;
         if (topLeftNav) {
@@ -588,14 +785,34 @@
         }
 
         // Dynamic right-clearance for the single-row chat titlebar so it never collides with top-right icons
-        // on narrow/vertical monitors OR wastes space when the sidebar is wide.
+        // or the Cleaner pill when the sidebar is collapsed, narrow, floating, or wide.
         const tlCluster = document.querySelector('.agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"])');
         if (tlCluster) {
           const tlRect = tlCluster.getBoundingClientRect();
+          const chNow = document.querySelector('[data-ag-chat-header="1"]');
           const sbNode = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-          const sbW = sbNode ? Math.round(sbNode.getBoundingClientRect().width) : 0;
-          const overlap = Math.max(12, Math.ceil((vw - tlRect.left) - sbW) + 8);
-          setVarIf(document.documentElement, '--ag-title-pr', Math.min(340, overlap) + 'px');
+          let sbVisibleW = 0;
+          if (sbNode) {
+            const sr = sbNode.getBoundingClientRect();
+            const scs = typeof getComputedStyle === 'function' ? getComputedStyle(sbNode) : null;
+            if (sr.width >= 40 && sr.left < vw - 20 && (!scs || (scs.display !== 'none' && scs.visibility !== 'hidden'))) {
+              sbVisibleW = Math.max(0, Math.round(vw - sr.left));
+            }
+          }
+          const isSbCollapsed = sbVisibleW < 40;
+          setAttrIf(document.documentElement, 'data-ag-sidebar-collapsed', isSbCollapsed ? '1' : '0');
+          const chRight = (!isSbCollapsed && chNow && chNow.getBoundingClientRect().width > 120)
+            ? chNow.getBoundingClientRect().right
+            : (vw - sbVisibleW);
+          const tlLeftByOffset = (window.__AGY_STABLE_RIGHT_OFFSET__ && tlRect.width > 20)
+            ? (vw - window.__AGY_STABLE_RIGHT_OFFSET__ - tlRect.width)
+            : tlRect.left;
+          const effectiveTlLeft = tlRect.width > 20 ? Math.min(tlRect.left, tlLeftByOffset) : vw;
+          const collapsedPr = tlRect.width > 20 ? Math.max(12, Math.ceil(vw - effectiveTlLeft) + 14) : 12;
+          const overlap = tlRect.width > 20 ? Math.max(12, Math.ceil(chRight - effectiveTlLeft) + 14) : 12;
+          const maxPr = Math.max(440, Math.round(vw * 0.68));
+          setVarIf(document.documentElement, '--ag-tb-collapsed-pr', Math.min(maxPr, collapsedPr) + 'px');
+          setVarIf(document.documentElement, '--ag-title-pr', Math.min(maxPr, overlap) + 'px');
         }
 
         if (appShell) {
@@ -997,6 +1214,86 @@
           if (!popWrap.isConnected) flippedSubmenus.delete(popWrap);
         }
 
+        // 5e-2. In RTL mode, flip ALL Sidebar hover preview cards (conversation / coordinator / agent)
+        //       to open cleanly on the LEFT of the right-hand Sidebar (native code hardcodes side:"right" with collisionAvoidance:"none").
+        const sbEl = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+        if (sbEl) {
+          const sbRect = sbEl.getBoundingClientRect();
+          if (sbRect.width > 80 && sbRect.left > 160) {
+            const positionCardLeftOfSidebar = (popup) => {
+              if (!popup || sbEl.contains(popup)) return;
+              let popWrap = findPopWrap(popup);
+              if (!popWrap) {
+                let c = popup;
+                while (c && c !== document.body && c.parentElement !== document.body) {
+                  const cs = typeof getComputedStyle === 'function' ? getComputedStyle(c) : null;
+                  if (cs && (cs.position === 'fixed' || cs.position === 'absolute') && (c.hasAttribute('data-side') || c.style.transform)) {
+                    popWrap = c;
+                    break;
+                  }
+                  c = c.parentElement;
+                }
+                if (!popWrap) popWrap = popup;
+              }
+              if (!popWrap || popWrap === document.body || sbEl.contains(popWrap)) return;
+              const curShift = parseFloat(popWrap.style.marginLeft) || 0;
+              const qRect = popWrap.getBoundingClientRect();
+              const cardW = popWrap.offsetWidth >= 60 ? popWrap.offsetWidth : qRect.width;
+              if (cardW < 60) return;
+              const rawLeft = qRect.left - curShift;
+              // Only flip cards that Base UI placed on/right-of the right-hand Sidebar
+              if (rawLeft < sbRect.left - 24 && qRect.right <= sbRect.left + 4) return;
+              const targetLeft = Math.max(8, sbRect.left - cardW - 10);
+              const shiftPx = Math.round(targetLeft - rawLeft) + 'px';
+              if (popWrap.getAttribute('data-ag-sidebar-card-left') !== '1') {
+                popWrap.setAttribute('data-ag-sidebar-card-left', '1');
+              }
+              if (popup.getAttribute('data-ag-sidebar-card-left') !== '1') {
+                popup.setAttribute('data-ag-sidebar-card-left', '1');
+                if (enabled) popup.setAttribute('dir', 'rtl');
+              }
+              if (popWrap.style.marginLeft !== shiftPx) {
+                popWrap.style.marginLeft = shiftPx;
+              }
+              if (!popWrap.__agSbCardObs) {
+                popWrap.__agSbCardObs = new MutationObserver(() => {
+                  if (layout !== 'rtl' || !popWrap.isConnected || !sbEl.isConnected) return;
+                  if (popWrap.__agInSbCardSync) return;
+                  popWrap.__agInSbCardSync = true;
+                  try { positionCardLeftOfSidebar(popup); } finally { popWrap.__agInSbCardSync = false; }
+                });
+                popWrap.__agSbCardObs.observe(popWrap, { attributes: true, attributeFilter: ['style', 'data-side'] });
+              }
+            };
+            document.querySelectorAll('[data-hover-card-popup], [data-testid="coordinator-hover-card"], [data-testid="sidebar-agent-hover-card"]').forEach((node) => {
+              const popup = node.matches('[data-hover-card-popup]') ? node : (node.closest('[data-hover-card-popup]') || node);
+              const pr = popup.getBoundingClientRect();
+              if (pr.width > 0 || pr.height > 0) {
+                positionCardLeftOfSidebar(popup);
+                if (typeof requestAnimationFrame === 'function') {
+                  requestAnimationFrame(() => {
+                    if (layout === 'rtl' && popup.isConnected && sbEl.isConnected) {
+                      positionCardLeftOfSidebar(popup);
+                    }
+                  });
+                }
+              }
+            });
+            // Also keep any right-clipped [role="menu"] opened from the right Sidebar inside left of Sidebar
+            document.querySelectorAll('[role="menu"]').forEach((menuEl) => {
+              if (menuEl.closest('#antigravity-ui-popup, [data-testid="model-selector-panel"], [data-testid="model-quota-panel"]')) return;
+              const mr = menuEl.getBoundingClientRect();
+              if (mr.width < 80 || mr.height < 24) return;
+              const mWrap = findPopWrap(menuEl) || menuEl;
+              const curShift = parseFloat(mWrap.style.marginLeft) || 0;
+              const rawLeft = mWrap.getBoundingClientRect().left - curShift;
+              if (rawLeft >= sbRect.left - 16 && rawLeft + mr.width > vw - 6) {
+                positionCardLeftOfSidebar(menuEl);
+              }
+            });
+          }
+        }
+
         // 5f. Also mirror external-link arrow icon next to "طرح پولی"
         document.querySelectorAll('[data-testid="model-selector-plan-locked-item"] svg, [data-testid="model-selector-plan-locked-item"] .material-symbols-outlined').forEach((ic) => {
           const t = normalizeKey(ic.textContent || '');
@@ -1181,9 +1478,15 @@
             sRoot.setAttribute('dir', 'rtl');
           }
         }
-        // Also mirror any native app dialog / settings modal (excluding Antigravity UI popup)
+        // Also mirror any native app dialog / settings modal (excluding Antigravity UI popup & Overview floating panel)
         document.querySelectorAll('[role="dialog"]').forEach((dlg) => {
           if (dlg.closest('#antigravity-ui-popup') || dlg.closest('#antigravity-update-modal')) return;
+          if (dlg.matches('[data-testid="overview-panel-host-overlay"]')) {
+            if (dlg.getAttribute('dir') !== 'rtl' && /[\u0600-\u06FF]/.test(dlg.textContent || '')) {
+              dlg.setAttribute('dir', 'rtl');
+            }
+            return;
+          }
           if (/[\u0600-\u06FF]/.test(dlg.textContent || '')) {
             if (dlg.getAttribute('data-ag-settings-rtl') !== '1') {
               dlg.setAttribute('data-ag-settings-rtl', '1');
@@ -1382,7 +1685,20 @@
             const orig = (originalTextNodes.has(node) && /[\u0600-\u06FF]/.test(curVal))
               ? originalTextNodes.get(node)
               : curVal;
-            const translated = engine.translateText(orig);
+            const peCheck = node.parentElement;
+            const keepModelTermEn = peCheck
+              && (normalizeKey(orig) === 'Orchestrator' || normalizeKey(curVal) === 'هماهنگ‌کننده')
+              && Boolean(peCheck.closest('[data-testid="model-selector-panel"], [data-testid="model-selector-trigger"], [data-testid="model-selector-orchestrator"]'));
+            let translated = keepModelTermEn ? 'Orchestrator' : engine.translateText(orig);
+            if (keepModelTermEn && curVal !== 'Orchestrator') {
+              node.nodeValue = 'Orchestrator';
+              changed = true;
+            }
+            if (translated === orig && normalizeKey(orig) === 'and' && peCheck && peCheck.closest('[data-testid="post-onboarding-terms-body"]')) {
+              const lead = orig.match(/^\s*/)[0];
+              const trail = orig.match(/\s*$/)[0];
+              translated = lead + 'و' + trail;
+            }
             if (translated !== orig) {
               originalTextNodes.set(node, orig);
               trackedNodes.add(node);
@@ -1391,7 +1707,9 @@
                 changed = true;
               }
               const pe = node.parentElement;
-              if (pe && pe.childElementCount === 0 && !pe.hasAttribute('data-ag-fa-ltr') && !pe.closest('[data-ag-keep-ltr="1"]') && !pe.closest('[role="navigation"][aria-label="Sidebar"] [data-ag-row-time="1"]')) {
+              const isActionWithInlineText = pe && (pe.tagName === 'BUTTON' || pe.tagName === 'A') && pe.childElementCount <= 2
+                && !pe.closest('[data-ag-composer-bar="1"], [data-testid="input-box-bottom-toolbar"], .agy-composer-footer, [data-testid="model-selector-trigger"], [role="navigation"][aria-label="Sidebar"], [data-ag-chat-header="1"], [data-ag-left-header="1"], [data-ag-menu-rtl="1"]');
+              if (pe && (pe.childElementCount === 0 || isActionWithInlineText) && !pe.hasAttribute('data-ag-fa-ltr') && !pe.closest('[data-ag-keep-ltr="1"]') && !pe.closest('[role="navigation"][aria-label="Sidebar"] [data-ag-row-time="1"]')) {
                 const tr = normalizeKey(translated);
                 const startsFaOrFaDigit = /^[\u0600-\u06FF\u06F0-\u06F9]/.test(tr);
                 const isBrandDot = /^Google AI Pro/.test(tr);
@@ -1472,7 +1790,7 @@
     }
     function onSashMouseMove(e) {
       if (!sashDragState || e.__agMirrored) return;
-      if (layout !== 'rtl') { sashDragState = null; return; }
+      if (layout !== 'rtl' || e.buttons === 0) { sashDragState = null; return; }
       e.stopImmediatePropagation();
       const mirroredX = Math.round(2 * sashDragState.startX - e.clientX);
       const mirroredScreenX = Math.round(2 * sashDragState.startScreenX - e.screenX);
@@ -1532,12 +1850,93 @@
       };
     }
 
+    let titlebarGuardCleanup = null;
+    let fontsResizeTimer = null;
+    let isDestroyed = false;
+    function attachTitlebarGuard() {
+      if (typeof window === 'undefined' || titlebarGuardCleanup) return;
+      let rafId = 0;
+      const syncNow = () => {
+        if (isDestroyed || layout !== 'rtl') return;
+        if (rafId) return;
+        const run = () => {
+          rafId = 0;
+          if (isDestroyed || layout !== 'rtl') return;
+          try { applyRtlMirrorMarkers(); } catch {}
+        };
+        rafId = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : setTimeout(run, 16);
+      };
+      const onResize = () => syncNow();
+      window.addEventListener('resize', onResize, { passive: true });
+      const sidebarTimers = [];
+      const onDocClick = (e) => {
+        if (isDestroyed || layout !== 'rtl') return;
+        const t = e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        if (t.closest('button[data-testid="sidebar-toggle"], button[data-testid="toggle-aux-sidebar"], button[data-testid="toggle-maximize-pane"]')) {
+          syncNow();
+          [60, 180, 340].forEach((ms) => {
+            const id = setTimeout(() => { if (!isDestroyed) syncNow(); }, ms);
+            sidebarTimers.push(id);
+          });
+        }
+      };
+      document.addEventListener('click', onDocClick, false);
+      let ro = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        try {
+          ro = new ResizeObserver(() => syncNow());
+          const ch0 = document.querySelector('[data-ag-chat-header="1"]');
+          const sb0 = document.querySelector('[role="navigation"][aria-label="Sidebar"]');
+          if (ch0) ro.observe(ch0);
+          if (sb0) ro.observe(sb0);
+          if (document.body) ro.observe(document.body);
+        } catch {}
+      }
+      const timerId = setInterval(() => {
+        if (isDestroyed || document.hidden) return;
+        if (layout === 'rtl') syncNow();
+        else if (enabled) { try { positionCleanerForLtr(); } catch {} }
+      }, 500);
+      titlebarGuardCleanup = () => {
+        try { window.removeEventListener('resize', onResize); } catch {}
+        try { document.removeEventListener('click', onDocClick, false); } catch {}
+        try { if (ro) ro.disconnect(); } catch {}
+        sidebarTimers.forEach((id) => { try { clearTimeout(id); } catch {} });
+        sidebarTimers.length = 0;
+        try { clearInterval(timerId); } catch {}
+        if (rafId) {
+          try {
+            if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+            else clearTimeout(rafId);
+          } catch {}
+          rafId = 0;
+        }
+        titlebarGuardCleanup = null;
+      };
+    }
+
     function start() {
       if (typeof document === 'undefined' || !document.body) return;
+      isDestroyed = false;
       cleanupLayoutMarkers();
       syncHtmlFlag();
       attachSashMirror();
       attachSubmenuSafeGuard();
+      attachTitlebarGuard();
+      if (enabled && typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+        try {
+          document.fonts.ready.then(() => {
+            if (isDestroyed || typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+            if (fontsResizeTimer) clearTimeout(fontsResizeTimer);
+            fontsResizeTimer = setTimeout(() => {
+              fontsResizeTimer = null;
+              if (isDestroyed) return;
+              try { window.dispatchEvent(new Event('resize')); } catch {}
+            }, 120);
+          });
+        } catch {}
+      }
       if (enabled) {
         walkAndApply(document.body);
         markChatLtrChips();
@@ -1553,7 +1952,15 @@
         for (const m of mutations) {
           if (m.type === 'childList') {
             for (const added of m.addedNodes) {
-              if (added.nodeType === 1) schedule(added);
+              if (added.nodeType === 1) {
+                if (!window.__AGY_FIXING_CLEANER__ && (added.id === 'ag-cleaner-pill' || (added.querySelector && added.querySelector('#ag-cleaner-pill')))) {
+                  try {
+                    if (layout === 'rtl') applyRtlMirrorMarkers();
+                    else if (enabled) positionCleanerForLtr();
+                  } catch {}
+                }
+                schedule(added);
+              }
               else if (added.nodeType === 3 && added.parentElement) schedule(added.parentElement);
             }
           } else if (m.type === 'characterData' && m.target && m.target.parentElement) {
@@ -1621,8 +2028,16 @@
       if (window.__AGY_SASH_MIRROR_CLEANUP__) {
         try { window.__AGY_SASH_MIRROR_CLEANUP__(); } catch {}
       }
+      isDestroyed = true;
+      if (fontsResizeTimer) {
+        try { clearTimeout(fontsResizeTimer); } catch {}
+        fontsResizeTimer = null;
+      }
       if (window.__AGY_SUBMENU_GUARD_CLEANUP__) {
         try { window.__AGY_SUBMENU_GUARD_CLEANUP__(); } catch {}
+      }
+      if (titlebarGuardCleanup) {
+        try { titlebarGuardCleanup(); } catch {}
       }
       sashDragState = null;
       if (observer) {
