@@ -2050,6 +2050,92 @@ function generateScriptParts(c) {
       }
     `;
   }
+  /* Scroll-safe chat container rules (prevents overlap between Persian chat turns & "انجام کار در ...") */
+  extraFontRules += `
+    [data-testid="conversation-view"] {
+      min-height: 0 !important;
+    }
+    [data-testid="conversation-view"] [data-turn-content],
+    [data-testid="conversation-view"] [data-markdown-virtualized],
+    [data-testid="conversation-view"] div.bleed-contain,
+    [data-testid="conversation-view"] div:has(> [data-testid="worked-for-collapsible"]) {
+      flex-shrink: 0 !important;
+    }
+    [data-testid="conversation-view"] [data-markdown-virtualized] {
+      overflow-anchor: none !important;
+    }
+    [data-testid="conversation-view"] [data-turn-content],
+    [data-testid="conversation-view"] div:has(> [data-testid="worked-for-collapsible"]) {
+      position: relative !important;
+    }
+    [data-testid="conversation-view"] [data-turn-content] {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    [data-testid="conversation-view"] [class*="overflow-y-auto"],
+    [data-testid="conversation-view"] [class*="overflow-auto"] {
+      overflow-anchor: auto !important;
+      overscroll-behavior-y: contain !important;
+      min-height: 0 !important;
+    }
+    [data-testid="user-input-step"],
+    [data-testid="user-input-step"] [data-testid="user-message-actions"] {
+      overflow: visible !important;
+    }
+    /* Keep composer drop highlight filling the full card in ALL themes */
+    [data-testid="input-card-drag-highlight"] {
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: 5000 !important;
+      pointer-events: none !important;
+      border-radius: inherit !important;
+    }
+    html[data-ag-fa="1"] [data-testid="input-card-drag-highlight"],
+    html[data-ag-layout="rtl"] [data-testid="input-card-drag-highlight"] {
+      direction: rtl !important;
+      text-align: right !important;
+    }
+    /* Mirror full-screen file-drag tint in RTL so it covers the Chat/Home pane instead of shifting over the right Sidebar */
+    html[data-ag-layout="rtl"] [data-testid="conversation-view-drag-tint"] {
+      left: var(--aux-pane-width, 0px) !important;
+      right: var(--sidebar-width, 0px) !important;
+    }
+    /* Natural RTL rendering & punctuation for home-screen greeting */
+    html[data-ag-fa="1"] [data-testid="home-greeting"] {
+      direction: rtl !important;
+      unicode-bidi: plaintext !important;
+      text-align: center !important;
+    }
+    /* Mixed Persian/English action buttons with leading icon or spinner (e.g. "ادامه با Google") */
+    html[data-ag-fa="1"] button[data-ag-fa-rtl="1"],
+    html[data-ag-fa="1"] a[data-ag-fa-rtl="1"],
+    html[data-ag-fa="1"] .entrance-auth-panel button {
+      direction: rtl !important;
+      unicode-bidi: plaintext !important;
+    }
+    /* Natural RTL alignment & BiDi isolation for "Before you get started" onboarding/terms modal */
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] {
+      direction: rtl !important;
+      text-align: right !important;
+      unicode-bidi: plaintext !important;
+    }
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] h2,
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] p,
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] li,
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] label,
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] span {
+      direction: rtl !important;
+      unicode-bidi: plaintext !important;
+    }
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] h2,
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] h2 + p {
+      text-align: center !important;
+    }
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] ul span,
+    html[data-ag-fa="1"] [data-testid="post-onboarding-terms-body"] label span {
+      text-align: right !important;
+    }
+  `;
 
 
 
@@ -2121,6 +2207,42 @@ function generateScriptParts(c) {
 
 
 
+  const persianUiCommonCSS = c.uiLang === 'fa' ? `
+      /* Shared Persian UI guards (active in BOTH FA-LTR and FA-RTL; zero effect on native English LTR) */
+      html[data-ag-fa="1"] #ag-cleaner-pill,
+      html[data-ag-fa="1"] #ag-cleaner-pill.ag-pill-floating {
+        position: fixed !important;
+        top: 12px !important;
+        left: auto !important;
+        right: var(--ag-cleaner-right, 260px) !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        z-index: 2147483645 !important;
+        -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
+      }
+      html[data-ag-fa="1"] [data-testid="model-selector-trigger"],
+      html[data-ag-fa="1"] button:has([data-testid="model-selector-trigger-label"]) {
+        direction: ltr !important;
+      }
+      html[data-ag-fa="1"] [data-testid="model-selector-trigger-label"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+      html[data-ag-fa="1"] [data-testid="model-selector-trigger-label"] > span {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: inline-block !important;
+      }
+      html[data-ag-fa="1"] [data-ag-fa-ltr="1"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+      }
+  ` : '';
+
   const mirroredLayoutCSS = c.uiLayout === 'rtl' ? `
       /* === MIRRORED FULL-RTL LAYOUT MODE (only when user picks "راست‌چین (آینه)") ===
          DEDICATED 40px TITLEBAR ARCHITECTURE:
@@ -2135,16 +2257,16 @@ function generateScriptParts(c) {
         box-sizing: border-box !important;
       }
       html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] div[class*="@container/titlebar"] {
-        padding-left: 44px !important;
+        padding-left: var(--ag-left-tab-pl, 78px) !important;
         padding-right: var(--ag-title-pr, 124px) !important;
         box-sizing: border-box !important;
       }
 
-      /* Top-left logo + [sidebar-toggle, back, forward, search] cluster moved cleanly right next to window controls */
+      /* Top-left logo + [sidebar-toggle, back, forward, search] cluster moved cleanly right next to window controls / Cleaner */
       html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0:has(button[data-testid="sidebar-toggle"]) {
         position: fixed !important;
         left: auto !important;
-        right: 108px !important;
+        right: var(--ag-tb-right-offset, 148px) !important;
         top: 0 !important;
         height: 46px !important;
         padding-left: 0 !important;
@@ -2173,11 +2295,13 @@ function generateScriptParts(c) {
         transform: scaleX(-1) !important;
       }
 
-      /* Top-right controls wrapper: remove opaque canvas box over New Conversation; pin aux toggle to top-left */
+      /* Top-right controls wrapper: elevate stacking context ABOVE chat-header (z-65) so [◧]/[⛶] stay visible,
+         keep wrapper & aria-hidden 73px spacer completely non-blocking so [⋮]/[📄] remain clickable! */
       html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 {
         background: transparent !important;
         background-color: transparent !important;
         pointer-events: none !important;
+        z-index: 90 !important;
       }
       html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 [data-testid="window-controls-reserve"] {
         background: transparent !important;
@@ -2189,14 +2313,31 @@ function generateScriptParts(c) {
         top: 0 !important;
         left: 10px !important;
         right: auto !important;
+        width: auto !important;
         height: 46px !important;
         background: transparent !important;
         background-color: transparent !important;
-        pointer-events: auto !important;
+        pointer-events: none !important;
         display: flex !important;
         align-items: center !important;
-        z-index: 60 !important;
+        z-index: 90 !important;
         -webkit-app-region: no-drag !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 > div:has(> button[data-testid="toggle-aux-sidebar"]) > div[aria-hidden="true"] {
+        display: none !important;
+        width: 0 !important;
+        pointer-events: none !important;
+      }
+      html[data-ag-layout="rtl"] button[data-testid="toggle-aux-sidebar"] svg,
+      html[data-ag-layout="rtl"] button[data-testid="toggle-maximize-pane"] svg {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.right-0 > div:has(> button[data-testid="toggle-aux-sidebar"]) > button {
+        pointer-events: auto !important;
+        -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
       }
 
       /* Swap Chat & Browser/Overview/Side Panel in mirrored RTL mode so RIGHT -> LEFT order is:
@@ -2207,7 +2348,8 @@ function generateScriptParts(c) {
       }
 
       /* Dedicated fixed top-bar action clusters (pinned cleanly inside the 40px band above app-shell) */
-      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"] {
+      html[data-ag-layout="rtl"] [data-ag-titlebar-left="1"],
+      html[data-ag-layout="rtl"] .agy-inset-shell > div.absolute.left-0.top-0[data-ag-titlebar-left="1"] {
         position: fixed !important;
         top: 0 !important;
         height: 40px !important;
@@ -2237,36 +2379,191 @@ function generateScriptParts(c) {
         left: 8px !important;
         height: 46px !important;
         width: 30px !important;
-        z-index: 60 !important;
+        z-index: 68 !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        pointer-events: auto !important;
         -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
       }
       html[data-ag-layout="rtl"] button[data-ag-tb-max="1"] {
         position: fixed !important;
         top: 0 !important;
         left: 42px !important;
-        height: 40px !important;
+        height: 46px !important;
         width: 30px !important;
-        z-index: 60 !important;
+        z-index: 68 !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        pointer-events: auto !important;
         -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
       }
 
       /* Chat header sits cleanly BELOW the 40px titlebar band — fixed 12px padding, ZERO dynamic transition! */
+      /* Keep top header isolated above scrollbars/sash & avoid sash bleeding across top bar icons */
+      html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has([data-testid="sidebar-sash"]),
+      html[data-ag-layout="rtl"] [data-testid="sidebar-sash"] {
+        z-index: 10 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] {
+        isolation: isolate !important;
+      }
+      html[data-ag-layout="rtl"] div:has(> [data-ag-chat-header="1"]),
+      html[data-ag-layout="rtl"] [data-testid="side-panel-drag-spacer"] {
+        -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="side-panel-drag-spacer"] {
+        pointer-events: none !important;
+      }
       html[data-ag-layout="rtl"] [data-ag-chat-header="1"] {
-        padding-left: 12px !important;
-        padding-right: 12px !important;
+        position: relative !important;
+        z-index: 65 !important;
+        padding-left: var(--ag-left-tab-pl, 44px) !important;
+        padding-right: var(--ag-title-pr, 156px) !important;
         box-sizing: border-box !important;
         flex-direction: row-reverse !important;
         direction: ltr !important;
-        overflow: hidden !important;
+        overflow: visible !important;
         min-width: 0 !important;
         gap: 6px !important;
         transition: none !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
+      }
+      html[data-ag-layout="rtl"][data-ag-sidebar-collapsed="1"] [data-ag-chat-header="1"],
+      html[data-ag-layout="rtl"][data-ag-sidebar-collapsed="1"] [data-testid="aux-pane-split"] div[class*="@container/titlebar"] {
+        padding-right: max(var(--ag-title-pr, 412px), var(--ag-tb-collapsed-pr, 412px)) !important;
+      }
+      [data-ag-chat-header="1"] [data-testid="pane-titlebar-toolbar"] {
+        position: relative !important;
+        z-index: 70 !important;
+        pointer-events: auto !important;
+        -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
+      }
+      button[data-testid="toggle-overview-panel"],
+      button[data-testid="toggle-overview-panel"] *,
+      button[data-testid="titlebar-more-actions"],
+      button[data-testid="titlebar-more-actions"] *,
+      [data-ag-chat-header="1"] [data-testid="pane-titlebar-toolbar"] *,
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] button,
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] button *,
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] [role="button"],
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] [role="button"] * {
+        -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
+      }
+      button[data-testid="toggle-overview-panel"],
+      button[data-testid="titlebar-more-actions"] {
+        position: relative !important;
+        z-index: 75 !important;
+        pointer-events: auto !important;
+      }
+      /* Fix Overview panel ("نمای کلی") stuck at opacity:0/scale(0.95) after opening in RTL/themes,
+         and ensure crisp fade-out on close across ALL themes & layouts */
+      [data-testid="overview-panel-host-overlay"]:not([data-ending-style]),
+      [data-testid="overview-panel-host-gutter"]:not([data-ending-style]),
+      [data-testid="overview-panel-host-sibling"]:not([data-ending-style]) {
+        opacity: 1 !important;
+        transform: translateY(0) scale(1) !important;
+        pointer-events: auto !important;
+        visibility: visible !important;
+        transition: opacity 160ms ease, transform 160ms ease !important;
+      }
+      /* Mirror Dve() 336px overview-panel reservation ONCE on conversation-view (LEFT side),
+         and neutralize ALL nested 336px offsets so chat never double-shifts to 672px or clips under the right Sidebar! */
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"][style*="padding-right: 336px"],
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"][style*="padding-right:336px"],
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"][data-overview-gutter-reserve="true"],
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host"]:has(:is([data-testid="overview-panel-host-sibling"], [data-testid="overview-panel-host-gutter"]):not([data-ending-style])) [data-testid="conversation-view"] {
+        padding-right: 0 !important;
+        padding-left: 336px !important;
+        box-sizing: border-box !important;
+        transition: padding-left 280ms var(--ease-expo-out, ease) !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"]:not([style*="padding-right: 336px"]):not([data-overview-gutter-reserve="true"]) {
+        transition: padding-left 280ms var(--ease-expo-out, ease) !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [style*="margin-right"][style*="336px"] {
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [style*="padding-right"][style*="336px"] {
+        padding-right: 1rem !important;
+        padding-left: 1rem !important;
+        box-sizing: border-box !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [style*="right:"][style*="336px"],
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [style*="right: calc(336px"] {
+        right: 1rem !important;
+        left: 1rem !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [style*="margin-left"][style*="168px"],
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"] [style*="margin-left"][style*="336px"] {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        transition: none !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="conversation-view"][data-overview-gutter-reserve="true"] .md-table-bleed .md-table-host[data-width-mode] {
+        --md-table-end-reserve: 0px !important;
+      }
+      /* Move floating Overview panel ("نمای کلی") to the LEFT under its toggle button in mirrored RTL mode,
+         with clean RTL row alignment (label right, badges/chevrons left) */
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-overlay"],
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-gutter"],
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-sibling"] {
+        right: auto !important;
+        left: 8px !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        transform-origin: top left !important;
+        direction: rtl !important;
+        text-align: right !important;
+        overflow: hidden !important;
+      }
+      html[data-ag-layout="rtl"] :is([data-testid="overview-panel-host-overlay"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-sibling"]) .text-left,
+      html[data-ag-layout="rtl"] :is([data-testid="overview-panel-host-overlay"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-sibling"]) button,
+      html[data-ag-layout="rtl"] :is([data-testid="overview-panel-host-overlay"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-sibling"]) [role="button"] {
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] :is([data-testid="overview-panel-host-overlay"], [data-testid="overview-panel-host-gutter"], [data-testid="overview-panel-host-sibling"]) .pr-1\\.5 {
+        padding-right: 0.25rem !important;
+        padding-left: 0.375rem !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-overlay"][data-cards-overlay="true"],
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-gutter"][data-cards-overlay="true"],
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-sibling"][data-cards-overlay="true"] {
+        left: 0 !important;
+        margin-top: -8px !important;
+        margin-left: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="battle-overview-dropdown"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-overlay"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-gutter"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-testid="overview-panel-host-sibling"] .ml-auto,
+      html[data-ag-layout="rtl"] [data-testid="battle-overview-dropdown"] .ml-auto {
+        margin-left: 0 !important;
+        margin-right: auto !important;
+      }
+      [data-testid="overview-panel-host-overlay"][data-ending-style],
+      [data-testid="overview-panel-host-gutter"][data-ending-style],
+      [data-testid="overview-panel-host-sibling"][data-ending-style] {
+        opacity: 0 !important;
+        transform: translateY(-6px) scale(0.96) !important;
+        pointer-events: none !important;
+        transition: opacity 140ms ease, transform 140ms ease !important;
       }
       html[data-ag-layout="rtl"] [data-ag-chat-header="1"] > * {
         min-width: 0 !important;
@@ -2286,10 +2583,27 @@ function generateScriptParts(c) {
         box-shadow: none !important;
         border: none !important;
       }
+      /* Keep external #ag-cleaner-pill locked ONLY when Persian UI or RTL layout is active
+         (zero effect on native English LTR!) so Cleaner's 2500ms timer can NEVER jump it over [⋮] [📄] [◧] [⛶]! */
+      html[data-ag-layout="rtl"] #ag-cleaner-pill,
+      html[data-ag-layout="rtl"] #ag-cleaner-pill.ag-pill-floating,
+      html[data-ag-fa="1"] #ag-cleaner-pill,
+      html[data-ag-fa="1"] #ag-cleaner-pill.ag-pill-floating {
+        position: fixed !important;
+        top: 12px !important;
+        left: auto !important;
+        right: var(--ag-cleaner-right, 260px) !important;
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        z-index: 2147483645 !important;
+        -webkit-app-region: no-drag !important;
+        app-region: no-drag !important;
+      }
 
       /* Browser/Side Panel tab bar sits cleanly BELOW the 46px titlebar band (scoped to avoid colliding with top-left header!) */
+      html[data-ag-layout="rtl"] div:has(> [data-testid="side-panel-tab-strip-scroller"]),
       html[data-ag-layout="rtl"] [data-testid="aux-pane-split"] [data-ag-left-header="1"] {
-        padding-left: 8px !important;
+        padding-left: var(--ag-left-tab-pl, 78px) !important;
         padding-right: 8px !important;
         box-sizing: border-box !important;
         direction: ltr !important;
@@ -2316,9 +2630,16 @@ function generateScriptParts(c) {
         scrollbar-width: none !important;
       }
       html[data-ag-layout="rtl"] [data-ag-chat-header="1"] > div:first-child {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
         justify-content: flex-end !important;
         direction: ltr !important;
         text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-chat-header="1"] > div:first-child * {
+        min-width: 0 !important;
       }
 
       /* Explicit native LTR guard for FA-LTR mode so no stale direction leaks */
@@ -2720,6 +3041,53 @@ function generateScriptParts(c) {
         unicode-bidi: plaintext !important;
         text-align: right !important;
       }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] div:has(> label[for*="__write_in__"]) {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding-top: 6px !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] label[for*="__write_in__"] {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        align-items: center !important;
+      }
+      html[data-ag-layout="rtl"] [data-ag-ask-card="1"] div:has(> [data-testid="interaction-continue-button"]) {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        margin-left: 0 !important;
+        margin-right: auto !important;
+        flex-shrink: 0 !important;
+      }
+      html:has([data-ag-ask-card="1"]) #agy-chat-nav-bar,
+      html:has([data-ag-ask-card="1"]) .agy-turn-nav {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      [data-ag-ask-card="1"] [data-testid="interaction-continue-button"] {
+        color: #ffffff !important;
+        background: var(--primary, #0a84ff) !important;
+        opacity: 1 !important;
+      }
+      [data-ag-ask-card="1"] [data-testid="interaction-continue-button"]:disabled {
+        opacity: 0.72 !important;
+        color: rgba(255, 255, 255, 0.92) !important;
+        background: color-mix(in srgb, var(--primary, #0a84ff) 62%, #1f2937) !important;
+      }
+      [data-ag-ask-card="1"] [data-testid="interaction-continue-button"] > span {
+        color: inherit !important;
+        opacity: 0.85 !important;
+      }
+      [data-ag-ask-card="1"] [data-testid="interaction-skip-button"] {
+        color: #cbd5e1 !important;
+      }
+      html[data-ag-color-scheme="light"] [data-ag-ask-card="1"] [data-testid="interaction-skip-button"] {
+        color: #334155 !important;
+      }
       html[data-ag-layout="rtl"] [data-ag-ask-card="1"] [data-testid="ask-question-writein"]::placeholder {
         text-align: right !important;
       }
@@ -2734,6 +3102,11 @@ function generateScriptParts(c) {
         opacity: 0.14 !important;
         pointer-events: none !important;
         z-index: 10 !important;
+      }
+      html[data-ag-layout="rtl"] body:has([data-ag-ask-card="1"]) [data-testid="holiday-snow-overlay"] {
+        opacity: 0.10 !important;
+        pointer-events: none !important;
+        z-index: 2 !important;
       }
       html[data-ag-layout="rtl"] [data-testid="holiday-snow-overlay"] {
         z-index: 2 !important;
@@ -2844,17 +3217,26 @@ function generateScriptParts(c) {
       html[data-ag-layout="rtl"] [data-testid="input-box-bottom-toolbar"] button[aria-label*="ارسال"] svg {
         transform: none !important;
       }
-      /* Model selector trigger pill matches native LTR order */
+      /* Model selector trigger pill matches native LTR order with crisp spacing (never reverses/merges labels) */
       html[data-ag-layout="rtl"] [data-testid="model-selector-trigger"],
-      html[data-ag-layout="rtl"] button:has([data-testid="model-selector-trigger-label"]) {
+      html[data-ag-layout="rtl"] button:has([data-testid="model-selector-trigger-label"]),
+      html[data-ag-fa="1"] [data-testid="model-selector-trigger"],
+      html[data-ag-fa="1"] button:has([data-testid="model-selector-trigger-label"]) {
         direction: ltr !important;
       }
-      html[data-ag-layout="rtl"] [data-testid="model-selector-trigger-label"] {
+      html[data-ag-layout="rtl"] [data-testid="model-selector-trigger-label"],
+      html[data-ag-fa="1"] [data-testid="model-selector-trigger-label"] {
         direction: ltr !important;
-        unicode-bidi: plaintext !important;
+        unicode-bidi: isolate !important;
         display: inline-flex !important;
         align-items: center !important;
-        gap: 5px !important;
+        gap: 6px !important;
+      }
+      html[data-ag-layout="rtl"] [data-testid="model-selector-trigger-label"] > span,
+      html[data-ag-fa="1"] [data-testid="model-selector-trigger-label"] > span {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: inline-block !important;
       }
       html[data-ag-layout="rtl"] [data-testid="changed-files-card-header"] {
         direction: rtl !important;
@@ -3043,12 +3425,23 @@ function generateScriptParts(c) {
         box-sizing: border-box !important;
         overflow: hidden !important;
       }
-      /* Only add a subtle divider line in default (non-floating-theme) mode */
+      /* Only add a subtle divider line in docked (non-floating) default mode */
+      ${!c.floatingSidebar ? `
       html[data-ag-layout="rtl"]:not([data-ag-global-theme]) [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"],
       html[data-ag-layout="rtl"][data-ag-global-theme="default"] [data-testid="sidebar-split"] [role="navigation"][aria-label="Sidebar"] {
         border-right: none !important;
         border-left: 1px solid var(--sidebar-border, rgba(255, 255, 255, 0.1)) !important;
       }
+      ` : `
+      html[data-ag-layout="rtl"]:not([data-ag-global-theme]) [data-testid="sidebar-split"] > div:has([data-testid="sidebar-sash"]),
+      html[data-ag-layout="rtl"][data-ag-global-theme="default"] [data-testid="sidebar-split"] > div:has([data-testid="sidebar-sash"]),
+      html[data-ag-layout="rtl"]:not([data-ag-global-theme]) [data-testid="sidebar-split"] > div:has([data-testid="sidebar-sash"])::before,
+      html[data-ag-layout="rtl"][data-ag-global-theme="default"] [data-testid="sidebar-split"] > div:has([data-testid="sidebar-sash"])::before {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      `}
       /* Prevent hard shadow clipping on the floating sidebar's left edge in mirrored mode */
       html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has(> [role="navigation"][aria-label="Sidebar"]),
       html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has([role="navigation"][aria-label="Sidebar"]) {
@@ -3074,9 +3467,53 @@ function generateScriptParts(c) {
         text-align: right !important;
         gap: 8px !important;
       }
+      /* Keep virtualized Sidebar scroller strictly LTR-anchored with ZERO horizontal drift/clipping in RTL,
+         while keeping every section header & conversation row RTL inside exact box bounds */
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-list-sidebar"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-sidebar-scroll-container="true"] {
+        direction: ltr !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        scrollbar-gutter: stable !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-list-sidebar"] > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-sidebar-section-drop-id],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="section-header"],
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[style*="position: sticky"] {
+        direction: rtl !important;
+        text-align: right !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        overflow: hidden !important;
+      }
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] div[class*="pl-5"]:has([data-testid="conversation-row-sidebar"]) {
         padding-left: 0 !important;
         padding-right: 4px !important;
+      }
+      /* Mirrored Sidebar hover preview cards (opened cleanly on the LEFT of the right Sidebar) */
+      html[data-ag-layout="rtl"] [data-hover-card-popup][data-ag-sidebar-card-left="1"] {
+        direction: rtl !important;
+        text-align: right !important;
+      }
+      html[data-ag-layout="rtl"] [data-hover-card-popup][data-ag-sidebar-card-left="1"] * {
+        unicode-bidi: plaintext;
       }
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] {
         direction: rtl !important;
@@ -3085,10 +3522,22 @@ function generateScriptParts(c) {
         align-items: center !important;
         justify-content: space-between !important;
         width: 100% !important;
-        padding-right: 8px !important;
-        padding-left: 6px !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        padding-right: 10px !important;
+        padding-left: 8px !important;
         gap: 4px !important;
         box-sizing: border-box !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="section-header"] {
+        padding-inline: 8px !important;
+        box-sizing: border-box !important;
+      }
+      html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] [data-testid="sidebar-row-shortcut-badge"] {
+        right: auto !important;
+        left: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 1.5rem !important;
       }
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] > a {
         flex: 1 1 0% !important;
@@ -3195,22 +3644,38 @@ function generateScriptParts(c) {
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
       html[data-ag-layout="rtl"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"] {
-        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 7%, var(--sb-bg, #ffffff)) 25%, color-mix(in srgb, var(--primary) 7%, var(--sb-bg, #ffffff)) 100%) !important;
+        right: auto !important;
+        left: 4px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 18px !important;
+        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 7%, var(--sb-header-bg, #ffffff)) 28%, color-mix(in srgb, var(--primary) 7%, var(--sb-header-bg, #ffffff)) 100%) !important;
       }
+      html[data-ag-layout="rtl"][data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"][data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
+      html[data-ag-layout="rtl"][data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
+      html[data-ag-layout="rtl"][data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"],
       html[data-ag-layout="rtl"].theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
       html[data-ag-layout="rtl"].dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
       html[data-ag-layout="rtl"] .theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
       html[data-ag-layout="rtl"] .dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
       html[data-ag-layout="rtl"] .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
       html[data-ag-layout="rtl"] .dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions {
-        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 14%, #18181b) 25%, color-mix(in srgb, var(--primary) 14%, #18181b) 100%) !important;
+        background: linear-gradient(270deg, transparent 0%, color-mix(in srgb, var(--primary) 14%, var(--sb-header-bg, #18181b)) 28%, color-mix(in srgb, var(--primary) 14%, var(--sb-header-bg, #18181b)) 100%) !important;
       }
-      /* Clean RTL bullet list indentation in chat */
-      html[data-ag-layout="rtl"] ul:not([role="tablist"]):not([role="menu"]):not([class*="flex"]),
+      /* Clean RTL bullet & ordered list indentation in chat */
+      html[data-ag-layout="rtl"] ul:not([role="tablist"]):not([role="menu"]):not([class*="flex"]) {
+        direction: rtl !important;
+        padding-right: 1.6rem !important;
+        padding-left: 0 !important;
+        list-style-position: outside !important;
+      }
       html[data-ag-layout="rtl"] ol:not([role="tablist"]):not([role="menu"]):not([class*="flex"]) {
         direction: rtl !important;
-        padding-right: 1.45rem !important;
+        padding-right: 1.85rem !important;
         padding-left: 0 !important;
+        list-style-position: outside !important;
       }
       html[data-ag-layout="rtl"] #antigravity-ui-sidebar-btn {
         direction: rtl !important;
@@ -3268,9 +3733,9 @@ function generateScriptParts(c) {
 
     [data-testid="ask-question-option-hover-card"],
 
-    label[htmlFor*="__write_in__"],
+    label[for*="__write_in__"],
 
-    label[htmlFor*="__write_in__"] * {
+    label[for*="__write_in__"] * {
 
       direction: rtl !important;
 
@@ -3946,6 +4411,7 @@ function generateScriptParts(c) {
       ${smartRtlCSS}
 
       ${forceRtlCSS}
+      ${persianUiCommonCSS}
       ${mirroredLayoutCSS}
 
 /* Multi-Choice Questions (ask_question) BiDi & RTL Support */
@@ -3962,7 +4428,7 @@ function generateScriptParts(c) {
 
       [data-testid="ask-question-writein"],
 
-      label[htmlFor*="__write_in__"] span {
+      label[for*="__write_in__"] span {
 
         unicode-bidi: plaintext !important;
 
@@ -4014,11 +4480,11 @@ function generateScriptParts(c) {
 
 
 
-      label[htmlFor*="__write_in__"][dir="rtl"],
+      label[for*="__write_in__"][dir="rtl"],
 
-      label[htmlFor*="__write_in__"]:dir(rtl),
+      label[for*="__write_in__"]:dir(rtl),
 
-      [dir="rtl"] label[htmlFor*="__write_in__"] {
+      [dir="rtl"] label[for*="__write_in__"] {
 
         direction: rtl !important;
 
@@ -4030,11 +4496,23 @@ function generateScriptParts(c) {
 
       /* RTL List Indent */
 
-      ul:not(#_)[dir="rtl"], ol:not(#_)[dir="rtl"], [dir="rtl"] ul:not(#_), [dir="rtl"] ol:not(#_) {
+      ul:not(#_)[dir="rtl"], [dir="rtl"] ul:not(#_) {
 
         padding-left: 0 !important;
 
-        padding-right: 1.25rem !important;
+        padding-right: 1.6rem !important;
+
+        list-style-position: outside !important;
+
+      }
+
+      ol:not(#_)[dir="rtl"], [dir="rtl"] ol:not(#_) {
+
+        padding-left: 0 !important;
+
+        padding-right: 1.85rem !important;
+
+        list-style-position: outside !important;
 
       }
 
@@ -4135,6 +4613,11 @@ function generateScriptParts(c) {
         white-space: nowrap !important;
         max-width: 100% !important;
         direction: rtl !important;
+        unicode-bidi: isolate !important;
+      }
+      [data-ag-fa-ltr="1"] {
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
       }
 
       /* Pill in Normal View */
@@ -4221,6 +4704,7 @@ function generateScriptParts(c) {
       .markdown-body pre:not([data-agy-code-rtl="true"]) *:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *),
       .markdown-body code:not([data-agy-code-rtl="true"]):not([data-agy-code-rtl="true"] *) *,
 
+      .code-line, .code-line *,
       .monaco-editor, .monaco-editor * {
 
         unicode-bidi: isolate !important;
@@ -4841,6 +5325,52 @@ function generateScriptParts(c) {
 
       }
 
+      /* Prevent long file/media chips (e.g. .mp4 links/buttons) from overflowing into adjacent columns */
+      .md-table-scroll td,
+      .md-table-scroll th,
+      div[data-md-table] td,
+      div[data-md-table] th,
+      [data-testid="conversation-view"] table td,
+      [data-testid="conversation-view"] table th {
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        overflow-wrap: break-word !important;
+      }
+
+      .md-table-scroll td :is(a, button, [role="button"], .inline-flex, [data-ag-fa-ltr="1"], code),
+      div[data-md-table] td :is(a, button, [role="button"], .inline-flex, [data-ag-fa-ltr="1"], code),
+      [data-testid="conversation-view"] table td :is(a, button, [role="button"], .inline-flex, [data-ag-fa-ltr="1"], code) {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        vertical-align: middle !important;
+      }
+
+      .md-table-scroll td :is(a, button, [role="button"], .inline-flex) :is(span, div),
+      div[data-md-table] td :is(a, button, [role="button"], .inline-flex) :is(span, div),
+      [data-testid="conversation-view"] table td :is(a, button, [role="button"], .inline-flex) :is(span, div) {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      .md-table-scroll td :is(a, button, [role="button"], .inline-flex) svg,
+      div[data-md-table] td :is(a, button, [role="button"], .inline-flex) svg,
+      [data-testid="conversation-view"] table td :is(a, button, [role="button"], .inline-flex) svg {
+        flex-shrink: 0 !important;
+      }
+
+      .md-table-scroll td code,
+      div[data-md-table] td code,
+      [data-testid="conversation-view"] table td code {
+        unicode-bidi: isolate !important;
+        overflow-wrap: anywhere !important;
+        white-space: break-spaces !important;
+      }
+
 
 
       /* --- 5. ARTIFACT CARDS --- */
@@ -5109,8 +5639,7 @@ function generateScriptParts(c) {
           border: none !important;
         }
 
-        /* Invisible Resizer Sash & Vertical Border Line flush with Floating Island edge */
-
+      /* Invisible Resizer Sash & Vertical Border Line flush with Floating Island edge */
         [data-testid="sidebar-split"] > div:nth-child(2),
         div.flex-shrink-0:has([data-testid="sidebar-sash"]),
         div[class*="bg-border"]:has([data-testid="sidebar-sash"]),
@@ -5122,6 +5651,13 @@ function generateScriptParts(c) {
           border-color: transparent !important;
           border: none !important;
           box-shadow: none !important;
+        }
+        [data-testid="sidebar-sash"]::before,
+        [data-testid="sidebar-sash"]::after,
+        div.flex-shrink-0:has([data-testid="sidebar-sash"])::before,
+        div.flex-shrink-0:has([data-testid="sidebar-sash"])::after {
+          background-color: transparent !important;
+          background: transparent !important;
         }
 
         [role="navigation"][aria-label="Sidebar"] {
@@ -5492,6 +6028,10 @@ function generateScriptParts(c) {
       [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"] {
         background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--primary) 7%, transparent) 25%, color-mix(in srgb, var(--primary) 7%, transparent) 100%) !important;
       }
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"],
       .theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions,
       .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
       .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
@@ -5500,7 +6040,7 @@ function generateScriptParts(c) {
       .dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions,
       .dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1,
       .dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div[class*="absolute"][class*="-right-"] {
-        background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--primary) 14%, #18181b) 25%, color-mix(in srgb, var(--primary) 14%, #18181b) 100%) !important;
+        background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--primary) 14%, var(--sb-header-bg, #18181b)) 25%, color-mix(in srgb, var(--primary) 14%, var(--sb-header-bg, #18181b)) 100%) !important;
       }
 
       /* Chat Action Buttons (Pin, Archive, Kebab): Crisp White Hover in Light Mode, Glass in Dark Mode */
@@ -5521,6 +6061,17 @@ function generateScriptParts(c) {
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
         border-radius: 6px !important;
       }
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] button:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] .agy-row-actions button:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions button:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] div.absolute.-right-1 button:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[data-testid="conversation-archive-button"]:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[data-testid="conversation-pin-button"]:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[data-testid="conversation-kebab"]:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[aria-label*="Archive conversation" i]:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[aria-label*="Pin conversation" i]:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[aria-label*="Unpin conversation" i]:hover,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[aria-label*="More options" i]:hover,
       .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] button:hover,
       .theme-dark [role="navigation"][aria-label="Sidebar"] .agy-row-actions button:hover,
       .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions button:hover,
@@ -5548,6 +6099,13 @@ function generateScriptParts(c) {
         color: #ffffff !important;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
         border-radius: 6px !important;
+      }
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] .agy-row-actions button:hover svg,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] .agy-row-actions button:hover svg,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[data-testid="conversation-archive-button"]:hover svg,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[data-testid="conversation-pin-button"]:hover svg,
+      html[data-ag-color-scheme="dark"] [role="navigation"][aria-label="Sidebar"] button[data-testid="conversation-kebab"]:hover svg {
+        color: #ffffff !important;
       }
 
       .theme-dark [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"] button:hover,
@@ -5706,12 +6264,30 @@ function generateScriptParts(c) {
 
         #antigravity-ui-sidebar-btn {
           border-radius: 8px !important;
-          background: var(--sb-footer-bg, rgba(255, 255, 255, 0.65)) !important;
+          background: var(--sb-footer-bg, rgba(255, 255, 255, 0.85)) !important;
           border: none !important;
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
           backdrop-filter: blur(8px) !important;
           -webkit-backdrop-filter: blur(8px) !important;
           transition: all 0.15s ease !important;
+        }
+        html[data-ag-color-scheme="dark"] #antigravity-ui-sidebar-btn,
+        html.dark #antigravity-ui-sidebar-btn,
+        body.theme-dark #antigravity-ui-sidebar-btn,
+        body.dark #antigravity-ui-sidebar-btn {
+          background: #141416 !important;
+          background-color: #141416 !important;
+          color: #f4f4f5 !important;
+          border: 1px solid rgba(255, 255, 255, 0.10) !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+        }
+        html[data-ag-color-scheme="dark"] #antigravity-ui-sidebar-btn:hover,
+        html.dark #antigravity-ui-sidebar-btn:hover,
+        body.theme-dark #antigravity-ui-sidebar-btn:hover,
+        body.dark #antigravity-ui-sidebar-btn:hover {
+          background: #1f1f23 !important;
+          background-color: #1f1f23 !important;
+          border-color: rgba(255, 255, 255, 0.18) !important;
         }
 
         #antigravity-ui-sidebar-btn[data-agy-footer-mode="horizontal"] {
@@ -5771,15 +6347,23 @@ function generateScriptParts(c) {
 
         }
 
+        div[data-split-sash="true"]:has([data-testid="sidebar-sash"]),
+
         div.bg-border:has([data-testid="sidebar-sash"]),
 
         div[class*="bg-border"]:has([data-testid="sidebar-sash"]),
 
-        [data-testid="sidebar-sash"] {
+        [data-testid="sidebar-sash"],
 
-          background: rgba(0, 0, 0, 0.12) !important;
+        [data-testid="sidebar-sash"] * {
+
+          background: transparent !important;
+
+          background-color: transparent !important;
 
           border: none !important;
+
+          box-shadow: none !important;
 
         }
 
@@ -5816,6 +6400,10 @@ function generateScriptParts(c) {
 
         }
 
+        .theme-dark div[data-split-sash="true"]:has([data-testid="sidebar-sash"]),
+
+        .dark div[data-split-sash="true"]:has([data-testid="sidebar-sash"]),
+
         .theme-dark div.bg-border:has([data-testid="sidebar-sash"]),
 
         .theme-dark div[class*="bg-border"]:has([data-testid="sidebar-sash"]),
@@ -5828,7 +6416,13 @@ function generateScriptParts(c) {
 
         .dark [data-testid="sidebar-sash"] {
 
-          background: rgba(255, 255, 255, 0.1) !important;
+          background: transparent !important;
+
+          background-color: transparent !important;
+
+          border: none !important;
+
+          box-shadow: none !important;
 
         }
 
@@ -5988,6 +6582,8 @@ ${getChatToolsCss()}
 
         if (!txt || !hasPersian(txt)) return false;
 
+        // Keep real programming/shell code blocks (e.g. PowerShell, JS, Bash, JSON, CSS) strictly LTR
+        const looksLikeCode = /(?:^|\s)(?:function|const|let|var|return|import|export|class|param|foreach|if|else|try|catch|def|select|where|from)\b|(?:\$[A-Za-z_]\w*|=>|::|&&|\|\||;\s*$|[{}[\]])/m.test(txt);
         const persianMatches = txt.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g);
 
         const latinMatches = txt.match(/[A-Za-z]/g);
@@ -6000,13 +6596,15 @@ ${getChatToolsCss()}
 
         if (lCount === 0) return true;
 
+        if (looksLikeCode) return false;
+
         const firstStrong = txt.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z]/);
 
         const startsWithPersian = firstStrong ? /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(firstStrong[0]) : false;
 
         const ratio = pCount / (pCount + lCount);
 
-        return startsWithPersian ? ratio >= 0.30 : ratio >= 0.45;
+        return startsWithPersian ? ratio >= 0.55 : ratio >= 0.65;
 
       };
 
@@ -6076,7 +6674,7 @@ ${getChatToolsCss()}
 
       });
 
-      document.querySelectorAll('label[htmlFor*="__write_in__"]').forEach(lbl => {
+      document.querySelectorAll('label[for*="__write_in__"]').forEach(lbl => {
 
         if (isForceRTL || hasPersian(lbl.textContent)) {
 
@@ -6421,6 +7019,16 @@ function generatePersianUiBundle(c) {
   try {
     if (window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__) {
       window.__ANTIGRAVITY_FA_TRANSLATOR_INSTANCE__.setState(false, 'ltr');
+    }
+    var pill = document.getElementById('ag-cleaner-pill');
+    if (pill) {
+      pill.classList.remove('ag-pill-floating');
+      ['position','top','left','right','margin-right','margin-left','z-index'].forEach(function(k){
+        pill.style.removeProperty(k);
+      });
+    }
+    if (document.documentElement) {
+      document.documentElement.style.removeProperty('--ag-cleaner-right');
     }
   } catch (_) {}
 })();

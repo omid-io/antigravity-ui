@@ -243,49 +243,48 @@ function buildShellBlock(name, darkBg, lightBg, darkSbHeader, lightSbHeader, ext
         --titlebar-bg: ${lightBg} !important;
         --sb-header-bg: ${lightSbHeader} !important;
       }
-      html[data-ag-global-theme="${name}"] body:not([data-has-browser-hole="true"]) {
+      html[data-ag-global-theme="${name}"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))) body:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))) {
         background: ${bodyDarkBg} !important;
-        background-attachment: fixed !important;
       }
-      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body:not([data-has-browser-hole="true"]) {
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))) body:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))) {
         background: ${bodyLightBg} !important;
-        background-attachment: fixed !important;
       }
-      html[data-ag-global-theme="${name}"] [data-ag-app-shell="1"],
-      html[data-ag-global-theme="${name}"] [data-ag-app-shell="1"] > div,
-      html[data-ag-global-theme="${name}"] [data-testid="sidebar-split"],
-      html[data-ag-global-theme="${name}"] [data-testid="aux-pane-split"],
-      html[data-ag-global-theme="${name}"] [data-testid="conversation-view"],
-      html[data-ag-global-theme="${name}"] .agy-home,
-      html[data-ag-global-theme="${name}"] [data-testid="settings-main-scroller"],
-      html[data-ag-global-theme="${name}"] [data-testid="settings-sidebar"],
-      html[data-ag-global-theme="${name}"] main,
-      html[data-ag-global-theme="${name}"] div.shrink-0:has(> [data-testid="title-menu-bar"]),
-      html[data-ag-global-theme="${name}"] [data-testid="title-menu-bar"],
-      html[data-ag-global-theme="${name}"] [data-ag-left-header="1"],
-      html[data-ag-global-theme="${name}"] [data-ag-chat-header="1"] {
-        background: transparent !important;
-        background-color: transparent !important;
-      }
-      html[data-ag-global-theme="${name}"] .\\@container\\/browser-bar {
+      html[data-ag-global-theme="${name}"] [data-ag-app-shell="1"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
+      html[data-ag-global-theme="${name}"] [data-ag-app-shell="1"] > div:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
+      html[data-ag-global-theme="${name}"] [data-testid="sidebar-split"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
+      html[data-ag-global-theme="${name}"] [data-testid="aux-pane-split"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
+      html[data-ag-global-theme="${name}"] [data-testid="conversation-view"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
+      html[data-ag-global-theme="${name}"] .agy-home:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
+      html[data-ag-global-theme="${name}"] [data-testid="settings-main-scroller"]:not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme="${name}"] [data-testid="settings-sidebar"]:not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme="${name}"] main:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
+      html[data-ag-global-theme="${name}"] div.shrink-0:has(> [data-testid="title-menu-bar"]):not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme="${name}"] [data-testid="title-menu-bar"]:not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme="${name}"] [data-ag-left-header="1"]:not([data-has-browser-hole="true"]) {
         background: ${darkBg} !important;
         background-color: ${darkBg} !important;
       }
-      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .\\@container\\/browser-bar {
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-ag-left-header="1"]:not([data-has-browser-hole="true"]) {
         background: ${lightBg} !important;
         background-color: ${lightBg} !important;
       }
-      /* Browser-hole safe surrounding chrome */
+      html[data-ag-global-theme="${name}"] .\\@container\\/browser-bar:not([data-has-browser-hole="true"]) {
+        background: ${darkBg} !important;
+        background-color: ${darkBg} !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .\\@container\\/browser-bar:not([data-has-browser-hole="true"]) {
+        background: ${lightBg} !important;
+        background-color: ${lightBg} !important;
+      }
+      /* Browser-hole safe surrounding chrome (keep tab strips & headers opaque on themselves, NEVER via a top overlay) */
       html[data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-tiling-pane]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
       html[data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-testid="conversation-view"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
-      html[data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-ag-app-shell="1"]::before,
       html[data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-testid="sidebar-split"] > div:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
       html[data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-ag-app-shell="1"] > div:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))) {
         background: ${darkBg} !important;
       }
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-tiling-pane]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-testid="conversation-view"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
-      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-ag-app-shell="1"]::before,
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-testid="sidebar-split"] > div:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))),
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body[data-has-browser-hole="true"] [data-ag-app-shell="1"] > div:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))) {
         background: ${lightBg} !important;
@@ -332,7 +331,7 @@ const MENU_SELECTORS = (name) => `
       html[data-ag-global-theme="${name}"] [data-testid="model-selector-panel"]:not([role="menu"] *):not([role="dialog"] *):not([data-radix-popper-content-wrapper] *),
       html[data-ag-global-theme="${name}"] [data-testid="model-quota-panel"]:not([role="menu"] *):not([role="dialog"] *):not([data-radix-popper-content-wrapper] *),
       html[data-ag-global-theme="${name}"] [role="menu"],
-      html[data-ag-global-theme="${name}"] [role="dialog"]:not(#antigravity-update-modal),
+      html[data-ag-global-theme="${name}"] [role="dialog"]:not(#antigravity-update-modal):not([data-cards-overlay="true"]),
       html[data-ag-global-theme="${name}"] #antigravity-ui-popup`;
 
 const MENU_SELECTORS_LIGHT = (name) => `
@@ -345,7 +344,7 @@ const MENU_SELECTORS_LIGHT = (name) => `
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-testid="model-selector-panel"]:not([role="menu"] *):not([role="dialog"] *):not([data-radix-popper-content-wrapper] *),
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-testid="model-quota-panel"]:not([role="menu"] *):not([role="dialog"] *):not([data-radix-popper-content-wrapper] *),
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="menu"],
-      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="dialog"]:not(#antigravity-update-modal),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="dialog"]:not(#antigravity-update-modal):not([data-cards-overlay="true"]),
       html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] #antigravity-ui-popup`;
 
 const COMPOSER_SELECTORS = (name) => `
@@ -993,44 +992,74 @@ function getSharedGuardsCss() {
         border: 1px solid rgba(186, 218, 255, 0.24) !important;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(226, 240, 255, 0.30), inset 0 -1px 16px rgba(148, 197, 255, 0.08) !important;
       }
+      .surface-composer-card:has([data-testid="holiday-frost-overlay"]) > :not([data-testid="holiday-frost-overlay"]):not([data-testid="input-card-drag-highlight"]):not([data-testid="holiday-snow-overlay"]) {
+        position: relative;
+        z-index: 1;
+      }
+      /* Keep composer drop highlight filling the full card in ALL themes (even with seasonal frost active) */
+      [data-testid="input-card-drag-highlight"] {
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: 5000 !important;
+        pointer-events: none !important;
+        border-radius: inherit !important;
+      }
       html[data-ag-color-scheme="light"] .surface-composer-card:has([data-testid="holiday-frost-overlay"]) {
         background: linear-gradient(180deg, rgba(235, 245, 255, 0.86) 0%, rgba(222, 236, 255, 0.90) 100%) !important;
         border: 1px solid rgba(92, 152, 216, 0.36) !important;
         box-shadow: 0 10px 28px rgba(30, 64, 175, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
       }
-      /* Browser Hole-Punch Transparency Guard (WebContentsView) */
+      /* Browser Hole-Punch Transparency Guard (WebContentsView) — high specificity & emitted LAST */
       html[data-has-browser-hole="true"],
       html[data-ag-global-theme][data-has-browser-hole="true"],
-      body[data-has-browser-hole="true"],
       html[data-ag-global-theme] body[data-has-browser-hole="true"],
-      [data-has-browser-hole="true"],
-      [data-browser-hole]:not([data-browser-hole="false"]),
-      [data-testid="browser-pane"][data-has-browser-hole="true"],
-      [data-side-panel-body][data-has-browser-hole="true"],
-      [data-main-content-body][data-has-browser-hole="true"],
-      [data-pane-id][data-has-browser-hole="true"],
-      [data-tiling-pane][data-has-browser-hole="true"] {
+      html[data-ag-global-theme] [data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-ag-app-shell="1"][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-ag-app-shell="1"] > div[data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-testid="sidebar-split"][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-testid="aux-pane-split"][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-testid="conversation-view"][data-has-browser-hole="true"],
+      html[data-ag-global-theme] main[data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-browser-hole]:not([data-browser-hole="false"]),
+      html[data-ag-global-theme] [data-testid="browser-pane"][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-testid="builtin-browser-pane"][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-side-panel-body][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-main-content-body][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-pane-id][data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-tiling-pane][data-has-browser-hole="true"],
+      html[data-ag-global-theme] .browser-hole-ancestor[data-has-browser-hole="true"],
+      html[data-ag-global-theme] [data-testid="builtin-browser-placeholder"],
+      html[data-ag-global-theme] div:has(> [data-testid="builtin-browser-placeholder"]),
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] [data-ag-app-shell="1"] > div:has([data-browser-hole]:not([data-browser-hole="false"])),
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] [data-testid="sidebar-split"] > div:has([data-browser-hole]:not([data-browser-hole="false"])),
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] [data-testid="aux-pane-split"] > div:has([data-browser-hole]:not([data-browser-hole="false"])),
+      html[data-ag-global-theme] body:has([data-browser-hole]:not([data-browser-hole="false"])) {
         background: transparent !important;
         background-color: transparent !important;
         background-image: none !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
-      body[data-has-browser-hole="true"] [data-ag-app-shell="1"]::before {
-        content: "" !important;
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        height: 40px !important;
-        z-index: 40 !important;
-        pointer-events: none !important;
-        background: var(--shell-canvas, var(--background, #141416)) !important;
-      }
-      body[data-has-browser-hole="true"] .\\@container\\/browser-bar,
-      body[data-has-browser-hole="true"] [data-ag-left-header="1"],
-      body[data-has-browser-hole="true"] [data-ag-chat-header="1"] {
+      /* Keep side-panel tab strip & headers opaque on themselves (higher specificity than mod.shell transparent rule) */
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] .\\@container\\/browser-bar:not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] div:has(> [data-testid="side-panel-tab-strip-scroller"]):not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] [data-ag-left-header="1"]:not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] div:has(> [data-ag-chat-header="1"]):not([data-has-browser-hole="true"]),
+      html[data-ag-global-theme] body[data-has-browser-hole="true"] [data-testid="conversation-view"]:not([data-has-browser-hole="true"]):not(:has([data-browser-hole]:not([data-browser-hole="false"]))) {
+        background: var(--shell-canvas, var(--background)) !important;
         background-color: var(--shell-canvas, var(--background)) !important;
+      }
+      html[data-ag-global-theme] div:has(> [data-testid="side-panel-tab-strip-scroller"]),
+      html[data-ag-global-theme] [data-testid="side-panel-tab-strip-scroller"] {
+        position: relative !important;
+        z-index: 5 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      html[data-ag-global-theme] [data-testid="side-panel-tab-strip-scroller"] .agy-aux-tab,
+      html[data-ag-global-theme] [data-testid="side-panel-new-tab-button"] {
+        visibility: visible !important;
+        opacity: 1 !important;
       }
       /* Live Mirrored RTL fixes (hot-reloadable without Restart AGY):
          1) Separate Settings search magnifying glass (right) and trailing icon/clear button (left) */
@@ -1071,6 +1100,52 @@ function getSharedGuardsCss() {
       html[data-ag-layout="rtl"] [data-testid="sidebar-split"] > div:has([role="navigation"][aria-label="Sidebar"]) {
         overflow: visible !important;
       }
+      html[data-ag-global-theme] [role="menu"]:not([data-ending-style]):not([data-state="closed"]) {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+      }
+      html[data-ag-global-theme] [role="menu"][data-ending-style],
+      html[data-ag-global-theme] [role="menu"][data-state="closed"] {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: opacity 100ms ease !important;
+      }
+      /* 3) Cohesive Overview panel ("نمای کلی") surface across ALL non-default themes
+            (avoid heavy backdrop-filter on animated absolute host to prevent Electron compositor hit-test/render bugs) */
+      html[data-ag-global-theme] [data-testid="overview-panel-host-overlay"][data-cards-overlay="true"],
+      html[data-ag-global-theme] [data-testid="overview-panel-host-gutter"][data-cards-overlay="true"],
+      html[data-ag-global-theme] [data-testid="overview-panel-host-sibling"][data-cards-overlay="true"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html[data-ag-global-theme] [data-testid="overview-panel-host-overlay"]:not([data-cards-overlay="true"]),
+      html[data-ag-global-theme] [data-testid="overview-panel-host-gutter"]:not([data-cards-overlay="true"]),
+      html[data-ag-global-theme] [data-testid="overview-panel-host-sibling"]:not([data-cards-overlay="true"]),
+      html[data-ag-global-theme] [data-testid="overview-panel-overview-card"],
+      html[data-ag-global-theme] [data-testid="overview-panel-host-header"] {
+        background: rgba(28, 30, 36, 0.96) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 14px !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme] [data-testid="overview-panel-host-overlay"]:not([data-cards-overlay="true"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme] [data-testid="overview-panel-host-gutter"]:not([data-cards-overlay="true"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme] [data-testid="overview-panel-host-sibling"]:not([data-cards-overlay="true"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme] [data-testid="overview-panel-overview-card"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme] [data-testid="overview-panel-host-header"] {
+        background: rgba(255, 255, 255, 0.97) !important;
+        border: 1px solid rgba(0, 0, 0, 0.09) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+      }
   `;
 }
 
@@ -1080,12 +1155,13 @@ export function getGlobalThemesCss(globalTheme, themeSections) {
   const mod = THEME_MODULES[theme];
   if (!mod) return '';
   const sec = normalizeThemeSections(themeSections);
-  const parts = [getSharedGuardsCss()];
+  const parts = [];
   if (sec.shell) parts.push(mod.shell, mod.menus);
   if (sec.sidebar) parts.push(mod.sidebar);
   if (sec.composer) parts.push(mod.composer);
   if (sec.cards) parts.push(mod.cards);
   if (sec.bubble && mod.bubble) parts.push(mod.bubble);
+  parts.push(getSharedGuardsCss());
   return parts.join('\n');
 }
 
@@ -1136,11 +1212,20 @@ export function getGlobalThemeRuntimeJs(globalTheme, themeSections) {
         if (appShell && !appShell.hasAttribute('data-ag-app-shell')) {
           appShell.setAttribute('data-ag-app-shell', '1');
         }
-        const chatHeader = document.querySelector('[data-testid="conversation-view"] > div:first-child');
+        let chatHeader = document.querySelector('[data-testid="pane-title-bar"]');
+        if (chatHeader && chatHeader.closest('[role="navigation"][aria-label="Sidebar"]')) chatHeader = null;
+        if (!chatHeader) {
+          const candHeader = document.querySelector('[data-testid="conversation-view"] div[class*="@container/titlebar"]')
+            || document.querySelector('[data-testid="conversation-view"] > div:first-child');
+          if (candHeader) {
+            const hr = candHeader.getBoundingClientRect();
+            if (hr.height >= 24 && hr.height <= 64) chatHeader = candHeader;
+          }
+        }
         if (chatHeader && !chatHeader.hasAttribute('data-ag-chat-header')) {
           chatHeader.setAttribute('data-ag-chat-header', '1');
         }
-        const leftHeader = document.querySelector('div.absolute.left-0.top-0, header[class*="titlebar"], [class*="browser-bar"]');
+        const leftHeader = document.querySelector('header[class*="titlebar"], [class*="browser-bar"]');
         if (leftHeader && !leftHeader.hasAttribute('data-ag-left-header')) {
           leftHeader.setAttribute('data-ag-left-header', '1');
         }
