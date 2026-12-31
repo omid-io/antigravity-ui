@@ -41,7 +41,7 @@
         const exact = parsed.exact || {};
         const patterns = (parsed.patterns || [])
           .map((p) => {
-            try { return { regex: new RegExp(p.regex), replace: p.replace }; } catch { return null; }
+            try { return { regex: new RegExp(p.regex, p.flags || ''), replace: p.replace }; } catch { return null; }
           })
           .filter(Boolean);
         cachedDict = { exact, patterns };

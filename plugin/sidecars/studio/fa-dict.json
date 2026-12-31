@@ -4859,7 +4859,33 @@
     "Interview me to align on a plan.": "مصاحبه برای هماهنگی روی یک برنامه.",
     "Invoke a team of agents to autonomously tackle large projects.": "فراخوانی تیمی از ایجنت‌ها برای انجام مستقل پروژه‌های بزرگ.",
     "Reflect on recent successes or corrections to capture reusable skills or rules.": "بررسی موفقیت‌ها یا اصلاحات اخیر برای ثبت مهارت‌ها و قوانین قابل استفاده مجدد.",
-    "Invoke the Boost multi-agent orchestrator for complex tasks.": "فراخوانی ارکستراتور چندایجنتی Boost برای کارهای پیچیده."
+    "Invoke the Boost multi-agent orchestrator for complex tasks.": "فراخوانی ارکستراتور چندایجنتی Boost برای کارهای پیچیده.",
+    "Before you get started": "پیش از شروع",
+    "A few things to know.": "چند نکته که باید بدانید.",
+    "A few things to know and two settings to review.": "چند نکته که باید بدانید و دو تنظیم برای بررسی.",
+    "Customize your setup": "شخصی‌سازی تنظیمات",
+    "Adjust preferences and agent behavior in Settings and add plugins from the Marketplace. Antigravity doesn’t show ads, and advertisers don’t influence responses.": "ترجیحات و رفتار عامل را در تنظیمات تغییر دهید و پلاگین‌ها را از فروشگاه اضافه کنید. Antigravity تبلیغی نمایش نمی‌دهد و تبلیغ‌دهندگان تأثیری بر پاسخ‌ها ندارند.",
+    "Adjust preferences and agent behavior in Settings and add plugins from the Marketplace. Antigravity doesn't show ads, and advertisers don't influence responses.": "ترجیحات و رفتار عامل را در تنظیمات تغییر دهید و پلاگین‌ها را از فروشگاه اضافه کنید. Antigravity تبلیغی نمایش نمی‌دهد و تبلیغ‌دهندگان تأثیری بر پاسخ‌ها ندارند.",
+    "Know the security risks": "آگاهی از ریسک‌های امنیتی",
+    "Automated safeguards help protect your conversations from unsafe or insecure content, but agents still carry risks, including data exfiltration or unintended data exposure.": "حفاظت‌های خودکار به محافظت از گفتگوهای شما در برابر محتوای ناامن کمک می‌کنند، اما عامل‌ها همچنان ریسک‌هایی از جمله نشت داده یا افشای ناخواسته اطلاعات دارند.",
+    "Verify agent actions": "بررسی و تأیید اقدامات عامل",
+    "Agents in Antigravity can act and make changes on your behalf. Review and verify their actions before relying on the results.": "عامل‌ها در Antigravity می‌توانند به نمایندگی از شما اقدام کرده و تغییراتی اعمال کنند. پیش از اتکا به نتایج، اقدامات آن‌ها را بررسی و تأیید کنید.",
+    "Help us improve Antigravity.": "به بهبود Antigravity کمک کنید.",
+    "Allow Google to collect and use your Interactions data, subject to the": "به Google اجازه دهید داده‌های تعامل شما را جمع‌آوری و استفاده کند، مطابق با",
+    "Google Privacy Policy": "سیاست حفظ حریم خصوصی Google",
+    "Google Antigravity Terms of Service": "شرایط استفاده از خدمات Google Antigravity",
+    ". You can change this in Settings at any time.": ". هر زمان خواستید می‌توانید این تنظیم را در بخش تنظیمات تغییر دهید.",
+    "Stay up to date.": "به‌روز بمانید.",
+    "Get emails with newsletters, tips, and other updates about Antigravity.": "دریافت ایمیل‌های خبرنامه، نکات و سایر به‌روزرسانی‌ها درباره Antigravity.",
+    "Terms and privacy:": "شرایط و حریم خصوصی:",
+    "Terms and Privacy:": "شرایط و حریم خصوصی:",
+    "Terms of Service & Data Use": "شرایط استفاده از خدمات و مصرف داده",
+    "Privacy Notice": "اعلامیه حریم خصوصی",
+    "(excluding product analytics data)": "(به‌جز داده‌های تحلیل محصول)",
+    "AI coding agents are known to have certain security risks, including autonomous code execution, data exfiltration, prompt injection and supply chain risks. Ensure that you monitor and verify all actions taken by the agent.": "عامل‌های کدنویسی هوش مصنوعی دارای ریسک‌های امنیتی شناخته‌شده‌ای از جمله اجرای خودکار کد، نشت داده، تزریق پرامپت و ریسک‌های زنجیره تأمین هستند. مطمئن شوید تمام اقدامات انجام‌شده توسط عامل را پایش و تأیید می‌کنید.",
+    "Telemetry is turned off for your account. Antigravity does not collect any of your prompts, content, or model responses but still collects general usage patterns such as feature adoption and active user counts.": "تله‌متری برای حساب شما غیرفعال است. Antigravity هیچ‌یک از پرامپت‌ها، محتوا یا پاسخ‌های مدل شما را جمع‌آوری نمی‌کند، اما همچنان الگوهای کلی استفاده مانند میزان به‌کارگیری قابلیت‌ها و تعداد کاربران فعال را ثبت می‌کند.",
+    "Antigravity does not collect any of your prompts, content, or model responses but still collects general usage patterns such as feature adoption and active user counts.": "Antigravity هیچ‌یک از پرامپت‌ها، محتوا یا پاسخ‌های مدل شما را جمع‌آوری نمی‌کند، اما همچنان الگوهای کلی استفاده مانند میزان به‌کارگیری قابلیت‌ها و تعداد کاربران فعال را ثبت می‌کند.",
+    "Antigravity does not collect any of your prompts, content, or model responses but does collect general usage patterns such as feature adoption and active user counts (“product analytics”). Telemetry data will be handled in accordance with the Google Privacy Policy.": "Antigravity هیچ‌یک از پرامپت‌ها، محتوا یا پاسخ‌های مدل شما را جمع‌آوری نمی‌کند، اما الگوهای کلی استفاده مانند میزان به‌کارگیری قابلیت‌ها و تعداد کاربران فعال («تحلیل محصول») را ثبت می‌کند. داده‌های تله‌متری مطابق با سیاست حفظ حریم خصوصی Google مدیریت می‌شوند."
   },
   "patterns": [
     {
@@ -5408,24 +5434,44 @@
     {
       "regex": "^\\(Recommended\\)\\s*(.+)$",
       "replace": "(پیشنهادی) $1",
-      "keepDigits": true
+      "flags": "i",
+      "keepDigits": true,
+      "allowPersianInput": true
     },
     {
       "regex": "^Model quota reached\\.\\s*Please upgrade your subscription to increase your limits\\.\\s*Resets in\\s+(.+)$",
-      "replace": "سهمیه مدل به پایان رسید. برای افزایش سقف، اشتراک خود را ارتقا دهید. بازنشانی در ",
+      "replace": "سهمیه مدل به پایان رسید. برای افزایش سقف، اشتراک خود را ارتقا دهید. بازنشانی در $1",
       "keepDigits": true
     },
     {
       "regex": "^(\\d+)h(\\d+)m(\\d+)s$",
-      "replace": " ساعت و  دقیقه و  ثانیه"
+      "replace": "$1 ساعت و $2 دقیقه و $3 ثانیه"
     },
     {
       "regex": "^(\\d+)h(\\d+)m$",
-      "replace": " ساعت و  دقیقه"
+      "replace": "$1 ساعت و $2 دقیقه"
     },
     {
       "regex": "^(\\d+)m(\\d+)s$",
-      "replace": " دقیقه و  ثانیه"
+      "replace": "$1 دقیقه و $2 ثانیه"
+    },
+    {
+      "regex": "^Welcome back,\\s*(.+?)\\.\\s*Where should we pick up\\?$",
+      "replace": "خوش برگشتید، $1. از کجا ادامه دهیم؟",
+      "keepDigits": true,
+      "allowPersianInput": true
+    },
+    {
+      "regex": "^Good to see you,\\s*(.+?)\\.\\s*What's next\\?$",
+      "replace": "خوش برگشتید، $1. برنامه بعدی چیست؟",
+      "keepDigits": true,
+      "allowPersianInput": true
+    },
+    {
+      "regex": "^Hey\\s+(.+?),\\s*what should we build today\\?$",
+      "replace": "سلام $1، امروز چه چیزی بسازیم؟",
+      "keepDigits": true,
+      "allowPersianInput": true
     }
   ]
 }
