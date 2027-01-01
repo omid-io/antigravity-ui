@@ -2682,7 +2682,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
 
 
 
-  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui43-release-390";
+  const POPUP_ENGINE_VERSION = "${currentVersion}-2400ui47-scheme-persist";
 
 
 
@@ -6810,6 +6810,56 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         display: flex !important;
         width: 100% !important;
       }
+      /* Compact Themes header row with inline Light / System / Dark switcher */
+      .p-themes-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 0 6px;
+        padding: 0 2px;
+      }
+      .p-themes-hdr .p-tr-sec-title {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .p-scheme-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border-radius: 8px;
+        border: 1px solid var(--rtl-border-subtle);
+        background: color-mix(in srgb, var(--rtl-bg) 78%, rgba(255,255,255,0.06) 22%);
+      }
+      .p-scheme-btn {
+        width: 24px;
+        height: 18px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--rtl-text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      }
+      .p-scheme-btn:hover {
+        color: var(--rtl-text);
+        background: rgba(148, 163, 184, 0.16);
+      }
+      .p-scheme-btn.active {
+        background: var(--rtl-accent);
+        color: #ffffff;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      }
+      .p-scheme-btn svg {
+        width: 11px;
+        height: 11px;
+        pointer-events: none;
+      }
       /* Unified Themes 2x3 Minimal Preview Cards (Light & Dark adaptive) */
       .p-theme-grid {
         display: grid;
@@ -10555,7 +10605,20 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
         <!-- TAB 1: Unified Themes -->
         <div id="ptab-global-themes" class="rtl-tab-view active">
           <div style="margin-bottom: 10px;">
-            <div class="p-tr-sec-title">THEMES</div>
+            <div class="p-themes-hdr">
+              <div class="p-tr-sec-title">THEMES</div>
+              <div class="p-scheme-pill" id="p-scheme-pill" role="group" aria-label="Color Scheme">
+                <button type="button" class="p-scheme-btn" data-scheme="light" title="Light" aria-label="Light mode">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <button type="button" class="p-scheme-btn" data-scheme="system" title="System" aria-label="System theme">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>
+                </button>
+                <button type="button" class="p-scheme-btn" data-scheme="dark" title="Dark" aria-label="Dark mode">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+              </div>
+            </div>
             <div class="p-theme-grid" id="p-global-theme-grid">
               <div class="p-gt-card" data-gt="default"><div class="p-gt-name"><span>Default</span><span class="p-gt-check">✓</span></div></div>
               <div class="p-gt-card" data-gt="glassmorphism"><div class="p-gt-name"><span>Glassmorphism</span><span class="p-gt-check">✓</span></div></div>
@@ -11410,7 +11473,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       togglePopup();
       return;
     }
-    if (isPopupOpen && !popup.contains(e.target) && !e.target.closest('#antigravity-update-modal')) {
+    if (isPopupOpen && !window.__AGY_BRIDGE_SWITCHING__ && !popup.contains(e.target) && !e.target.closest('#antigravity-update-modal')) {
       togglePopup(false);
     }
   };
@@ -11420,7 +11483,7 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
     document.removeEventListener('keydown', window.__AGY_POPUP_KEY_HANDLER__);
   }
   window.__AGY_POPUP_KEY_HANDLER__ = (e) => {
-    if (e.key === 'Escape' && isPopupOpen) togglePopup(false);
+    if (e.key === 'Escape' && isPopupOpen && !window.__AGY_BRIDGE_SWITCHING__) togglePopup(false);
   };
   document.addEventListener('keydown', window.__AGY_POPUP_KEY_HANDLER__);
 
@@ -12127,6 +12190,187 @@ export function generatePopupBundle(config, fontBase64, sidecarPort, sidecarToke
       syncConfigFromUI(10);
     });
   });
+
+  /* Inline Light / System / Dark switcher bridged to Antigravity's official Settings > Appearance control */
+  (function initNativeSchemeSwitcher() {
+    const pill = $('p-scheme-pill');
+    if (!pill) return;
+    const btns = Array.from(pill.querySelectorAll('.p-scheme-btn'));
+    let switching = false;
+
+    const PREF_KEY = 'agy_ui_scheme_pref';
+    const readPref = () => {
+      try {
+        const v = localStorage.getItem(PREF_KEY);
+        return (v === 'light' || v === 'dark' || v === 'system') ? v : null;
+      } catch (_) { return null; }
+    };
+    const savePref = (mode) => {
+      try { localStorage.setItem(PREF_KEY, mode); } catch (_) {}
+    };
+
+    const readActiveScheme = () => {
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+      const attr = htmlEl.getAttribute('data-ag-color-scheme');
+      if (attr === 'light' || attr === 'dark') return attr;
+      if (bodyEl && (bodyEl.classList.contains('light') || bodyEl.classList.contains('theme-light'))) return 'light';
+      if (bodyEl && (bodyEl.classList.contains('dark') || bodyEl.classList.contains('theme-dark'))) return 'dark';
+      return 'dark';
+    };
+
+    const getDisplayScheme = () => {
+      const pref = readPref();
+      if (pref === 'system') return 'system';
+      return readActiveScheme();
+    };
+
+    const updateSchemeUI = (active) => {
+      btns.forEach(b => b.classList.toggle('active', b.getAttribute('data-scheme') === active));
+    };
+
+    updateSchemeUI(getDisplayScheme());
+
+    const SCHEME_LABELS = {
+      light: ['light', 'روشن'],
+      dark: ['dark', 'تاریک', 'تیره'],
+      system: ['system', 'auto', 'system default', 'follow system', 'match system', 'use system', 'سیستم', 'مطابق سیستم', 'خودکار', 'پیش‌فرض سیستم'],
+    };
+
+    const norm = (s) => String(s || '').replace(/[\u200B-\u200F\uFEFF]/g, '').trim().toLowerCase();
+
+    const waitFor = (fn, maxMs = 1200, stepMs = 12) => new Promise((resolve) => {
+      const t0 = Date.now();
+      const tick = () => {
+        const res = fn();
+        if (res) return resolve(res);
+        if (Date.now() - t0 >= maxMs) return resolve(null);
+        setTimeout(tick, stepMs);
+      };
+      tick();
+    });
+
+    const findSettingsDialog = () => document.querySelector('[role="dialog"]:has([data-testid="settings-sidebar"])')
+      || document.querySelector('[role="dialog"]:has([data-testid="settings-main-scroller"])');
+
+    const findSettingsTrigger = () => {
+      const direct = document.querySelector('button[aria-label*="Settings" i], button[data-testid="settings-button"], [role="navigation"][aria-label="Sidebar"] button[aria-label*="تنظیمات"]');
+      if (direct) return direct;
+      const rows = document.querySelectorAll('[role="navigation"][aria-label="Sidebar"] button, [role="navigation"][aria-label="Sidebar"] a');
+      for (const el of rows) {
+        const t = norm(el.textContent);
+        if (t === 'settings' || t === 'تنظیمات') return el;
+      }
+      return null;
+    };
+
+    const findAppearanceTab = (dlg) => {
+      if (!dlg) return null;
+      const candidates = dlg.querySelectorAll('[data-testid="settings-sidebar"] button, [data-testid="settings-sidebar"] [role="tab"], [data-testid="settings-sidebar"] a, [role="tab"], button');
+      for (const el of candidates) {
+        const t = norm(el.textContent);
+        if (t === 'appearance' || t === 'ظاهر') return el;
+      }
+      return null;
+    };
+
+    const findSchemeControl = (dlg, mode) => {
+      if (!dlg) return null;
+      const wanted = SCHEME_LABELS[mode] || [mode];
+      const scroller = dlg.querySelector('[data-testid="settings-main-scroller"]') || dlg;
+      const controls = Array.from(scroller.querySelectorAll('button, [role="radio"], [role="tab"], [role="option"]'));
+      const matchesMode = (el, key) => {
+        const list = SCHEME_LABELS[key] || [key];
+        const t = norm(el.textContent);
+        const aria = norm(el.getAttribute('aria-label'));
+        const title = norm(el.getAttribute('title'));
+        return list.includes(t) || list.includes(aria) || list.includes(title);
+      };
+      // Pass 1: find the control inside a group that ALSO contains Light & Dark (never match Typeface="System"!)
+      for (const el of controls) {
+        if (!matchesMode(el, mode)) continue;
+        let grp = el.parentElement;
+        for (let depth = 0; grp && grp !== scroller && depth < 3; depth++, grp = grp.parentElement) {
+          const sibs = Array.from(grp.querySelectorAll('button, [role="radio"], [role="tab"], [role="option"]'));
+          const hasLight = sibs.some(s => matchesMode(s, 'light'));
+          const hasDark = sibs.some(s => matchesMode(s, 'dark'));
+          if (hasLight && hasDark) return el;
+        }
+      }
+      // Pass 2: fallback exact match
+      for (const el of controls) {
+        if (matchesMode(el, mode)) return el;
+      }
+      return null;
+    };
+
+    async function applyNativeScheme(mode) {
+      if (switching) return;
+      switching = true;
+      window.__AGY_BRIDGE_SWITCHING__ = true;
+      savePref(mode);
+      updateSchemeUI(mode);
+      let openedByUs = false;
+      let tempHideStyle = null;
+      try {
+        let dlg = findSettingsDialog();
+        if (!dlg) {
+          const trigger = findSettingsTrigger();
+          if (!trigger) {
+            return;
+          }
+          // Keep Settings dialog invisible while our bridge invokes the official control
+          tempHideStyle = document.createElement('style');
+          tempHideStyle.id = 'ag-tmp-hide-settings-bridge';
+          tempHideStyle.textContent = '[role="dialog"]:has([data-testid="settings-sidebar"]), [role="dialog"]:has([data-testid="settings-main-scroller"]) { opacity: 0 !important; pointer-events: none !important; transition: none !important; } [data-base-ui-backdrop], [data-radix-dialog-overlay] { opacity: 0 !important; pointer-events: none !important; }';
+          (document.head || document.documentElement).appendChild(tempHideStyle);
+          openedByUs = true;
+          trigger.click();
+          dlg = await waitFor(findSettingsDialog, 1000, 12);
+        }
+        if (dlg) {
+          const appTab = await waitFor(() => findAppearanceTab(dlg), 500, 12);
+          if (appTab) {
+            appTab.click();
+            await new Promise(r => setTimeout(r, 20));
+          }
+          const targetBtn = await waitFor(() => findSchemeControl(dlg, mode), 700, 12);
+          if (targetBtn) {
+            targetBtn.click();
+            await new Promise(r => setTimeout(r, 25));
+          }
+          if (openedByUs) {
+            const closeBtn = dlg.querySelector('button[aria-label*="Close" i], button[aria-label*="بستن"], [data-testid="settings-close-button"]');
+            if (closeBtn) closeBtn.click();
+            else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            await new Promise(r => setTimeout(r, 20));
+          }
+        }
+      } catch (_) {
+      } finally {
+        if (tempHideStyle && tempHideStyle.parentNode) tempHideStyle.parentNode.removeChild(tempHideStyle);
+        setTimeout(() => { window.__AGY_BRIDGE_SWITCHING__ = false; }, 120);
+        switching = false;
+        setTimeout(() => updateSchemeUI(getDisplayScheme()), 120);
+      }
+    }
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = btn.getAttribute('data-scheme');
+        if (mode) applyNativeScheme(mode);
+      });
+    });
+
+    if (typeof MutationObserver !== 'undefined' && !window.__AGY_SCHEME_PILL_OBS__) {
+      window.__AGY_SCHEME_PILL_OBS__ = new MutationObserver(() => {
+        if (!switching) updateSchemeUI(getDisplayScheme());
+      });
+      window.__AGY_SCHEME_PILL_OBS__.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ag-color-scheme', 'class', 'data-theme'] });
+      if (document.body) window.__AGY_SCHEME_PILL_OBS__.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    }
+  })();
 
   ['p-ts-shell', 'p-ts-sidebar', 'p-ts-composer', 'p-ts-bubble', 'p-ts-cards'].forEach(id => {
     const el = $(id);
