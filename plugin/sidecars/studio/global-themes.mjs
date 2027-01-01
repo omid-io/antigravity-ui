@@ -1108,6 +1108,11 @@ function getSharedGuardsCss() {
         pointer-events: none !important;
         transition: opacity 100ms ease !important;
       }
+      /* Align floating Sidebar top edge flush with the 46px chat pane header */
+      html[data-ag-global-theme] [role="navigation"][aria-label="Sidebar"] {
+        margin-top: 46px !important;
+        height: calc(100% - 56px) !important;
+      }
       /* 3) Cohesive Overview panel ("نمای کلی") surface across ALL non-default themes
             (avoid heavy backdrop-filter on animated absolute host to prevent Electron compositor hit-test/render bugs) */
       html[data-ag-global-theme] [data-testid="overview-panel-host-overlay"][data-cards-overlay="true"],
@@ -1146,6 +1151,167 @@ function getSharedGuardsCss() {
   `;
 }
 
+const LIGHT_THEME_ENHANCEMENTS = {
+  glassmorphism: {
+    base: '#eef1f8',
+    shadowRgb: '88, 101, 168',
+    mesh: [
+      'radial-gradient(ellipse 52% 46% at 12% 16%, rgba(129, 140, 248, 0.30) 0%, transparent 64%)',
+      'radial-gradient(ellipse 46% 48% at 16% 86%, rgba(56, 189, 248, 0.24) 0%, transparent 66%)',
+      'radial-gradient(ellipse 48% 42% at 86% 14%, rgba(167, 139, 250, 0.24) 0%, transparent 64%)',
+      'radial-gradient(ellipse 46% 42% at 82% 88%, rgba(196, 181, 253, 0.22) 0%, transparent 64%)',
+    ].join(', '),
+    sbGrad: 'linear-gradient(155deg, rgba(255,255,255,1.00) 0%, rgba(238,242,255,0.97) 48%, rgba(245,243,255,0.99) 100%)',
+    rimBottom: 'rgba(165, 180, 252, 0.42)',
+    rimRight: 'rgba(196, 181, 253, 0.34)',
+  },
+  apple: {
+    base: '#f2f2f7',
+    shadowRgb: '74, 112, 168',
+    mesh: [
+      'radial-gradient(ellipse 48% 42% at 10% 14%, rgba(0, 122, 255, 0.16) 0%, transparent 64%)',
+      'radial-gradient(ellipse 44% 46% at 18% 88%, rgba(148, 163, 184, 0.20) 0%, transparent 66%)',
+      'radial-gradient(ellipse 50% 42% at 86% 10%, rgba(10, 132, 255, 0.14) 0%, transparent 64%)',
+      'radial-gradient(ellipse 46% 42% at 84% 88%, rgba(203, 213, 225, 0.26) 0%, transparent 64%)',
+    ].join(', '),
+    sbGrad: 'linear-gradient(155deg, rgba(255,255,255,1.00) 0%, rgba(244,246,250,0.98) 50%, rgba(248,249,252,1.00) 100%)',
+    rimBottom: 'rgba(147, 197, 253, 0.34)',
+    rimRight: 'rgba(203, 213, 225, 0.38)',
+  },
+  'liquid-glass': {
+    base: '#eef2f6',
+    shadowRgb: '74, 112, 168',
+    mesh: [
+      'radial-gradient(ellipse 46% 42% at 10% 18%, rgba(56, 189, 248, 0.34) 0%, transparent 65%)',
+      'radial-gradient(ellipse 44% 48% at 16% 84%, rgba(129, 140, 248, 0.30) 0%, transparent 68%)',
+      'radial-gradient(ellipse 40% 36% at 6% 52%, rgba(45, 212, 191, 0.22) 0%, transparent 62%)',
+      'radial-gradient(ellipse 52% 46% at 88% 12%, rgba(165, 180, 252, 0.20) 0%, transparent 64%)',
+      'radial-gradient(ellipse 46% 42% at 84% 88%, rgba(125, 211, 252, 0.20) 0%, transparent 64%)',
+    ].join(', '),
+    sbGrad: 'linear-gradient(155deg, rgba(255,255,255,1.00) 0%, rgba(232,245,255,0.97) 46%, rgba(244,240,255,0.99) 100%)',
+    rimBottom: 'rgba(125, 211, 252, 0.42)',
+    rimRight: 'rgba(196, 181, 253, 0.30)',
+  },
+  soft: {
+    base: '#ffffff',
+    shadowRgb: '67, 105, 169',
+    mesh: [
+      'radial-gradient(ellipse 52% 46% at 12% 16%, rgba(147, 197, 253, 0.16) 0%, transparent 64%)',
+      'radial-gradient(ellipse 46% 48% at 16% 86%, rgba(199, 210, 254, 0.18) 0%, transparent 66%)',
+      'radial-gradient(ellipse 48% 42% at 86% 14%, rgba(191, 219, 254, 0.14) 0%, transparent 64%)',
+      'radial-gradient(ellipse 46% 42% at 82% 88%, rgba(219, 234, 254, 0.16) 0%, transparent 64%)',
+    ].join(', '),
+    sbGrad: 'linear-gradient(145deg, rgba(255,255,255,1.00) 0%, rgba(238,244,252,0.98) 100%)',
+    sbBorder: 'rgba(194, 213, 237, 0.85)',
+    sbShadow: '0 20px 44px -12px rgba(67, 105, 169, 0.24), 0 6px 16px -6px rgba(59, 130, 246, 0.14), inset 0 1.5px 0 rgba(255, 255, 255, 0.98)',
+    rimBottom: 'rgba(147, 197, 253, 0.36)',
+    rimRight: 'rgba(199, 210, 254, 0.30)',
+  },
+  clay: {
+    base: '#eaf0f8',
+    shadowRgb: '100, 128, 168',
+    mesh: [
+      'radial-gradient(ellipse 56% 48% at 12% 16%, rgba(191, 219, 254, 0.42) 0%, transparent 65%)',
+      'radial-gradient(ellipse 48% 46% at 16% 86%, rgba(199, 210, 254, 0.36) 0%, transparent 66%)',
+      'radial-gradient(ellipse 52% 44% at 86% 14%, rgba(219, 234, 254, 0.38) 0%, transparent 64%)',
+      'radial-gradient(ellipse 48% 44% at 84% 86%, rgba(224, 231, 255, 0.38) 0%, transparent 64%)',
+    ].join(', '),
+    sbGrad: 'linear-gradient(155deg, #f8fbff 0%, #e7eef8 100%)',
+    sbBorder: 'rgba(255, 255, 255, 0.96)',
+    sbShadow: '8px 14px 28px rgba(130, 152, 184, 0.36), 0 4px 10px rgba(74, 112, 168, 0.16), inset -4px -4px 9px rgba(196, 212, 234, 0.68), inset 4px 4px 9px rgba(255, 255, 255, 0.98)',
+    sbRadius: '18px',
+    rimBottom: 'rgba(191, 219, 254, 0.50)',
+    rimRight: 'rgba(224, 231, 255, 0.45)',
+  },
+};
+
+function buildLightThemeEnhancementCss(name, sec) {
+  const p = LIGHT_THEME_ENHANCEMENTS[name];
+  if (!p) return '';
+  let css = `
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body {
+        --shell-canvas: ${p.base} !important;
+        --titlebar-bg: ${p.base} !important;
+        --background: ${p.base} !important;
+      }`;
+  if (sec.shell) {
+    css += `
+      /* Matched Light Mode outer shell & titlebar gradient (automatically deactivates when built-in browser opens) */
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] body:not([data-has-browser-hole="true"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .agy-inset-shell:not([data-has-browser-hole="true"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-testid="title-menu-bar"]:not([data-has-browser-hole="true"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] div.shrink-0:has(> [data-testid="title-menu-bar"]):not([data-has-browser-hole="true"]) {
+        background-color: ${p.base} !important;
+        background-image: ${p.mesh} !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .agy-inset-shell > div.absolute.right-0,
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .agy-inset-shell > div.absolute.right-0 > div,
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] .agy-inset-shell > div.absolute.left-0.top-0,
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [data-testid="window-controls-reserve"] {
+        background: transparent !important;
+        background-color: transparent !important;
+      }`;
+  }
+  if (sec.sidebar) {
+    css += `
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] {
+        background: ${p.sbGrad} !important;
+        backdrop-filter: blur(30px) saturate(215%) contrast(1.04) brightness(1.05) !important;
+        -webkit-backdrop-filter: blur(30px) saturate(215%) contrast(1.04) brightness(1.05) !important;
+        border: 1.5px solid ${p.sbBorder || 'rgba(255, 255, 255, 0.92)'} !important;
+        ${p.sbRadius ? `border-radius: ${p.sbRadius} !important;` : ''}
+        box-shadow: ${p.sbShadow || `
+          0 20px 44px -12px rgba(${p.shadowRgb}, 0.24),
+          0 6px 16px -6px rgba(${p.shadowRgb}, 0.14),
+          0 0 0 0.5px rgba(${p.shadowRgb}, 0.16),
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+          inset 1.5px 0 0 rgba(255, 255, 255, 0.72),
+          inset 0 -1px 0 ${p.rimBottom},
+          inset -1px 0 0 ${p.rimRight}`} !important;
+      }
+      /* Keep Conversations, Projects & Pinned sticky headers completely transparent inside Sidebar */
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] div[data-sidebar-section-drop-id="main-section-header"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] div[data-sidebar-section-drop-id*="header"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] div[data-sidebar-section-drop-id="pinned"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] div[data-sidebar-section-drop-id="standalone"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] div:has(> [data-testid="section-header"]),
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] [data-testid="section-header"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] div[class*="group/section-header"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] div[style*="position: sticky"] {
+        background: transparent !important;
+        background-color: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"]:hover {
+        background: rgba(255, 255, 255, 0.55) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 2px 8px rgba(${p.shadowRgb}, 0.12) !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"][data-selected="true"],
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] [role="navigation"][aria-label="Sidebar"] [data-testid="conversation-row-sidebar"].bg-sidebar-secondary {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.62) 100%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.92) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 4px 12px -4px rgba(${p.shadowRgb}, 0.20) !important;
+      }
+      /* Keep UI Studio sidebar footer button transparent like native sidebar rows */
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] #antigravity-ui-sidebar-btn {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html[data-ag-color-scheme="light"][data-ag-global-theme="${name}"] #antigravity-ui-sidebar-btn:hover {
+        background: rgba(255, 255, 255, 0.55) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 2px 8px rgba(${p.shadowRgb}, 0.12) !important;
+      }`;
+  }
+  return css;
+}
+
 export function getGlobalThemesCss(globalTheme, themeSections) {
   const theme = normalizeGlobalTheme(globalTheme);
   if (theme === 'default') return '';
@@ -1159,6 +1325,7 @@ export function getGlobalThemesCss(globalTheme, themeSections) {
   if (sec.cards) parts.push(mod.cards);
   if (sec.bubble && mod.bubble) parts.push(mod.bubble);
   parts.push(getSharedGuardsCss());
+  parts.push(buildLightThemeEnhancementCss(theme, sec));
   return parts.join('\n');
 }
 

@@ -153,10 +153,12 @@
     let retryTimer = null;
     let applySeq = 0;
 
+    const HUB_DOM_CHECK_EXPR = `Boolean(document.querySelector('.agy-inset-shell, [data-testid="sidebar-split"], [data-testid="title-menu-bar"], [data-testid="conversation-view"], [data-testid="aux-pane-split"]'))`;
+
     function buildCssApplyScript(css, config) {
       const cssJson = JSON.stringify(css || '');
       const cfgJson = config ? JSON.stringify(config) : 'null';
-      return `(()=>{try{let s=document.getElementById('antigravity-ui-style');if(!s){s=document.createElement('style');s.id='antigravity-ui-style';(document.head||document.documentElement).appendChild(s);}if(s.textContent!==${cssJson})s.textContent=${cssJson};const cfg=${cfgJson};if(cfg){window.__ANTIGRAVITY_CONFIG__=cfg;if(typeof window.__ANTIGRAVITY_SCAN_RTL__==='function')window.__ANTIGRAVITY_SCAN_RTL__();if(typeof window.__ANTIGRAVITY_SYNC_CONFIG__==='function')window.__ANTIGRAVITY_SYNC_CONFIG__(cfg);}}catch(_){}})();`;
+      return `(()=>{try{if(!${HUB_DOM_CHECK_EXPR})return;let s=document.getElementById('antigravity-ui-style');if(!s){s=document.createElement('style');s.id='antigravity-ui-style';(document.head||document.documentElement).appendChild(s);}if(s.textContent!==${cssJson})s.textContent=${cssJson};const cfg=${cfgJson};if(cfg){window.__ANTIGRAVITY_CONFIG__=cfg;if(typeof window.__ANTIGRAVITY_SCAN_RTL__==='function')window.__ANTIGRAVITY_SCAN_RTL__();if(typeof window.__ANTIGRAVITY_SYNC_CONFIG__==='function')window.__ANTIGRAVITY_SYNC_CONFIG__(cfg);}}catch(_){}})();`;
     }
 
     function isTargetHubContents(contents) {
@@ -235,6 +237,14 @@
         .catch(() => {})
         .then(async () => {
           if (!isTargetHubContents(contents)) return;
+          let isRealHub = false;
+          try {
+            isRealHub = Boolean(await contents.executeJavaScript(HUB_DOM_CHECK_EXPR, true));
+          } catch {
+            return;
+          }
+          if (!isRealHub) return;
+
           try {
             await contents.executeJavaScript(buildCssApplyScript(bundle.css, null), true);
           } catch {
